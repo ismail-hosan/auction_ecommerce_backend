@@ -1,0 +1,56 @@
+<?php
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Product extends Model
+{
+    protected $fillable = [
+        'title',
+        'slug',
+        'images',
+        'description',
+        'user_id',
+        'category_id',
+        'country',
+        'city',
+        'address',
+        'type',
+        'bid',
+        'ship_within',
+        'price',
+        'starting_price',
+        'auction_end_at',
+        'winner_id',
+        'status',
+    ];
+
+    /**
+     * Get Product Category
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * Get Product User
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Get Product Winner
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function winner()
+    {
+        return $this->belongsTo(User::class, 'winner_id');
+    }
+
+    
+}
