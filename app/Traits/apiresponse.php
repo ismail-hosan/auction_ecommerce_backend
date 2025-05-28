@@ -12,31 +12,34 @@ trait apiresponse
         return response()->json([
             'success' => true,
             'message' => $message,
-            'data' => $data,
-            'code' => $code,
+            'data'    => $data,
+            'code'    => $code,
         ], $code);
     }
 
     public function error($data, $message = null, $code = 500)
     {
         return response()->json([
-            'status' => false,
+            'status'  => false,
             'message' => $message,
-            'data' => $data,
-            'code' => $code,
+            'data'    => $data,
+            'code'    => $code,
         ], $code);
     }
 
     public function generateOtp(User $user)
     {
-        $otp = rand(1000, 9999);
-        $user->otp = Hash::make($otp);
-        $user->otp_created_at = now();
+        try {
+            $otp                  = rand(1000, 9999);
+            $user->otp            = Hash::make($otp);
+            $user->otp_created_at = now();
+            $user->notify(new OtpNotification($otp));
+            $user->save();
+            return response()->json(['message' => 'One time password sent successfully']);
+        } catch (\Exception $e) {
+            return response()->json(['message' => 'Something went wrong'], 500);
 
-        $user->notify(new OtpNotification($otp));
+        }
 
-        $user->save();
-
-        return response()->json(['message' => 'OTP sent to your email!']);
     }
 }

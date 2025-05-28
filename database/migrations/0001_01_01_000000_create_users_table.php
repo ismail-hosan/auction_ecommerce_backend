@@ -1,8 +1,5 @@
 <?php
 
-use Carbon\Carbon;
-use App\Models\User;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -23,11 +20,18 @@ return new class extends Migration
             $table->string('password');
             $table->string('stripe_customer_id')->nullable();
             $table->string('card_last')->nullable();
-            $table->integer('otp')->nullable();
+            $table->text('otp')->nullable();
             $table->timestamp('otp_created_at')->nullable();
             $table->text('otp_token')->nullable();
             $table->string('lat', 25)->nullable();
             $table->string('lng', 25)->nullable();
+
+            // Additional Information
+            $table->string('country', 250)->nullable();
+            $table->string('city', 250)->nullable();
+            $table->string('address', 250)->nullable();
+            $table->string('phone', 15)->nullable();
+
             $table->enum('status', ['active', 'inactive'])->default('active');
             $table->boolean('is_admin')->default(0);
             $table->rememberToken();

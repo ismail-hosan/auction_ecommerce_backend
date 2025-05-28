@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -26,6 +25,13 @@ class User extends Authenticatable implements JWTSubject
         'name',
         'email',
         'password',
+        'country',
+        'city',
+        'address',
+        'phone',
+        'lat',
+        'lng',
+        'terms',
         'status',
         'is_admin',
     ];
@@ -38,6 +44,17 @@ class User extends Authenticatable implements JWTSubject
     protected $hidden = [
         'password',
         'remember_token',
+        'is_admin',
+        'stripe_customer_id',
+        'card_last',
+        'otp',
+        'otp_created_at',
+        'otp_token',
+        'lat',
+        'lng',
+        'status',
+        'created_at',
+        'updated_at',
     ];
 
     /**
@@ -49,7 +66,7 @@ class User extends Authenticatable implements JWTSubject
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'password'          => 'hashed',
         ];
     }
 
@@ -64,5 +81,4 @@ class User extends Authenticatable implements JWTSubject
         return []; // Add any custom claims here
     }
 
-    
 }
