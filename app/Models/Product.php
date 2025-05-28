@@ -52,5 +52,13 @@ class Product extends Model
         return $this->belongsTo(User::class, 'winner_id');
     }
 
-    
+    /**
+     * Product Bids
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function bids()
+    {
+        return $this->hasMany(ProductBid::class);
+    }
+
 }
