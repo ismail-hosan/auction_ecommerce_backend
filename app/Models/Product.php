@@ -15,6 +15,7 @@ class Product extends Model
         'country',
         'city',
         'address',
+        'stock',
         'type',
         'bid',
         'ship_within',

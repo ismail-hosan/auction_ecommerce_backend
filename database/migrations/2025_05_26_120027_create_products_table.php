@@ -25,6 +25,7 @@ return new class extends Migration
             $table->string('country');
             $table->string('city');
             $table->string('address');
+            $table->integer('stock')->default(1);
             $table->enum('type', ['auction', 'sale']);
             $table->integer('bid')->default(0);
             $table->integer('ship_within')->default(0)->comment('in days');
