@@ -20,7 +20,7 @@
                             <div class="card-body">
                                 <a href="javascript:void(0);"
                                     class="brand-logo d-flex align-items-center justify-content-center">
-                                    <img src="{{ asset($setting->logo ?? 'backend/app-assets/images/logo/logo.png') }}"
+                                    <img src="{{ asset($setting->logo ?? 'nexus-logo.png') }}"
                                         width="150" alt="logo">
                                 </a>
 

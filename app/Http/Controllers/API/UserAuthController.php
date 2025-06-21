@@ -28,7 +28,8 @@ class UserAuthController extends Controller
             'name'     => ['required', 'string', 'max:255', 'unique:users'],
             'email'    => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'terms'    => ['required'],
+            'terms'    => ['required'], 
+            'type' => ['required','in:buyer,seller'],
         ]);
 
         if ($validator->fails()) {

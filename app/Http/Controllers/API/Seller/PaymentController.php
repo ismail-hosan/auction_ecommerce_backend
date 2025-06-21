@@ -1,16 +1,17 @@
 <?php
-namespace App\Http\Controllers\Web\backend;
 
-use App\Http\Controllers\Controller;
-use App\Http\Resources\StripeCardResource;
-use App\Traits\apiresponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
+namespace App\Http\Controllers\Api\Seller;
+
+use Stripe\Stripe;
 use Stripe\Customer;
 use Stripe\PaymentMethod;
-use Stripe\Stripe;
+use App\Traits\apiresponse;
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Validator;
+use App\Http\Resources\StripeCardResource;
 
-class StripePaymentMethodController extends Controller
+class PaymentController extends Controller
 {
     use apiresponse;
     public function __construct()

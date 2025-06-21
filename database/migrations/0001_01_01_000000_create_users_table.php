@@ -34,6 +34,7 @@ return new class extends Migration
 
             $table->enum('status', ['active', 'inactive'])->default('active');
             $table->boolean('is_admin')->default(0);
+            $table->enum('type',['buyer', 'seller'])->default('buyer');
             $table->rememberToken();
             $table->timestamps();
         });

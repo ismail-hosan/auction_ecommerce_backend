@@ -23,8 +23,7 @@ class ProductController extends Controller
      */
     public function index()
     {
-        $product = $this->productInterface->getProducts();
-
+        $product = $this->productService->getProducts();
         return $this->success($product, 'Products fetched successfully');
     }
 
@@ -35,7 +34,7 @@ class ProductController extends Controller
      */
     public function store(ProductRequest $request)
     {
-        $product = $this->productInterface->createProduct($request);
+        $product = $this->productService->createProduct($request);
         if (! $product) {
             return $this->error('Product not created');
         }

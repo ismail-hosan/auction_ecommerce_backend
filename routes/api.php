@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Controllers\API\Backend\StripePaymentMethodController as BackendStripePaymentMethodController;
+use App\Http\Controllers\Api\Seller\PaymentController;
 use App\Http\Controllers\API\UserAuthController;
 use App\Http\Controllers\API\UserController;
 use App\Http\Controllers\Web\backend\StripePaymentMethodController;
+use App\Http\Controllers\Web\Frontend\HomeController;
 use Illuminate\Support\Facades\Route;
 
 Route::controller(UserAuthController::class)->group(function () {
@@ -36,9 +39,25 @@ Route::group(['middleware' => ['jwt.verify']], function () {
     // Get Notifications
     Route::get('/my-notifications', [UserController::class, 'getMyNotifications']);
 
-
     // Stripe Payment Method Intigrate
-    Route::post('stripe/card/add', [StripePaymentMethodController::class, 'addMethodToCustomer']);
-    Route::get('/stripe/payment/methods', [StripePaymentMethodController::class, 'getCustomerPaymentMethods']);
-    Route::delete('/stripe/payment/methods/{paymentMethodID}', [StripePaymentMethodController::class, 'removeCustomerPaymentMethod']);
+    Route::post('stripe/card/add', [PaymentController::class, 'addMethodToCustomer']);
+    Route::get('/stripe/payment/methods', [PaymentController::class, 'getCustomerPaymentMethods']);
+    Route::delete('/stripe/payment/methods/{paymentMethodID}', [PaymentController::class, 'removeCustomerPaymentMethod']);
+});
+
+// Home Controller For additional Data
+Route::controller(HomeController::class)->group(function () {
+
+    // Get System Settings
+    Route::get('/settings', 'getSettings');
+
+    // Get Fags
+    Route::get('/faqs', 'fags');
+
+    // Dynamic Pages
+    Route::get('/dynamic-pages', 'dynamicPages');
+
+    // Dynamic Page
+    Route::get('/dynamic-page/{slug}', 'dynamicPage');
+
 });

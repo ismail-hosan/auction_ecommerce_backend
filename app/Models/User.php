@@ -31,7 +31,7 @@ class User extends Authenticatable implements JWTSubject
         'phone',
         'lat',
         'lng',
-        'terms',
+        'type',
         'status',
         'is_admin',
     ];
