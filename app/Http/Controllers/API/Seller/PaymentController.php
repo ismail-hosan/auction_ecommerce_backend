@@ -23,6 +23,11 @@ class PaymentController extends Controller
      */
     public function addMethodToCustomer(Request $request)
     {
+
+        if(auth()->user()->type != 'buyer') {
+            return $this->error([], 'Unauthorize Access', [], 422);
+        }
+
         // Validate incoming request
         $validator = Validator::make($request->all(), [
             'payment_method_id' => 'required|string',
