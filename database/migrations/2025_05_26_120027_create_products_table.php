@@ -32,6 +32,7 @@ return new class extends Migration
             $table->float('price', 8, 2)->nullable();
             $table->float('starting_price', 8, 2)->nullable();
             $table->timestamp('auction_end_at')->nullable();
+            $table->text('care_guide')->nullable();
             $table->foreignId('winner_id')->nullable()->constrained('users');
             $table->enum('status', ['active', 'inactive'])->default('active');
 
