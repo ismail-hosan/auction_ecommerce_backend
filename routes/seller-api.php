@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Controllers\API\Seller\ProductController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/index', function () {
-    return "welcome to teacher route";
+Route::controller(ProductController::class)->prefix('product/')->name('product.')->group(function () {
+    Route::get('/', 'index');
+    Route::post('/', 'store');
 });
+

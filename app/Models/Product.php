@@ -27,6 +27,14 @@ class Product extends Model
     ];
 
     /**
+     * Type Casting
+     * @return array
+     */
+    protected $casts = [
+        'images' => 'array',
+    ];
+
+    /**
      * Get Product Category
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */

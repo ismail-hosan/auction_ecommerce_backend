@@ -8,6 +8,7 @@ use App\Http\Controllers\Web\backend\RoleController;
 use App\Http\Controllers\Web\backend\SettingController;
 use App\Http\Controllers\Web\backend\settings\DynamicPagesController;
 use App\Http\Controllers\Web\backend\settings\ProfileSettingController;
+use App\Http\Controllers\Web\backend\SubCategoryController;
 use App\Http\Controllers\Web\backend\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -69,6 +70,18 @@ Route::prefix('category')->controller(CategoryController::class)->as('admin.cate
     Route::get('/edit/{category}', 'edit')->name('edit');
     Route::post('/update/{category}', 'update')->name('update');
     Route::delete('/destroy/{category}', 'destroy')->name('destroy');
+    Route::get('/status/{id}', 'status')->name('status');
+    Route::post('bulk-delete', 'bulkDelete')->name('bulk-delete');
+});
+
+// SubCategory Route
+Route::prefix('subcategory')->controller(SubCategoryController::class)->as('admin.subcategory.')->group(function () {
+    Route::get('/index', 'index')->name('index');
+    Route::get('/create', 'create')->name('create');
+    Route::post('/store', 'store')->name('store');
+    Route::get('/edit/{subcategory}', 'edit')->name('edit');
+    Route::post('/update/{subcategory}', 'update')->name('update');
+    Route::delete('/destroy/{subcategory}', 'destroy')->name('destroy');
     Route::get('/status/{id}', 'status')->name('status');
     Route::post('bulk-delete', 'bulkDelete')->name('bulk-delete');
 });

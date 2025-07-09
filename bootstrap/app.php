@@ -18,10 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
         then: function () {
             Route::middleware(['web', 'admin', 'auth'])->prefix('admin')
                 ->group(base_path('routes/backend.php'));
-            Route::middleware(['seller.api'])
-                ->namespace('Seller')
-                ->prefix('seller')
-                ->name('seller.')
+            Route::middleware(['jwt.verify', 'seller.api'])
+                ->prefix('api/seller')
+                ->name('api.seller.')
                 ->group(base_path('routes/seller-api.php'));
 
         }

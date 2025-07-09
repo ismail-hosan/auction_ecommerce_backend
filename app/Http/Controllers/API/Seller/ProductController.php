@@ -1,11 +1,12 @@
 <?php
-namespace App\Http\Controllers\Web\Frontend;
 
+namespace App\Http\Controllers\API\Seller;
+
+use App\Traits\apiresponse;
+use Illuminate\Http\Request;
+use App\Services\ProductService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProductRequest;
-use App\Interfaces\ProductInterface;
-use App\Services\ProductService;
-use App\Traits\apiresponse;
 
 class ProductController extends Controller
 {

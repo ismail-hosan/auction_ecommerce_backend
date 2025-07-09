@@ -20,12 +20,12 @@ class CategoryController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $data = Category::latest();
+            $data = Category::with('subCategories')->latest();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('image', function ($data) {
                     $image = $data->image;
-                    return '<img src="' . asset($image??'backend/app-assets/images/elements/homepod.png') . '" class="img-fluid" width="50" height="50">';
+                    return '<img src="' . asset($image ?? 'backend/app-assets/images/elements/homepod.png') . '" class="img-fluid" width="50" height="50">';
                 })
                 ->addColumn('trending', function ($data) {
                     return '<div class="form-check form-check-primary ms-3">
@@ -38,6 +38,21 @@ class CategoryController extends Controller
                                     <input class="form-check-input fs-5" type="checkbox" value="1" name="popular"
                                         id="popular" ' . ($data->popular == true ? 'checked' : '') . ' disabled>
                                 </div>';
+                })
+                ->addColumn('subcategory', function ($data) {
+                    $html = '';
+                    foreach ($data->subCategories as $subCategory) {
+                        $html .= '<span class="badge text-bg-primary position-relative" >' . $subCategory->title . ' <span class="bg-danger p-1 rounded position-absolute topMinusAndRight"><i class="fa-regular fa-trash-can" onclick="deleteSubCategory(' . $subCategory->id . ')"></i></span></span>';
+                    }
+                    if (empty($html)) {
+                        $html = '<span class="badge text-bg-secondary">No Sub Category</span>';
+                    }
+                    return $html;
+                })
+                ->addColumn('add_subcategory', function ($data) {
+                    return '<button type="button" class="btn btn-primary btn-sm" onclick="addSubCategory(event,' . $data->id . ')">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>';
                 })
                 ->addColumn('status', function ($data) {
                     $status = $data->status;
@@ -59,7 +74,7 @@ class CategoryController extends Controller
                          </button>
                      </div>';
                 })
-                ->rawColumns(['bulk_check', 'trending', 'popular', 'image', 'status', 'action'])
+                ->rawColumns(['bulk_check', 'trending', 'add_subcategory', 'subcategory', 'popular', 'image', 'status', 'action'])
                 ->make(true);
         }
 
