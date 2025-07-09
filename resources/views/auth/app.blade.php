@@ -12,8 +12,8 @@
         content="">
     <meta name="author" content="PIXINVENT">
     <title>@yield('title')</title>
-    <link rel="apple-touch-icon" href="{{ asset('backend/app-assets/images/ico/favicon.ico') }}">
-    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('backend/app-assets/images/ico/favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ asset($setting->favicon ?? 'nexus-logo.png') }}">
+    <link rel="shortcut icon" type="image/x-icon" href="{{ asset($setting->favicon ?? 'nexus-logo.png') }}">
 
 
     @include('auth.partials.style')

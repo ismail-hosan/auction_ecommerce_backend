@@ -1,6 +1,12 @@
 @extends('backend.app')
 @push('style')
     <link rel="stylesheet" href="{{ asset('backend/assets/datatable/css/datatables.min.css') }}">
+    <style>
+        .topMinusAndRight{
+        top: -12px;
+            right: -8px;
+        }
+    </style>
 @endpush
 @section('title', 'Category List')
 @section('content')
@@ -32,6 +38,8 @@
                                 <th>Image</th>
                                 <th>Trending</th>
                                 <th>Popular</th>
+                                <th>SubCategory</th>
+                                <th>Add SubCategory</th>
                                 <th>Status</th>
                                 <th>Action</th>
                             </tr>
@@ -42,6 +50,58 @@
             </div>
         </div>
     </div>
+
+
+    {{-- Subcategory Modal --}}
+    <div class="modal fade show" id="subCreateCatModal" tabindex="-1" aria-modal="true" role="dialog"
+        style="display: none;">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="subCreateCatModalLabel">Create Sub Category</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="subCreateCatForm" enctype="multipart/form-data">
+                    <div class="modal-body">
+                        <div class="row">
+                            <input type="hidden" name="category_id" id="category_idForSubCat">
+                            <div class="col-md-12 col-12">
+                                <div class="form-group">
+                                    <label for="title">Title <span class="text-danger">*</span></label>
+                                    <input type="text" id="title" class="form-control" value=""
+                                        placeholder="Category Title" name="title" autocomplete="off">
+                                </div>
+                                <div class="form-group ps-2 d-flex justify-content-around">
+                                    <div class="form-check form-check-primary mt-4">
+                                        <input class="form-check-input fs-5" type="checkbox" value="1" name="trending"
+                                            id="subTrending">
+                                        <label class="form-check-label fs-5" for="subTrending">Trending</label>
+                                    </div>
+                                    <div class="form-check form-check-primary mt-4">
+                                        <input class="form-check-input fs-5" type="checkbox" value="1" name="popular"
+                                            id="subPopular">
+                                        <label class="form-check-label fs-5" for="subPopular">Popular</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-12 col-12">
+                                <div class="form-group">
+                                    <label for="image">Image <span class="text-danger">*</span></label>
+                                    <input type="file" name="image" id="image" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-label-secondary waves-effect"
+                            data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary waves-effect waves-light">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
 
     @push('script')
         <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
@@ -115,6 +175,18 @@
                             {
                                 data: 'popular',
                                 name: 'popular',
+                                orderable: false,
+                                searchable: false
+                            },
+                            {
+                                data: 'subcategory',
+                                name: 'subcategory',
+                                orderable: false,
+                                searchable: false
+                            },
+                            {
+                                data: 'add_subcategory',
+                                name: 'add_subcategory',
                                 orderable: false,
                                 searchable: false
                             },
@@ -262,6 +334,44 @@
                     bulk_delete(ids, url, rows, dTable);
                 }
             }
+        </script>
+
+
+        {{-- Subcategory Operations --}}
+        <script>
+            function addSubCategory(e, id) {
+                e.preventDefault();
+                $('#category_idForSubCat').val(id);
+                $('#subCreateCatModal').modal('show');
+            }
+
+
+            // Create Sub Category
+            $('#subCreateCatForm').submit(function(e) {
+                e.preventDefault();
+
+                let formData = new FormData(this);
+
+                $.ajax({
+                    url: "{{ route('admin.subcategory.store') }}",
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function(response) {
+                        if (response.success) {
+                            $('#subCreateCatModal').modal('hide');
+                            $('#data-table').DataTable().ajax.reload();
+                            toastr.success(response.message);
+                        } else {
+                            toastr.error(response.message);
+                        }
+                    },
+                    error: function() {
+                        toastr.error('An error occurred.');
+                    }
+                });
+            });
         </script>
     @endpush
 @endsection

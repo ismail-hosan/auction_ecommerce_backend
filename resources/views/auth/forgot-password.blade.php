@@ -19,8 +19,8 @@
                         <div class="card mb-0">
                             <div class="card-body">
                                 <a href="javascript:void(0);" class="brand-logo d-flex align-items-center justify-content-center">
-                                    <img src="{{ asset($setting->logo??'backend/app-assets/images/logo/logo.png') }}" alt="logo">
-                                    <h2 class="brand-text text-primary ml-1">{{ $setting->title??'Nexus' }}</h2>
+                                    <img src="{{ asset($setting->logo ?? 'nexus-logo.png') }}" alt="logo">
+                                    
                                 </a>
 
                                 <form class="auth-login-form mt-2" action="{{ route('password.email') }}" method="POST">

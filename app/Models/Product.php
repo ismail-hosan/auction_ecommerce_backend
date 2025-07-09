@@ -15,6 +15,7 @@ class Product extends Model
         'country',
         'city',
         'address',
+        'stock',
         'type',
         'bid',
         'ship_within',
@@ -23,6 +24,14 @@ class Product extends Model
         'auction_end_at',
         'winner_id',
         'status',
+    ];
+
+    /**
+     * Type Casting
+     * @return array
+     */
+    protected $casts = [
+        'images' => 'array',
     ];
 
     /**
@@ -52,5 +61,13 @@ class Product extends Model
         return $this->belongsTo(User::class, 'winner_id');
     }
 
-    
+    /**
+     * Product Bids
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function bids()
+    {
+        return $this->hasMany(ProductBid::class);
+    }
+
 }

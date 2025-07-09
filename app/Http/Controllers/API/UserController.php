@@ -1,14 +1,13 @@
 <?php
-
 namespace App\Http\Controllers\API;
 
-use App\Models\User;
 use App\Helper\Helper;
+use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Traits\apiresponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
@@ -17,22 +16,19 @@ class UserController extends Controller
     use apiresponse;
 
     /**
-     * Update user primary info
+     * Complete Profile
      * @param Request $request
-     * @return \Illuminate\Http\Response
      */
-    public function updateUserInfo(Request $request)
+    public function completeProfile(Request $request)
     {
         $validation = Validator::make($request->all(), [
-            'username' => ['required', 'string', 'max:255', 'unique:users,username,' . Auth::id()],
-            'language' => ['required', 'string', 'in:en,ar'],
-            'city' => ['nullable', 'string', 'max:50'],
-            'state' => ['nullable', 'string', 'max:50'],
-            'images' => ['nullable', 'array'],
-            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'age' => ['nullable', 'integer', 'min:14'],
-            'phone' => ['nullable', 'string'],
-            'bio' => ['nullable', 'string'],
+            'country' => ['required', 'string', 'max:100'],
+            'city'    => ['required', 'string', 'max:100'],
+            'address' => ['nullable', 'string', 'max:100'],
+            'phone'   => ['nullable', 'string', 'max:15'],
+            'lat'     => ['nullable', 'string'],
+            'lng'     => ['nullable', 'string'],
+            'terms'   => ['required'],
         ]);
 
         if ($validation->fails()) {
@@ -45,27 +41,70 @@ class UserController extends Controller
             $user = Auth::user();
 
             $user->update($request->only([
-                    'username',
-                    'email',
-                    'password',
-                    'language',
-                    'city',
-                    'state',
-                    'age',
-                    'phone',
-                    'bio',
-                ]));
+                'country',
+                'city',
+                'address',
+                'phone',
+                'lat',
+                'lng',
+            ]));
 
-            if ($request->hasFile('images')) {
-                $userImages = [];
-                foreach ($request->file('images') as $image) {
-                    $url = Helper::fileUpload($image, 'users', $user->username . "-" . time());
-                    array_push($userImages, [
-                        'image' => $url
-                    ]);
-                }
-                $user->images()->delete();
-                $user->images()->createMany($userImages);
+            DB::commit();
+
+            return $this->success([
+                'user' => $user,
+            ], 'User updated successfully', 200);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return $this->error([], $e->getMessage(), 400);
+        }
+
+    }
+
+    /**
+     * Update user primary info
+     * @param Request $request
+     * @return \Illuminate\Http\Response
+     */
+    public function updateUserInfo(Request $request)
+    {
+        $validation = Validator::make($request->all(), [
+            'name'    => ['required', 'string', 'max:255', 'unique:users'],
+            'email'   => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'country' => ['required', 'string', 'max:100'],
+            'city'    => ['required', 'string', 'max:100'],
+            'address' => ['nullable', 'string', 'max:100'],
+            'phone'   => ['nullable', 'string', 'max:15'],
+            'lat'     => ['nullable', 'string'],
+            'lng'     => ['nullable', 'string'],
+            'avatar'  => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        if ($validation->fails()) {
+            return $this->error([], $validation->errors(), 500);
+        }
+
+        DB::beginTransaction();
+        $user = Auth::user();
+        try {
+            $user = Auth::user();
+
+            $user->update($request->only([
+                'name',
+                'email',
+                'country',
+                'city',
+                'address',
+                'phone',
+                'lat',
+                'lng',
+            ]));
+
+            if ($request->hasFile('avatar')) {
+                $url          = Helper::fileUpload($request->file('avatar'), 'users', $user->name . "-" . time());
+                $user->avatar = $url;
+                $user->save();
             }
 
             DB::commit();
@@ -111,21 +150,18 @@ class UserController extends Controller
         }
     }
 
-
-
     /**
      * Get My Notifications
      * @return \Illuminate\Http\Response
      */
     public function getMyNotifications()
     {
-        $user = Auth::user();
+        $user          = Auth::user();
         $notifications = $user->notifications()->latest()->get();
         return $this->success([
             'notifications' => $notifications,
         ], "Notifications fetched successfully", 200);
     }
-
 
     /**
      * Delete User
