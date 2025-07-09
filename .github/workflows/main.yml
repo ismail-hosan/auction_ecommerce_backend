@@ -40,7 +40,7 @@ jobs:
         with:
           server: ftp.softvencefsd.xyz
           username: nexus@nexus.softvencefsd.xyz
-          password: ${{ secrets.FTP_PASSWORD_VPS }}
+          password: "Z%U(Hm]E}j6wnN{T"
 
 
 
