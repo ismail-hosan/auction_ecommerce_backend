@@ -15,10 +15,7 @@ class SellerMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if(!auth()->check()) {
-            return response()->json(['status' => 'Unauthorised', 'message' => 'Please login first'], 401);
-        }
-        if(auth()->user()->type != 'seller') {
+        if(auth()?->user()?->type != 'seller') {
             return redirect('/')->with('t-error', 'Unauthorize Access');
         }
         return $next($request);

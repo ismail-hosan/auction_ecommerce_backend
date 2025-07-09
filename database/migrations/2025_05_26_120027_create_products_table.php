@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Category;
+use App\Models\SubCategory;
 use App\Models\User;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -22,6 +23,7 @@ return new class extends Migration
             $table->text('description');
             $table->foreignIdFor(User::class);
             $table->foreignIdFor(Category::class);
+            $table->foreignIdFor(SubCategory::class);
             $table->string('country');
             $table->string('city');
             $table->string('address');

@@ -44,35 +44,37 @@ class ProductService
     {
         // Image Handeling
         $imgUrl = [];
-        foreach ($request->images as $key => $image) {
-            if ($image) {
-                $imgUrl[] = Helper::fileUpload($image, 'product/' . auth()->user()->name, time() . $key);
+        if ($request->hasFile('images')) {
+            foreach ($request->images as $key => $image) {
+                if ($image) {
+                    $imgUrl[] = Helper::fileUpload($image, 'product/' . Str::slug($request->title), time() . $key);
+                }
             }
         }
 
-        // End Date Calculate
+        $vali = [
+            'user_id'     => auth()->user()->id,
+            'title'       => $request->title,
+            'slug'        => Str::slug($request->title),
+            'images'      => $imgUrl,
+            'description' => $request->description,
+            'category_id' => $request->category_id,
+            'subcategory_id' => $request->subcategory_id,
+            'country'     => $request->country,
+            'city'        => $request->city,
+            'address'     => $request->address,
+            'type'        => $request->type,
+            'ship_within' => $request->ship_within,
+        ];
+
         if ($request->type == 'auction') {
-            $request->merge([
-                'auction_end_at' => now()->addDays($request->ship_within),
-            ]);
+            $vali['starting_price'] = $request->starting_price;
+            $vali['auction_end_at'] = $request->auction_end_at;
+        }else{
+            $vali['price'] = $request->price;
+            $vali['care_guide'] = $request->care_guide;
         }
 
-        return [
-            'user_id'        => auth()->userId(),
-            'title'          => $request->title,
-            'slug'           => Str::slug($request->title),
-            'images'         => $imgUrl,
-            'description'    => $request->description,
-            'category_id'    => $request->category_id,
-            'country'        => $request->country,
-            'city'           => $request->city,
-            'address'        => $request->address,
-            'stock'          => $request->stock,
-            'type'           => $request->type,
-            'ship_within'    => $request->ship_within,
-            'price'          => $request->price,
-            'starting_price' => $request->starting_price,
-            'auction_end_at' => $request->auction_end_at,
-        ];
+        return $vali;
     }
 }

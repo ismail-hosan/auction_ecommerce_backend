@@ -21,4 +21,13 @@ class Category extends Model
         return $this->hasMany(Product::class);
     }
 
+    /**
+     * Get Sub Category
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function subcategories()
+    {
+        return $this->hasMany(SubCategory::class);
+    }
+
 }

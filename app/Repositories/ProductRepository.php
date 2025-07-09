@@ -18,12 +18,12 @@ class ProductRepository implements ProductInterface
 
     public function getProducts()
     {
-        $products = Product::where('user_id', auth()->userId())->where('status', 'active')->get();
+        $products = Product::where('user_id', auth()->user()->id)->where('status', 'active')->get();
         return $products;
     }
 
     public function createProduct($product)
-    { 
+    {
         return Product::create($product);
     }
 }

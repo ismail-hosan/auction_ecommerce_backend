@@ -43,6 +43,7 @@ class UserAuthController extends Controller
                 'name',
                 'email',
                 'password',
+                'type',
             ]);
 
             $validated['password'] = bcrypt($validated['password']);
