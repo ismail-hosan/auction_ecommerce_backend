@@ -20,7 +20,7 @@ class PaymentController extends Controller
     /**
      * Add payment method to customer
      */
-    public function addMethodToCustomer(Request $request)
+    public function addMethodToCustomer(Request $request)   
     {
 
         if (auth()->user()->type != 'buyer') {
