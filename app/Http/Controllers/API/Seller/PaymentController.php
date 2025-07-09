@@ -1,15 +1,14 @@
 <?php
+namespace App\Http\Controllers\API\Seller;
 
-namespace App\Http\Controllers\Api\Seller;
-
-use Stripe\Stripe;
-use Stripe\Customer;
-use Stripe\PaymentMethod;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\StripeCardResource;
 use App\Traits\apiresponse;
 use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Validator;
-use App\Http\Resources\StripeCardResource;
+use Stripe\Customer;
+use Stripe\PaymentMethod;
+use Stripe\Stripe;
 
 class PaymentController extends Controller
 {
@@ -23,8 +22,9 @@ class PaymentController extends Controller
      */
     public function addMethodToCustomer(Request $request)
     {
+        return $request->all();
 
-        if(auth()->user()->type != 'buyer') {
+        if (auth()->user()->type != 'buyer') {
             return $this->error([], 'Unauthorize Access', [], 422);
         }
 

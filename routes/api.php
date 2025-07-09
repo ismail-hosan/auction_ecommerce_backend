@@ -2,7 +2,7 @@
 
 use App\Http\Controllers\API\Backend\StripePaymentMethodController as BackendStripePaymentMethodController;
 use App\Http\Controllers\API\Home\CategoryController;
-use App\Http\Controllers\Api\Seller\PaymentController;
+use App\Http\Controllers\API\Seller\PaymentController;
 use App\Http\Controllers\API\UserAuthController;
 use App\Http\Controllers\API\UserController;
 use App\Http\Controllers\Web\backend\StripePaymentMethodController;
