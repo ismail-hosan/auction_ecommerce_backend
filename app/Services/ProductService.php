@@ -59,6 +59,7 @@ class ProductService
             'images'      => $imgUrl,
             'description' => $request->description,
             'category_id' => $request->category_id,
+            'subcategory_id' => $request->subcategory_id,
             'country'     => $request->country,
             'city'        => $request->city,
             'address'     => $request->address,

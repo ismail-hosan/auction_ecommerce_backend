@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\API\Backend\StripePaymentMethodController as BackendStripePaymentMethodController;
+use App\Http\Controllers\API\Home\CategoryController;
 use App\Http\Controllers\Api\Seller\PaymentController;
 use App\Http\Controllers\API\UserAuthController;
 use App\Http\Controllers\API\UserController;
@@ -59,5 +60,12 @@ Route::controller(HomeController::class)->group(function () {
 
     // Dynamic Page
     Route::get('/dynamic-page/{slug}', 'dynamicPage');
+});
 
+
+// Category Controller
+Route::controller(CategoryController::class)->group(function () {
+    Route::get('/categories', 'index');
+    Route::get('/subcategories', 'SubCategory');
+    Route::get('/subcategories/{category}', 'SubCategoryByCategory');
 });

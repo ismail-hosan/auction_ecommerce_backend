@@ -341,11 +341,8 @@
         <script>
             function addSubCategory(e, id) {
                 e.preventDefault();
-
                 $('#category_idForSubCat').val(id);
-
                 $('#subCreateCatModal').modal('show');
-
             }
 
 

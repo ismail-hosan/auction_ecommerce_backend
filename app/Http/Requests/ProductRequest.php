@@ -26,6 +26,7 @@ class ProductRequest extends FormRequest
             'images.*'              => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'description'          => ['required', 'string'],
             'category_id'          => ['nullable', 'exists:categories,id'],
+            'subcategory_id'       => ['nullable', 'exists:sub_categories,id'],
             'country'              => ['required', 'string'],
             'city'                 => ['required', 'string'],
             'address'              => ['required', 'string'],

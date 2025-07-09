@@ -26,7 +26,7 @@ class HomeController extends Controller
      */
     public function fags()
     {
-        $faqs = FAQ::where('status', 'active')->get();` 
+        $faqs = FAQ::where('status', 'active')->get();
         return $this->success($faqs, 'Faqs Retrieved Successfully');
     }
     /**
