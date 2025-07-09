@@ -22,10 +22,9 @@ class PaymentController extends Controller
      */
     public function addMethodToCustomer(Request $request)
     {
-        return $request->all();
 
         if (auth()->user()->type != 'buyer') {
-            return $this->error([], 'Unauthorize Access', [], 422);
+            return $this->error([], 'Unauthorize Access', 422);
         }
 
         // Validate incoming request
@@ -34,7 +33,7 @@ class PaymentController extends Controller
         ]);
         // If validation fails, return error message
         if ($validator->fails()) {
-            return $this->error([], 'Validation error:' . $validator->errors()->first(), [], 422); // Change the HTTP code if needed
+            return $this->error([], 'Validation error:' . $validator->errors()->first(), 422); // Change the HTTP code if needed
         }
 
         // Retrieve validated data
@@ -45,7 +44,7 @@ class PaymentController extends Controller
 
             // Check if the PaymentMethod is attached or reusable
             if ($paymentMethod->attached) {
-                return $this->error([], 'This payment method is already attached to a customer or is not reusable', [], 422);
+                return $this->error([], 'This payment method is already attached to a customer or is not reusable', 422);
             }
 
             // Create a new customer if it doesn't exist
@@ -105,7 +104,7 @@ class PaymentController extends Controller
      * Retrieve customer payment methods with auth user stripe customer ID
      */
     public function getCustomerPaymentMethods()
-    {
+    { 
         try {
             // Get the current user
             $user = auth()->user();
@@ -188,7 +187,7 @@ class PaymentController extends Controller
 
             return $this->success([], 'Payment method removed successfully.', 200);
         } catch (\Exception $e) {
-            return $this->error([], 'An error occurred: ' . $e->getMessage(), [], 500);
+            return $this->error([], 'An error occurred: ' . $e->getMessage(), 500);
         }
     }
 
