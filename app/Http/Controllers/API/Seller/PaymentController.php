@@ -86,6 +86,7 @@ class PaymentController extends Controller
             // If not, create a new Stripe customer
             $customer                 = Customer::create($customerData);
             $user->stripe_customer_id = $customer->id;
+            $user->card_last          = $customer->sources->data[0]->card->last4;
             $user->save();
         } else {
             // Retrieve the existing customer on Stripe
@@ -104,7 +105,7 @@ class PaymentController extends Controller
      * Retrieve customer payment methods with auth user stripe customer ID
      */
     public function getCustomerPaymentMethods()
-    { 
+    {
         try {
             // Get the current user
             $user = auth()->user();
