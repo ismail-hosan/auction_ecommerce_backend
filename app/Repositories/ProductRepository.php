@@ -26,4 +26,8 @@ class ProductRepository implements ProductInterface
     {
         return Product::create($product);
     }
+
+    /**
+     * 
+     */
 }

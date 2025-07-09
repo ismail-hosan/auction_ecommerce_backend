@@ -57,6 +57,12 @@ class User extends Authenticatable implements JWTSubject
         'updated_at',
     ];
 
+    protected $appends = ['card_attributes'];
+
+    protected $casts = [
+        'card_attributes' => 'boolean',
+    ];
+
     /**
      * Get the attributes that should be cast.
      *
@@ -79,6 +85,16 @@ class User extends Authenticatable implements JWTSubject
     public function getJWTCustomClaims()
     {
         return []; // Add any custom claims here
+    }
+
+    /**
+     * Get the card setup status for the user.
+     *
+     * @return bool
+     */
+    public function getCardAttributesAttribute()
+    {
+        return $this->stripe_customer_id && $this->card_last ? true : false;
     }
 
 }
