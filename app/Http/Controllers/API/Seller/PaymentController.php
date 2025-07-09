@@ -48,7 +48,8 @@ class PaymentController extends Controller
             }
 
             // Create a new customer if it doesn't exist
-            $customer = $this->createCustomerIfNotExist();
+            $customer = $this->createCustomerIfNotExist($paymentMethod->card->last4);
+
             // Attach the payment method to the customer
             $paymentMethod->attach([
                 'customer' => $customer->id,
@@ -68,7 +69,7 @@ class PaymentController extends Controller
     /**
      * Create a new customer if it doesn't exist
      */
-    private function createCustomerIfNotExist()
+    private function createCustomerIfNotExist($last4)
     {
         //get current user
         $user = auth()->user();
@@ -84,9 +85,9 @@ class PaymentController extends Controller
         // Check if the user has a Stripe customer ID
         if (empty($user->stripe_customer_id)) {
             // If not, create a new Stripe customer
-            $customer                 = Customer::create($customerData);
+            $customer = Customer::create($customerData);
             $user->stripe_customer_id = $customer->id;
-            $user->card_last          = $customer->sources->data[0]->card->last4;
+            $user->card_last          = $last4;
             $user->save();
         } else {
             // Retrieve the existing customer on Stripe
@@ -94,7 +95,7 @@ class PaymentController extends Controller
             if (! $customer) {
                 $customer                 = Customer::create($customerData);
                 $user->stripe_customer_id = $customer->id;
-                $user->card_last          = $customer->sources->data[0]->card->last4;
+                $user->card_last          = $last4;
                 $user->save();
             }
         }
