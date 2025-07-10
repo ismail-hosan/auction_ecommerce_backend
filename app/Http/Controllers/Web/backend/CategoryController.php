@@ -1,14 +1,15 @@
 <?php
 namespace App\Http\Controllers\Web\backend;
 
+use Exception;
 use App\Helper\Helper;
-use App\Http\Controllers\Controller;
-use App\Http\Requests\CategoryRequest;
 use App\Models\Category;
 use Illuminate\Http\File;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\CategoryRequest;
 use Yajra\DataTables\Facades\DataTables;
 
 class CategoryController extends Controller
@@ -42,13 +43,24 @@ class CategoryController extends Controller
                 ->addColumn('subcategory', function ($data) {
                     $html = '';
                     foreach ($data->subCategories as $subCategory) {
-                        $html .= '<span class="badge text-bg-primary position-relative" >' . $subCategory->title . ' <span class="bg-danger p-1 rounded position-absolute topMinusAndRight"><i class="fa-regular fa-trash-can" onclick="deleteSubCategory(' . $subCategory->id . ')"></i></span></span>';
+                        $html .= '<span class="badge text-bg-primary position-relative me-2 mb-1 d-inline-block" style="padding-right: 50px;">'
+                            . $subCategory->title .
+                            '<span class="bg-danger p-1 rounded position-absolute topMinusAndRight" style="right: 0;" title="Delete">
+                <i class="fa-regular fa-trash-can" onclick="deleteSubCategory(event, ' . $subCategory->id . ')"></i>
+            </span>' .
+                            '<span class="bg-success p-1 rounded position-absolute topMinusAndRight" style="right: 25px;" title="Edit">
+                <i class="fa-regular fa-pen-to-square" onclick="editSubCategory(event, ' . $subCategory->id . ')"></i>
+            </span>' .
+                            '</span>';
                     }
+
                     if (empty($html)) {
                         $html = '<span class="badge text-bg-secondary">No Sub Category</span>';
                     }
+
                     return $html;
                 })
+
                 ->addColumn('add_subcategory', function ($data) {
                     return '<button type="button" class="btn btn-primary btn-sm" onclick="addSubCategory(event,' . $data->id . ')">
                                 <i class="fa-solid fa-plus"></i>
@@ -98,12 +110,12 @@ class CategoryController extends Controller
     public function store(CategoryRequest $request)
     {
         try {
-            $category        = new Category();
+            $category = new Category();
             $category->title = $request->title;
-            $category->slug  = Str::slug($request->validated('title'));
+            $category->slug = Str::slug($request->validated('title'));
 
             if ($request->hasFile('image')) {
-                $image           = $request->file('image');
+                $image = $request->file('image');
                 $category->image = Helper::fileUpload($image, 'category', Str::slug($request->title));
             }
             if ($request->tranding) {
@@ -116,7 +128,7 @@ class CategoryController extends Controller
 
             $category->save();
             return redirect()->route('admin.category.index')->with('t-success', 'Category created successfully');
-        } catch (\Exception $exception) {
+        } catch (Exception $exception) {
             return redirect()->back()->with('t-error', $exception->getMessage());
         }
     }
@@ -143,7 +155,7 @@ class CategoryController extends Controller
         ]);
         try {
             $category->title = $request->title;
-            $category->slug  = Str::slug($request->title);
+            $category->slug = Str::slug($request->title);
 
             if ($request->hasFile('image')) {
 
@@ -151,7 +163,7 @@ class CategoryController extends Controller
                     File::delete(public_path($category->image));
                 }
 
-                $image           = $request->file('image');
+                $image = $request->file('image');
                 $category->image = Helper::fileUpload($image, 'category', Str::slug($request->title));
             }
             if ($request->trending) {
@@ -168,7 +180,7 @@ class CategoryController extends Controller
 
             $category->save();
             return redirect()->route('admin.category.index')->with('t-success', 'Category updated successfully');
-        } catch (\Exception $exception) {
+        } catch (Exception $exception) {
             return redirect()->back()->with('t-error', $exception->getMessage());
         }
 
@@ -190,7 +202,7 @@ class CategoryController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Unpublished Successfully.',
-                'data'    => $data,
+                'data' => $data,
             ]);
         } else {
             $data->status = 'active';
@@ -199,7 +211,7 @@ class CategoryController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Published Successfully.',
-                'data'    => $data,
+                'data' => $data,
             ]);
         }
     }
@@ -217,7 +229,7 @@ class CategoryController extends Controller
                 'success' => true,
                 'message' => 'Category deleted successfully',
             ]);
-        } catch (\Exception $exception) {
+        } catch (Exception $exception) {
             return response()->json([
                 'success' => false,
                 'message' => $exception->getMessage(),
@@ -256,3 +268,6 @@ class CategoryController extends Controller
         }
     }
 }
+
+
+

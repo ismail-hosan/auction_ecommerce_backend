@@ -20,26 +20,28 @@ class UserSeeder extends Seeder
         ]);
         // seller
         User::create([
-            'name'     => 'Seller',
-            'email'    => 'seller@seller.com',
-            'password' => Hash::make('12345678'),
-            'country'  => 'country',
-            'city'     => 'city',
-            'address'  => '25D address',
-            'phone'    => '01234567890',
-            'type'     => 'seller',
+            'name'              => 'Seller',
+            'email'             => 'seller@seller.com',
+            'password'          => Hash::make('12345678'),
+            'country'           => 'country',
+            'city'              => 'city',
+            'address'           => '25D address',
+            'phone'             => '01234567890',
+            'type'              => 'seller',
+            'email_verified_at' => now(),
         ]);
 
         // Buyer
         User::create([
-            'name'     => 'Buyer',
-            'email'    => 'buyer@buyer.com',
-            'password' => Hash::make('12345678'),
-            'country'  => 'country',
-            'city'     => 'city',
-            'address'  => '25D address',
-            'phone'    => '01234567890',
-            'type'     => 'buyer',
+            'name'              => 'Buyer',
+            'email'             => 'buyer@buyer.com',
+            'password'          => Hash::make('12345678'),
+            'country'           => 'country',
+            'city'              => 'city',
+            'address'           => '25D address',
+            'phone'             => '01234567890',
+            'type'              => 'buyer',
+            'email_verified_at' => now(),
         ]);
 
     }

@@ -1,11 +1,13 @@
 <?php
 namespace App\Http\Controllers\Web\Frontend;
 
-use App\Http\Controllers\Controller;
-use App\Models\DynamicPage;
 use App\Models\FAQ;
-use App\Models\SystemSetting;
+use App\Models\Product;
+use App\Models\DynamicPage;
 use App\Traits\apiresponse;
+use App\Models\SystemSetting;
+use App\Http\Controllers\Controller;
+use App\Models\Category;
 
 class HomeController extends Controller
 {
@@ -57,5 +59,34 @@ class HomeController extends Controller
             return $this->error(null, "Page not found", 404);
         }
         return $this->success($page, "Page fetched successfully", 200);
+    }
+
+    /**
+     * Get trending Categories
+     * @return \Illuminate\Http\Response
+     */
+    public function trendingCategories()
+    {
+        $trendingCategories = Category::where('trending', '1')->where('status', 'active')->get([
+            'id',
+            'title',
+            'slug',
+            'image',
+        ]);
+        return $this->success($trendingCategories, 'Trending Categories', 200);
+    }
+    /**
+     * Get trending Categories
+     * @return \Illuminate\Http\Response
+     */
+    public function popularCategories()
+    {
+        $popularCategories = Category::where('popular', '1')->where('status', 'active')->get([
+            'id',
+            'title',
+            'slug',
+            'image',
+        ]);
+        return $this->success($popularCategories, 'Popular Categories', 200);
     }
 }

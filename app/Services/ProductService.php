@@ -3,10 +3,13 @@ namespace App\Services;
 
 use App\Helper\Helper;
 use App\Interfaces\ProductInterface;
+use App\Models\Product;
+use App\Traits\apiresponse;
 use Illuminate\Support\Str;
 
 class ProductService
 {
+    use apiresponse;
     public $productInterface;
     /**
      * Create a new class instance.
@@ -30,10 +33,25 @@ class ProductService
      */
     public function createProduct($request)
     {
+        // Exist Check
+        $pr = Product::where('slug', Str::slug($request->title))->first();
+        if ($pr) {
+            return $this->error('Product already exist');
+        }
+
+        $productProp = [
+            'title' => $request->product_prop_title,
+            'value' => $request->product_prop_value,
+        ];
 
         $product = $this->mapProductFormData($request);
+        return $this->productInterface->createProduct($product, $productProp);
+    }
 
-        return $this->productInterface->createProduct($product);
+    public function updateProduct($id, $request)
+    {
+        $product = $this->mapProductFormData($request);
+        return $this->productInterface->updateProduct($id, $product);
     }
 
     /**
@@ -53,25 +71,27 @@ class ProductService
         }
 
         $vali = [
-            'user_id'     => auth()->user()->id,
-            'title'       => $request->title,
-            'slug'        => Str::slug($request->title),
-            'images'      => $imgUrl,
-            'description' => $request->description,
-            'category_id' => $request->category_id,
-            'subcategory_id' => $request->subcategory_id,
-            'country'     => $request->country,
-            'city'        => $request->city,
-            'address'     => $request->address,
-            'type'        => $request->type,
-            'ship_within' => $request->ship_within,
+            'user_id'            => auth()->user()->id,
+            'title'              => $request->title,
+            'slug'               => Str::slug($request->title),
+            'images'             => $imgUrl,
+            'description'        => $request->description,
+            'category_id'        => $request->category_id,
+            'sub_category_id'    => $request->subcategory_id,
+            'country'            => $request->country,
+            'city'               => $request->city,
+            'address'            => $request->address,
+            'type'               => $request->type,
+            'ship_within'        => $request->ship_within,
+            'product_prop_title' => $request->product_prop_title,
+            'product_prop_value' => $request->product_prop_value,
         ];
 
         if ($request->type == 'auction') {
             $vali['starting_price'] = $request->starting_price;
             $vali['auction_end_at'] = $request->auction_end_at;
-        }else{
-            $vali['price'] = $request->price;
+        } else {
+            $vali['price']      = $request->price;
             $vali['care_guide'] = $request->care_guide;
         }
 
