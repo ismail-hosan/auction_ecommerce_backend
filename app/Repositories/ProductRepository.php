@@ -46,24 +46,50 @@ class ProductRepository implements ProductInterface
 
     }
 
-    public function updateProduct($id, $productData)
-    {
-        $product = Product::where('user_id', auth()->user()->id)
-                         ->where('id', $id)
-                         ->first();
 
-        if (!$product) {
-            return null;
-        }
+public function updateProduct($id, $productData)
+{
+    $product = Product::where('user_id', auth()->user()->id)
+                     ->where('id', $id)
+                     ->first();
 
-        // Handle image updates - merge new images with existing ones if needed
-        if (isset($productData['images'])) {
-            $existingImages = $product->images ?? [];
-            $newImages = $productData['images'];
-            $productData['images'] = array_merge($existingImages, $newImages);
-        }
-
-        $product->update($productData);
-        return $product;
+    if (!$product) {
+        return null;
     }
+
+    // Handle image updates - merge new images with existing ones if needed
+    if (isset($productData['images'])) {
+        $existingImages = $product->images ?? [];
+        $newImages = $productData['images'];
+        $productData['images'] = array_merge($existingImages, $newImages);
+    }
+
+    // Remove any fields that might have slipped through but shouldn't be updated
+    $productData = array_except($productData, [
+        'type',
+        'price',
+        'starting_price',
+        'auction_end_at',
+        'care_guide'
+    ]);
+
+    $product->update($productData);
+    
+    // Handle product properties update if needed
+    if (isset($productData['product_prop_title'])) {
+        // First delete existing properties
+        ProductProperty::where('product_id', $product->id)->delete();
+        
+        // Then add new ones
+        foreach ($productData['product_prop_title'] as $key => $prop) {
+            ProductProperty::create([
+                'product_id' => $product->id,
+                'title' => $prop,
+                'value' => $productData['product_prop_value'][$key] ?? null
+            ]);
+        }
+    }
+
+    return $product;
+}
 }

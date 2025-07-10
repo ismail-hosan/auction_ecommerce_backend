@@ -50,4 +50,3 @@ class ProductRequest extends FormRequest
         return $vali;
     }
 }
-
