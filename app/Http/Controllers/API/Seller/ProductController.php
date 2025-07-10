@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Services\ProductService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProductRequest;
+use App\Http\Requests\ProductUpdateRequest;
 
 class ProductController extends Controller
 {
@@ -41,4 +42,13 @@ class ProductController extends Controller
         }
         return $this->success($product, 'Product created successfully');
     }
+
+    public function update(ProductUpdateRequest $request, $id)
+{
+    $product = $this->productService->updateProduct($id, $request);
+    if (! $product) {
+        return $this->error('Product not updated');
+    }
+    return $this->success($product, 'Product updated successfully');
+}
 }

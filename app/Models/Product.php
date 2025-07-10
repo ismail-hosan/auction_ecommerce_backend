@@ -32,6 +32,9 @@ class Product extends Model
      */
     protected $casts = [
         'images' => 'array',
+        'auction_end_at' => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     /**

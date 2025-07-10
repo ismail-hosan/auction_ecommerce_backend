@@ -36,6 +36,12 @@ class ProductService
         return $this->productInterface->createProduct($product);
     }
 
+    public function updateProduct($id, $request)
+    {
+        $product = $this->mapProductFormData($request);
+        return $this->productInterface->updateProduct($id, $product);
+    }
+
     /**
      * Function: Map Product Data
      * @param $request
@@ -53,23 +59,23 @@ class ProductService
         }
 
         $vali = [
-            'user_id'     => auth()->user()->id,
-            'title'       => $request->title,
-            'slug'        => Str::slug($request->title),
-            'images'      => $imgUrl,
+            'user_id' => auth()->user()->id,
+            'title' => $request->title,
+            'slug' => Str::slug($request->title),
+            'images' => $imgUrl,
             'description' => $request->description,
             'category_id' => $request->category_id,
-            'country'     => $request->country,
-            'city'        => $request->city,
-            'address'     => $request->address,
-            'type'        => $request->type,
+            'country' => $request->country,
+            'city' => $request->city,
+            'address' => $request->address,
+            'type' => $request->type,
             'ship_within' => $request->ship_within,
         ];
 
         if ($request->type == 'auction') {
             $vali['starting_price'] = $request->starting_price;
             $vali['auction_end_at'] = $request->auction_end_at;
-        }else{
+        } else {
             $vali['price'] = $request->price;
             $vali['care_guide'] = $request->care_guide;
         }
