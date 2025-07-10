@@ -1,9 +1,12 @@
 <?php
 namespace App\Repositories;
 
-use App\Interfaces\ProductInterface;
+use Exception;
 use App\Models\Product;
 use App\Traits\apiresponse;
+use App\Models\ProductProperty;
+use Illuminate\Support\Facades\DB;
+use App\Interfaces\ProductInterface;
 
 class ProductRepository implements ProductInterface
 {
@@ -22,12 +25,24 @@ class ProductRepository implements ProductInterface
         return $products;
     }
 
-    public function createProduct($product)
+    public function createProduct($product, $productProp)
     {
-        return Product::create($product);
-    }
+        DB::beginTransaction();
+        try {
+        $product = Product::create($product);
+        foreach ($productProp['title'] as $key => $prop) {
+            $property             = new ProductProperty();
+            $property->product_id = $product->id;
+            $property->title      = $prop;
+            $property->value      = $productProp['value'][$key];
+            $property->save();
+        }
+        DB::commit();
+        return $product;
+        } catch (Exception $e) {
+            DB::rollBack();
+            return [];
+        }
 
-    /**
-     * 
-     */
+    }
 }

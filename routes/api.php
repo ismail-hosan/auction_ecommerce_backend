@@ -1,12 +1,10 @@
 <?php
 
-use App\Http\Controllers\API\Backend\StripePaymentMethodController as BackendStripePaymentMethodController;
 use App\Http\Controllers\API\Home\CategoryController;
 use App\Http\Controllers\API\Home\ProductController;
 use App\Http\Controllers\API\Seller\PaymentController;
 use App\Http\Controllers\API\UserAuthController;
 use App\Http\Controllers\API\UserController;
-use App\Http\Controllers\Web\backend\StripePaymentMethodController;
 use App\Http\Controllers\Web\Frontend\HomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -63,7 +61,6 @@ Route::controller(HomeController::class)->group(function () {
     Route::get('/dynamic-page/{slug}', 'dynamicPage');
 });
 
-
 // Category Controller
 Route::controller(CategoryController::class)->group(function () {
     Route::get('/categories', 'index');
@@ -71,8 +68,8 @@ Route::controller(CategoryController::class)->group(function () {
     Route::get('/subcategories/{category}', 'SubCategoryByCategory');
 });
 
-
 // Products
 Route::controller(ProductController::class)->prefix('products/')->name('product.')->group(function () {
     Route::get('/', 'index');
+    Route::get('/filter/items', 'filters');
 });

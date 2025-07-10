@@ -33,14 +33,12 @@ class ProductService
      */
     public function createProduct($request)
     {
-        // Exist Check
-        $pr = Product::where('slug', Str::slug($request->title))->first();
-        if ($pr) {
-            return $this->error('Product already exist');
-        }
-
-        $product = $this->mapProductFormData($request);
-        return $this->productInterface->createProduct($product);
+        $product     = $this->mapProductFormData($request);
+        $productProp = [
+            'title' => $request->product_prop_title,
+            'value' => $request->product_prop_value,
+        ];
+        return $this->productInterface->createProduct($product, $productProp);
     }
 
     /**
@@ -60,18 +58,20 @@ class ProductService
         }
 
         $vali = [
-            'user_id'         => auth()->user()->id,
-            'title'           => $request->title,
-            'slug'            => Str::slug($request->title),
-            'images'          => $imgUrl,
-            'description'     => $request->description,
-            'category_id'     => $request->category_id,
-            'sub_category_id' => $request->subcategory_id,
-            'country'         => $request->country,
-            'city'            => $request->city,
-            'address'         => $request->address,
-            'type'            => $request->type,
-            'ship_within'     => $request->ship_within,
+            'user_id'            => auth()->user()->id,
+            'title'              => $request->title,
+            'slug'               => Str::slug($request->title),
+            'images'             => $imgUrl,
+            'description'        => $request->description,
+            'category_id'        => $request->category_id,
+            'sub_category_id'    => $request->subcategory_id,
+            'country'            => $request->country,
+            'city'               => $request->city,
+            'address'            => $request->address,
+            'type'               => $request->type,
+            'ship_within'        => $request->ship_within,
+            'product_prop_title' => $request->product_prop_title,
+            'product_prop_value' => $request->product_prop_value,
         ];
 
         if ($request->type == 'auction') {
