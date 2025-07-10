@@ -19,11 +19,9 @@ class ProductRepository implements ProductInterface
         //
     }
 
-     public function getProducts()
+    public function getProducts()
     {
-        $products = Product::where('user_id', auth()->user()->id)
-                          ->where('status', 'active')
-                          ->get();
+        $products = Product::where('user_id', auth()->user()->id)->where('status', 'active')->get();
         return $products;
     }
 
