@@ -25,7 +25,7 @@ class Category extends Model
      * Get Sub Category
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
-    public function subCategories()
+    public function subcategories()
     {
         return $this->hasMany(SubCategory::class);
     }

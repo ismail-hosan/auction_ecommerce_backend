@@ -1,8 +1,9 @@
 <?php
-
 namespace App\Http\Controllers\API\Seller;
 
+use App\Models\Product;
 use App\Traits\apiresponse;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Services\ProductService;
 use App\Http\Controllers\Controller;
@@ -36,9 +37,18 @@ class ProductController extends Controller
      */
     public function store(ProductRequest $request)
     {
+        // Exist Check
+        $pr = Product::where('slug', Str::slug($request->title))->first();
+        if ($pr) {
+            return $this->error([], 'Product already exist', 500);
+        }
+
         $product = $this->productService->createProduct($request);
-        if (!$product) {
-            return $this->error('Product not created');
+        if (! $product) {
+            return $this->error([], 'Product not created', 500);
+        }
+        if (empty($product)) {
+            return $this->error([], 'Product not created', 500);
         }
         if ($product->errors) {
             return $this->error($product->errors);

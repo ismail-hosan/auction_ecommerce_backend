@@ -13,4 +13,15 @@ class SubCategory extends Model
         'trending',
         'popular',
     ];
+
+
+    /**
+     * Get Category of SubCategory
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @throws \Illuminate\Contracts\Container\BindingResolutionException
+     */
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
 }

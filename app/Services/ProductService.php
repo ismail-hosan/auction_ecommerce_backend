@@ -66,25 +66,27 @@ class ProductService
         }
 
         $vali = [
-            'user_id' => auth()->user()->id,
-            'title' => $request->title,
-            'slug' => Str::slug($request->title),
-            'images' => $imgUrl,
-            'description' => $request->description,
-            'category_id' => $request->category_id,
-            'sub_category_id' => $request->subcategory_id,
-            'country' => $request->country,
-            'city' => $request->city,
-            'address' => $request->address,
-            'type' => $request->type,
-            'ship_within' => $request->ship_within,
+            'user_id'            => auth()->user()->id,
+            'title'              => $request->title,
+            'slug'               => Str::slug($request->title),
+            'images'             => $imgUrl,
+            'description'        => $request->description,
+            'category_id'        => $request->category_id,
+            'sub_category_id'    => $request->subcategory_id,
+            'country'            => $request->country,
+            'city'               => $request->city,
+            'address'            => $request->address,
+            'type'               => $request->type,
+            'ship_within'        => $request->ship_within,
+            'product_prop_title' => $request->product_prop_title,
+            'product_prop_value' => $request->product_prop_value,
         ];
 
         if ($request->type == 'auction') {
             $vali['starting_price'] = $request->starting_price;
             $vali['auction_end_at'] = $request->auction_end_at;
         } else {
-            $vali['price'] = $request->price;
+            $vali['price']      = $request->price;
             $vali['care_guide'] = $request->care_guide;
         }
 

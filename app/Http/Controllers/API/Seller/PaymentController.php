@@ -1,15 +1,14 @@
 <?php
+namespace App\Http\Controllers\API\Seller;
 
-namespace App\Http\Controllers\Api\Seller;
-
-use Stripe\Stripe;
-use Stripe\Customer;
-use Stripe\PaymentMethod;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\StripeCardResource;
 use App\Traits\apiresponse;
 use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Validator;
-use App\Http\Resources\StripeCardResource;
+use Stripe\Customer;
+use Stripe\PaymentMethod;
+use Stripe\Stripe;
 
 class PaymentController extends Controller
 {
@@ -21,11 +20,11 @@ class PaymentController extends Controller
     /**
      * Add payment method to customer
      */
-    public function addMethodToCustomer(Request $request)
+    public function addMethodToCustomer(Request $request)   
     {
 
-        if(auth()->user()->type != 'buyer') {
-            return $this->error([], 'Unauthorize Access', [], 422);
+        if (auth()->user()->type != 'buyer') {
+            return $this->error([], 'Unauthorize Access', 422);
         }
 
         // Validate incoming request
@@ -34,7 +33,7 @@ class PaymentController extends Controller
         ]);
         // If validation fails, return error message
         if ($validator->fails()) {
-            return $this->error([], 'Validation error:' . $validator->errors()->first(), [], 422); // Change the HTTP code if needed
+            return $this->error([], 'Validation error:' . $validator->errors()->first(), 422); // Change the HTTP code if needed
         }
 
         // Retrieve validated data
@@ -45,11 +44,12 @@ class PaymentController extends Controller
 
             // Check if the PaymentMethod is attached or reusable
             if ($paymentMethod->attached) {
-                return $this->error([], 'This payment method is already attached to a customer or is not reusable', [], 422);
+                return $this->error([], 'This payment method is already attached to a customer or is not reusable', 422);
             }
 
             // Create a new customer if it doesn't exist
-            $customer = $this->createCustomerIfNotExist();
+            $customer = $this->createCustomerIfNotExist($paymentMethod->card->last4);
+
             // Attach the payment method to the customer
             $paymentMethod->attach([
                 'customer' => $customer->id,
@@ -69,7 +69,7 @@ class PaymentController extends Controller
     /**
      * Create a new customer if it doesn't exist
      */
-    private function createCustomerIfNotExist()
+    private function createCustomerIfNotExist($last4)
     {
         //get current user
         $user = auth()->user();
@@ -85,8 +85,9 @@ class PaymentController extends Controller
         // Check if the user has a Stripe customer ID
         if (empty($user->stripe_customer_id)) {
             // If not, create a new Stripe customer
-            $customer                 = Customer::create($customerData);
+            $customer = Customer::create($customerData);
             $user->stripe_customer_id = $customer->id;
+            $user->card_last          = $last4;
             $user->save();
         } else {
             // Retrieve the existing customer on Stripe
@@ -94,7 +95,7 @@ class PaymentController extends Controller
             if (! $customer) {
                 $customer                 = Customer::create($customerData);
                 $user->stripe_customer_id = $customer->id;
-                $user->card_last          = $customer->sources->data[0]->card->last4;
+                $user->card_last          = $last4;
                 $user->save();
             }
         }
@@ -188,7 +189,7 @@ class PaymentController extends Controller
 
             return $this->success([], 'Payment method removed successfully.', 200);
         } catch (\Exception $e) {
-            return $this->error([], 'An error occurred: ' . $e->getMessage(), [], 500);
+            return $this->error([], 'An error occurred: ' . $e->getMessage(), 500);
         }
     }
 
