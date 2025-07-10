@@ -39,6 +39,9 @@ class ProductController extends Controller
         if (! $product) {
             return $this->error('Product not created');
         }
+        if($product->errors) {
+            return $this->error($product->errors);
+        }
         return $this->success($product, 'Product created successfully');
     }
 }

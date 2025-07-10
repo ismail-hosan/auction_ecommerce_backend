@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\API\Backend\StripePaymentMethodController as BackendStripePaymentMethodController;
 use App\Http\Controllers\API\Home\CategoryController;
+use App\Http\Controllers\API\Home\ProductController;
 use App\Http\Controllers\API\Seller\PaymentController;
 use App\Http\Controllers\API\UserAuthController;
 use App\Http\Controllers\API\UserController;
@@ -68,4 +69,10 @@ Route::controller(CategoryController::class)->group(function () {
     Route::get('/categories', 'index');
     Route::get('/subcategories', 'SubCategory');
     Route::get('/subcategories/{category}', 'SubCategoryByCategory');
+});
+
+
+// Products
+Route::controller(ProductController::class)->prefix('products/')->name('product.')->group(function () {
+    Route::get('/', 'index');
 });

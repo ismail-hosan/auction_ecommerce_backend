@@ -12,6 +12,7 @@ class Product extends Model
         'description',
         'user_id',
         'category_id',
+        'sub_category_id',
         'country',
         'city',
         'address',

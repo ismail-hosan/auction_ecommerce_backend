@@ -3,10 +3,13 @@ namespace App\Services;
 
 use App\Helper\Helper;
 use App\Interfaces\ProductInterface;
+use App\Models\Product;
+use App\Traits\apiresponse;
 use Illuminate\Support\Str;
 
 class ProductService
 {
+    use apiresponse;
     public $productInterface;
     /**
      * Create a new class instance.
@@ -30,9 +33,13 @@ class ProductService
      */
     public function createProduct($request)
     {
+        // Exist Check
+        $pr = Product::where('slug', Str::slug($request->title))->first();
+        if ($pr) {
+            return $this->error('Product already exist');
+        }
 
         $product = $this->mapProductFormData($request);
-
         return $this->productInterface->createProduct($product);
     }
 
@@ -53,25 +60,25 @@ class ProductService
         }
 
         $vali = [
-            'user_id'     => auth()->user()->id,
-            'title'       => $request->title,
-            'slug'        => Str::slug($request->title),
-            'images'      => $imgUrl,
-            'description' => $request->description,
-            'category_id' => $request->category_id,
-            'subcategory_id' => $request->subcategory_id,
-            'country'     => $request->country,
-            'city'        => $request->city,
-            'address'     => $request->address,
-            'type'        => $request->type,
-            'ship_within' => $request->ship_within,
+            'user_id'         => auth()->user()->id,
+            'title'           => $request->title,
+            'slug'            => Str::slug($request->title),
+            'images'          => $imgUrl,
+            'description'     => $request->description,
+            'category_id'     => $request->category_id,
+            'sub_category_id' => $request->subcategory_id,
+            'country'         => $request->country,
+            'city'            => $request->city,
+            'address'         => $request->address,
+            'type'            => $request->type,
+            'ship_within'     => $request->ship_within,
         ];
 
         if ($request->type == 'auction') {
             $vali['starting_price'] = $request->starting_price;
             $vali['auction_end_at'] = $request->auction_end_at;
-        }else{
-            $vali['price'] = $request->price;
+        } else {
+            $vali['price']      = $request->price;
             $vali['care_guide'] = $request->care_guide;
         }
 

@@ -22,11 +22,11 @@ class ProductRequest extends FormRequest
     {
         $vali = [
             'title'                => ['required', 'string'],
-            'images'                => ['array', 'required'],
-            'images.*'              => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'images'               => ['array', 'required'],
+            'images.*'             => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'description'          => ['required', 'string'],
-            'category_id'          => ['nullable', 'exists:categories,id'],
-            'subcategory_id'       => ['nullable', 'exists:sub_categories,id'],
+            'category_id'          => ['required', 'exists:categories,id'],
+            'subcategory_id'       => ['required', 'exists:sub_categories,id'],
             'country'              => ['required', 'string'],
             'city'                 => ['required', 'string'],
             'address'              => ['required', 'string'],
