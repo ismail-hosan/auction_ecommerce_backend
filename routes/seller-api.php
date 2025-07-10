@@ -9,3 +9,4 @@ Route::controller(ProductController::class)->prefix('product/')->name('product.'
     Route::post('/{id}', 'update');
 });
 
+

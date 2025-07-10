@@ -37,18 +37,23 @@ class ProductController extends Controller
     public function store(ProductRequest $request)
     {
         $product = $this->productService->createProduct($request);
-        if (! $product) {
+        if (!$product) {
             return $this->error('Product not created');
+        }
+        if ($product->errors) {
+            return $this->error($product->errors);
         }
         return $this->success($product, 'Product created successfully');
     }
 
     public function update(ProductUpdateRequest $request, $id)
-{
-    $product = $this->productService->updateProduct($id, $request);
-    if (! $product) {
-        return $this->error('Product not updated');
+    {
+        $product = $this->productService->updateProduct($id, $request);
+        if (!$product) {
+            return $this->error('Product not updated');
+        }
+        return $this->success($product, 'Product updated successfully');
     }
-    return $this->success($product, 'Product updated successfully');
 }
-}
+
+

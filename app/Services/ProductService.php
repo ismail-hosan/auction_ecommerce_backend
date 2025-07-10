@@ -3,10 +3,13 @@ namespace App\Services;
 
 use App\Helper\Helper;
 use App\Interfaces\ProductInterface;
+use App\Models\Product;
+use App\Traits\apiresponse;
 use Illuminate\Support\Str;
 
 class ProductService
 {
+    use apiresponse;
     public $productInterface;
     /**
      * Create a new class instance.
@@ -30,9 +33,13 @@ class ProductService
      */
     public function createProduct($request)
     {
+        // Exist Check
+        $pr = Product::where('slug', Str::slug($request->title))->first();
+        if ($pr) {
+            return $this->error('Product already exist');
+        }
 
         $product = $this->mapProductFormData($request);
-
         return $this->productInterface->createProduct($product);
     }
 
@@ -65,6 +72,7 @@ class ProductService
             'images' => $imgUrl,
             'description' => $request->description,
             'category_id' => $request->category_id,
+            'sub_category_id' => $request->subcategory_id,
             'country' => $request->country,
             'city' => $request->city,
             'address' => $request->address,
@@ -83,3 +91,4 @@ class ProductService
         return $vali;
     }
 }
+
