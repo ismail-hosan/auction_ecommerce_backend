@@ -19,26 +19,25 @@ class ProductUpdateRequest extends FormRequest
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
-public function rules(): array
-{
-    $vali = [
-        'title' => ['sometimes', 'string'],
-        'images' => ['sometimes', 'array'],
-        'images.*' => ['sometimes', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-        'description' => ['sometimes', 'string'],
-        'category_id' => ['sometimes', 'exists:categories,id'],
-        'subcategory_id' => ['sometimes', 'exists:sub_categories,id'],
-        'country' => ['sometimes', 'string'],
-        'city' => ['sometimes', 'string'],
-        'address' => ['sometimes', 'string'],
-        'product_prop_title' => ['nullable', 'array'],
-        'product_prop_title.*' => ['required_with:product_prop_title', 'string', 'max:100'],
-        'product_prop_value' => ['nullable', 'array'],
-        'product_prop_value.*' => ['required_with:product_prop_value', 'string'],
-        'ship_within' => ['sometimes', 'numeric'],
-    ];
+    public function rules(): array
+    {
+        $vali = [
+            'title' => ['sometimes', 'string'],
+            'images' => ['sometimes', 'array'],
+            'images.*' => ['sometimes', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'description' => ['sometimes', 'string'],
+            'category_id' => ['sometimes', 'exists:categories,id'],
+            'subcategory_id' => ['sometimes', 'exists:sub_categories,id'],
+            'country' => ['sometimes', 'string'],
+            'city' => ['sometimes', 'string'],
+            'address' => ['sometimes', 'string'],
+            'product_prop_title' => ['nullable', 'array'],
+            'product_prop_title.*' => ['required_with:product_prop_title', 'string', 'max:100'],
+            'product_prop_value' => ['nullable', 'array'],
+            'product_prop_value.*' => ['required_with:product_prop_value', 'string'],
+            'ship_within' => ['sometimes', 'numeric'],
+        ];
 
-    // Remove the type field from validation since it shouldn't be updated
-    return $vali;
-}
+        return $vali;
+    }
 }

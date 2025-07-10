@@ -44,7 +44,7 @@ class ProductController extends Controller
         }
 
         $product = $this->productService->createProduct($request);
-        if (! $product) {
+        if (!$product) {
             return $this->error([], 'Product not created', 500);
         }
         if (empty($product)) {
@@ -56,23 +56,22 @@ class ProductController extends Controller
         return $this->success($product, 'Product created successfully');
     }
 
-public function update(ProductUpdateRequest $request, $id)
-{
-    // Check if product exists and belongs to user
-    $existingProduct = Product::where('user_id', auth()->user()->id)
-                             ->where('id', $id)
-                             ->first();
-    
-    if (!$existingProduct) {
-        return $this->error([], 'Product not found', 404);
-    }
+    public function update(ProductUpdateRequest $request, $id)
+    {
+        $existingProduct = Product::where('user_id', auth()->user()->id)
+            ->where('id', $id)
+            ->first();
 
-    $product = $this->productService->updateProduct($id, $request);
-    
-    if (!$product) {
-        return $this->error([], 'Product not updated', 500);
+        if (!$existingProduct) {
+            return $this->error([], 'Product not found', 404);
+        }
+
+        $product = $this->productService->updateProduct($id, $request);
+
+        if (!$product) {
+            return $this->error([], 'Product not updated', 500);
+        }
+
+        return $this->success($product, 'Product updated successfully');
     }
-    
-    return $this->success($product, 'Product updated successfully');
-}
 }
