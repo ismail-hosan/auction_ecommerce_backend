@@ -1,13 +1,14 @@
 <?php
 namespace App\Http\Controllers\API;
 
-use App\Helper\Helper;
-use App\Http\Controllers\Controller;
+use Exception;
 use App\Models\User;
+use App\Helper\Helper;
 use App\Traits\apiresponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
@@ -55,7 +56,7 @@ class UserController extends Controller
                 'user' => $user,
             ], 'User updated successfully', 200);
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             return $this->error([], $e->getMessage(), 400);
         }
@@ -113,7 +114,7 @@ class UserController extends Controller
                 'user' => $user,
             ], 'User updated successfully', 200);
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             return $this->error([], $e->getMessage(), 400);
         }
@@ -145,7 +146,7 @@ class UserController extends Controller
             } else {
                 return $this->error([], "Old password is incorrect", 500);
             }
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return $this->error([], $e->getMessage(), 500);
         }
     }

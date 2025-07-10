@@ -1,16 +1,17 @@
 <?php
 namespace App\Http\Controllers\API;
 
-use App\Http\Controllers\Controller;
+use Exception;
+use Carbon\Carbon;
 use App\Models\User;
 use App\Traits\apiresponse;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Tymon\JWTAuth\Facades\JWTAuth;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-use Tymon\JWTAuth\Facades\JWTAuth;
 
 class UserAuthController extends Controller
 {
@@ -54,7 +55,7 @@ class UserAuthController extends Controller
             DB::commit();
             return $this->success([], 'Check your email to verify your account', 200);
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             return $this->error([], $e->getMessage(), 400);
         }
@@ -292,7 +293,7 @@ class UserAuthController extends Controller
                 'token_type'   => 'bearer',
                 'expires_in'   => auth('api')->factory()->getTTL() * 60,
             ], 'Token refreshed successfully', 200);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return $this->error([], $e->getMessage(), 400);
         }
     }
