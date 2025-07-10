@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\API\Home\BookMarkController;
 use App\Http\Controllers\API\Home\CategoryController;
 use App\Http\Controllers\API\Home\ProductController;
 use App\Http\Controllers\API\Seller\PaymentController;
@@ -43,6 +44,12 @@ Route::group(['middleware' => ['jwt.verify']], function () {
     Route::post('stripe/card/add', [PaymentController::class, 'addMethodToCustomer']);
     Route::get('/stripe/payment/methods', [PaymentController::class, 'getCustomerPaymentMethods']);
     Route::delete('/stripe/payment/methods/{paymentMethodID}', [PaymentController::class, 'removeCustomerPaymentMethod']);
+
+    // Bookmark
+    Route::controller(BookMarkController::class)->prefix('bookmark/')->name('bookmark.')->group(function () {
+        Route::get('/', 'index');
+        Route::post('/', 'store');
+    });
 });
 
 // Home Controller For additional Data
@@ -59,6 +66,12 @@ Route::controller(HomeController::class)->group(function () {
 
     // Dynamic Page
     Route::get('/dynamic-page/{slug}', 'dynamicPage');
+
+    // Trending Categories
+    Route::get('/categories/trending', 'trendingCategories');
+
+    // Popular Categories
+    Route::get('/categories/popular', 'popularCategories');
 });
 
 // Category Controller
@@ -69,7 +82,11 @@ Route::controller(CategoryController::class)->group(function () {
 });
 
 // Products
-Route::controller(ProductController::class)->prefix('products/')->name('product.')->group(function () {
+Route::controller(ProductController::class)->prefix('products/')->name('products.')->group(function () {
     Route::get('/', 'index');
     Route::get('/filter/items', 'filters');
+    Route::get('/{id}', 'details');
+
+    // SubCategory Wise Products
+    Route::get('/subcategories/{subCategory}', 'subCategoryWiseProducts');
 });
