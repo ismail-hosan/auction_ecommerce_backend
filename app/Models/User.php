@@ -97,4 +97,13 @@ class User extends Authenticatable implements JWTSubject
         return $this->stripe_customer_id && $this->card_last ? true : false;
     }
 
+    /**
+     * Get Book Marks
+     * @return \Illuminate\Http\Response
+     */
+    public function bookmarks()
+    {
+        return $this->hasMany(BookMark::class);
+    }
+
 }
