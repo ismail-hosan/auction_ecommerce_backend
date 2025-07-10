@@ -33,6 +33,7 @@ class ProductService
      */
     public function createProduct($request)
     {
+        
         // Exist Check
         $pr = Product::where('slug', Str::slug($request->title))->first();
         if ($pr) {
@@ -45,14 +46,34 @@ class ProductService
         ];
 
         $product = $this->mapProductFormData($request);
+
         return $this->productInterface->createProduct($product, $productProp);
     }
 
     public function updateProduct($id, $request)
-    {
-        $product = $this->mapProductFormData($request);
-        return $this->productInterface->updateProduct($id, $product);
+{
+    // Remove fields that shouldn't be updated
+    $productData = $request->except([
+        'type', 
+        'price', 
+        'starting_price', 
+        'auction_end_at', 
+        'care_guide'
+    ]);
+
+    // Handle image updates
+    $imgUrl = [];
+    if ($request->hasFile('images')) {
+        foreach ($request->images as $key => $image) {
+            if ($image) {
+                $imgUrl[] = Helper::fileUpload($image, 'product/' . Str::slug($request->title), time() . $key);
+            }
+        }
+        $productData['images'] = $imgUrl;
     }
+
+    return $this->productInterface->updateProduct($id, $productData);
+}
 
     /**
      * Function: Map Product Data
@@ -97,4 +118,6 @@ class ProductService
 
         return $vali;
     }
+
 }
+
