@@ -39,8 +39,13 @@ class ProductService
             return $this->error('Product already exist');
         }
 
+        $productProp = [
+            'title' => $request->product_prop_title,
+            'value' => $request->product_prop_value,
+        ];
+
         $product = $this->mapProductFormData($request);
-        return $this->productInterface->createProduct($product);
+        return $this->productInterface->createProduct($product, $productProp);
     }
 
     public function updateProduct($id, $request)
@@ -93,4 +98,3 @@ class ProductService
         return $vali;
     }
 }
-
