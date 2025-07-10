@@ -90,11 +90,11 @@ Route::prefix('subcategory')->controller(SubCategoryController::class)->as('admi
 // Product Route
 Route::prefix('product')->controller(ProductController::class)->as('admin.product.')->group(function () {
     Route::get('/index', 'index')->name('index');
-    // Route::get('/create', 'create')->name('create');
-    // Route::post('/store', 'store')->name('store');
-    // Route::get('/edit/{product}', 'edit')->name('edit');
-    // Route::post('/update/{product}', 'update')->name('update');
-    // Route::delete('/destroy/{product}', 'destroy')->name('destroy');
-    // Route::get('/status/{id}', 'status')->name('status');
-    // Route::post('bulk-delete', 'bulkDelete')->name('bulk-delete');
+    Route::get('/create', 'create')->name('create');
+    Route::post('/store', 'store')->name('store');
+    Route::get('/edit/{product}', 'edit')->name('edit');
+    Route::post('/update/{product}', 'update')->name('update');
+    Route::delete('/destroy/{product}', 'destroy')->name('destroy');
+    Route::get('/status/{id}', 'status')->name('status');
+    Route::post('bulk-delete', 'bulkDelete')->name('bulk-delete');
 });
