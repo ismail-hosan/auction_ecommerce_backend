@@ -66,7 +66,6 @@ class ProductService
         }
 
         $vali = [
-<<<<<<< HEAD
             'user_id'            => auth()->user()->id,
             'title'              => $request->title,
             'slug'               => Str::slug($request->title),
@@ -81,31 +80,13 @@ class ProductService
             'ship_within'        => $request->ship_within,
             'product_prop_title' => $request->product_prop_title,
             'product_prop_value' => $request->product_prop_value,
-=======
-            'user_id' => auth()->user()->id,
-            'title' => $request->title,
-            'slug' => Str::slug($request->title),
-            'images' => $imgUrl,
-            'description' => $request->description,
-            'category_id' => $request->category_id,
-            'sub_category_id' => $request->subcategory_id,
-            'country' => $request->country,
-            'city' => $request->city,
-            'address' => $request->address,
-            'type' => $request->type,
-            'ship_within' => $request->ship_within,
->>>>>>> 0feb4335c322163e9c0b48774f23303a848948a9
         ];
 
         if ($request->type == 'auction') {
             $vali['starting_price'] = $request->starting_price;
             $vali['auction_end_at'] = $request->auction_end_at;
         } else {
-<<<<<<< HEAD
             $vali['price']      = $request->price;
-=======
-            $vali['price'] = $request->price;
->>>>>>> 0feb4335c322163e9c0b48774f23303a848948a9
             $vali['care_guide'] = $request->care_guide;
         }
 
