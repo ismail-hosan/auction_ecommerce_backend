@@ -65,7 +65,6 @@ class ProductRepository implements ProductInterface
             'price',
             'starting_price',
             'auction_end_at',
-            'care_guide'
         ]);
 
         if (isset($productData['images'])) {

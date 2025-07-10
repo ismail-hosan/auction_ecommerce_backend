@@ -36,6 +36,8 @@ class ProductUpdateRequest extends FormRequest
             'product_prop_value' => ['nullable', 'array'],
             'product_prop_value.*' => ['required_with:product_prop_value', 'string'],
             'ship_within' => ['sometimes', 'numeric'],
+            'care_guide' => ['sometimes', 'string'],
+
         ];
 
         return $vali;
