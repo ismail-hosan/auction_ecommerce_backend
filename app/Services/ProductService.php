@@ -33,6 +33,7 @@ class ProductService
      */
     public function createProduct($request)
     {
+
         // Exist Check
         $pr = Product::where('slug', Str::slug($request->title))->first();
         if ($pr) {
@@ -45,15 +46,34 @@ class ProductService
         ];
 
         $product = $this->mapProductFormData($request);
+<<<<<<< HEAD
+=======
+
+>>>>>>> 14dad6696cd9bebeaabe7af0ac4136cda5e1d2fe
         return $this->productInterface->createProduct($product, $productProp);
     }
 
     public function updateProduct($id, $request)
     {
-        $product = $this->mapProductFormData($request);
-        return $this->productInterface->updateProduct($id, $product);
-    }
+        $productData = $request->validated();
 
+        if ($request->hasFile('images')) {
+            $imgUrl = [];
+            foreach ($request->images as $key => $image) {
+                if ($image) {
+                    $imgUrl[] = Helper::fileUpload(
+                        $image,
+                        'product/' . Str::slug($request->title ?? Product::find($id)->title),
+                        time() . $key
+                    );
+                }
+            }
+            $productData['images'] = $imgUrl;
+        }
+
+        return $this->productInterface->updateProduct($id, $productData);
+    }
+    
     /**
      * Function: Map Product Data
      * @param $request
@@ -71,18 +91,18 @@ class ProductService
         }
 
         $vali = [
-            'user_id'            => auth()->user()->id,
-            'title'              => $request->title,
-            'slug'               => Str::slug($request->title),
-            'images'             => $imgUrl,
-            'description'        => $request->description,
-            'category_id'        => $request->category_id,
-            'sub_category_id'    => $request->subcategory_id,
-            'country'            => $request->country,
-            'city'               => $request->city,
-            'address'            => $request->address,
-            'type'               => $request->type,
-            'ship_within'        => $request->ship_within,
+            'user_id' => auth()->user()->id,
+            'title' => $request->title,
+            'slug' => Str::slug($request->title),
+            'images' => $imgUrl,
+            'description' => $request->description,
+            'category_id' => $request->category_id,
+            'sub_category_id' => $request->subcategory_id,
+            'country' => $request->country,
+            'city' => $request->city,
+            'address' => $request->address,
+            'type' => $request->type,
+            'ship_within' => $request->ship_within,
             'product_prop_title' => $request->product_prop_title,
             'product_prop_value' => $request->product_prop_value,
         ];
@@ -91,10 +111,14 @@ class ProductService
             $vali['starting_price'] = $request->starting_price;
             $vali['auction_end_at'] = $request->auction_end_at;
         } else {
-            $vali['price']      = $request->price;
+            $vali['price'] = $request->price;
             $vali['care_guide'] = $request->care_guide;
         }
 
         return $vali;
     }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> 14dad6696cd9bebeaabe7af0ac4136cda5e1d2fe

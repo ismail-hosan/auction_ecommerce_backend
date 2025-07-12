@@ -1,6 +1,7 @@
 <?php
 namespace App\Models;
 
+use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -47,5 +48,7 @@ class Category extends Model
             return asset('backend/app-assets/images/avatars/1.png');
         }
     }
+
+
 
 }

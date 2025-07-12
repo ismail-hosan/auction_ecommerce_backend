@@ -113,4 +113,38 @@ class HomeController extends Controller
             ]);
         return $this->success($popularAuctions, 'Popular Auctions', 200);
     }
+
+    public function popularCategoriesProducts()
+    {
+        $popularCategories = Category::where('popular', '1')
+            ->where('status', 'active')
+            ->get(['id', 'title', 'slug', 'image']);
+
+        $popularCategories->each(function ($category) {
+            $category->products = Product::where('status', 'active')
+                ->where('category_id', $category->id)
+                ->with('bids')
+                ->select([
+                    'id',
+                    'title',
+                    'images',
+                    'price',
+                    'type',
+                    'bid',
+                    'country',
+                    'city',
+                ])
+                ->limit(5)
+                ->get()
+                ->map(function ($product) {
+                    $product->highest_bid = $product->highest_bid;
+                    $product->first_image = $product->first_image;
+                    return $product;
+                });
+        });
+
+        return $this->success($popularCategories, 'Products for Popular Categories', 200);
+    }
+    
+
 }

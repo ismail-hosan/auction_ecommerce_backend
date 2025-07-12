@@ -31,43 +31,15 @@ class ProductUpdateRequest extends FormRequest
             'country' => ['sometimes', 'string'],
             'city' => ['sometimes', 'string'],
             'address' => ['sometimes', 'string'],
-            'type' => ['sometimes', 'in:auction,sale'],
             'product_prop_title' => ['nullable', 'array'],
             'product_prop_title.*' => ['required_with:product_prop_title', 'string', 'max:100'],
             'product_prop_value' => ['nullable', 'array'],
             'product_prop_value.*' => ['required_with:product_prop_value', 'string'],
             'ship_within' => ['sometimes', 'numeric'],
-        ];
+            'care_guide' => ['sometimes', 'string'],
 
-        // if ($this->input('type') == 'sale') {
-        //     $vali['price'] = ['sometimes', 'numeric'];
-        //     $vali['care_guide'] = ['sometimes', 'string'];
-        // } elseif ($this->input('type') == 'auction') {
-        //     $vali['starting_price'] = ['sometimes', 'numeric'];
-        //     $vali['auction_end_at'] = ['sometimes', 'date'];
-        // }
+        ];
 
         return $vali;
     }
-
-    /**
-     * Prepare the data for validation.
-     */
-    // protected function prepareForValidation()
-    // {
-    //     if ($this->has('type')) {
-    //         if ($this->input('type') == 'sale') {
-    //             $this->merge([
-    //                 'starting_price' => null,
-    //                 'auction_end_at' => null,
-    //             ]);
-    //         } else {
-    //             $this->merge([
-    //                 'price' => null,
-    //                 'care_guide' => null,
-    //             ]);
-    //         }
-    //     }
-    // }
 }
-
