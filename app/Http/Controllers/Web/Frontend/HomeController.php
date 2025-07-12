@@ -123,4 +123,7 @@ class HomeController extends Controller
         return $this->success($popularCategories, 'Products for Popular Categories', 200);
     }
 
+
+    
+
 }

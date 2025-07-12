@@ -75,6 +75,7 @@ Route::controller(HomeController::class)->group(function () {
 
     // Popular Categories wise products
     Route::get('/categories/popular/products', 'popularCategoriesProducts');
+
 });
 
 // Category Controller

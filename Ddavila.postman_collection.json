@@ -1,0 +1,1422 @@
+{
+	"info": {
+		"_postman_id": "7a22ab9e-9095-479e-b634-a2178073bb8e",
+		"name": "Ddavila",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "27177884",
+		"_collection_link": "https://crimson-shadow-495162.postman.co/workspace/My-Workspace~1ba61e18-573f-4bcc-8d9f-0c118fbf56f7/collection/27177884-7a22ab9e-9095-479e-b634-a2178073bb8e?action=share&source=collection_link&creator=27177884"
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const res = pm.response.json();",
+									"const token = res.data.token.original.access_token;",
+									"pm.environment.set(\"token\", token);",
+									"var template = `",
+									"<style type=\"text/css\">",
+									"    .tftable {font-size:14px;color:#333333;width:100%;border-width: 1px;border-color: #87ceeb;border-collapse: collapse;}",
+									"    .tftable th {font-size:18px;background-color:#87ceeb;border-width: 1px;padding: 8px;border-style: solid;border-color: #87ceeb;text-align:left;}",
+									"    .tftable tr {background-color:#ffffff;}",
+									"    .tftable td {font-size:14px;border-width: 1px;padding: 8px;border-style: solid;border-color: #87ceeb;}",
+									"    .tftable tr:hover {background-color:#e0ffff;}",
+									"</style>",
+									"",
+									"<table class=\"tftable\" border=\"1\">",
+									"    <tr>",
+									"        <th>Message</th>",
+									"        <th>Exception</th>",
+									"        <th>File</th>",
+									"        <th>Line</th>",
+									"    </tr>",
+									"    <tr>",
+									"        <td>{{response.message}}</td>",
+									"        <td>{{response.exception}}</td>",
+									"        <td>{{response.file}}</td>",
+									"        <td>{{response.line}}</td>",
+									"    </tr>",
+									"</table>",
+									"`;",
+									"",
+									"function constructVisualizerPayload() {",
+									"    return { response: pm.response.json() }",
+									"}",
+									"",
+									"pm.visualizer.set(template, constructVisualizerPayload());"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "email",
+									"value": "dev.jobaed@gmail.com",
+									"type": "text",
+									"disabled": true
+								},
+								{
+									"key": "password",
+									"value": "12345678",
+									"type": "text"
+								},
+								{
+									"key": "email",
+									"value": "seller@seller.com",
+									"type": "text",
+									"disabled": true
+								},
+								{
+									"key": "email",
+									"value": "omayermainur@gmail.com",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base}}/login",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Google Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const res = pm.response.json();",
+									"const token = res.data.token.original.access_token;",
+									"pm.environment.set(\"token\", token);",
+									"var template = `",
+									"<style type=\"text/css\">",
+									"    .tftable {font-size:14px;color:#333333;width:100%;border-width: 1px;border-color: #87ceeb;border-collapse: collapse;}",
+									"    .tftable th {font-size:18px;background-color:#87ceeb;border-width: 1px;padding: 8px;border-style: solid;border-color: #87ceeb;text-align:left;}",
+									"    .tftable tr {background-color:#ffffff;}",
+									"    .tftable td {font-size:14px;border-width: 1px;padding: 8px;border-style: solid;border-color: #87ceeb;}",
+									"    .tftable tr:hover {background-color:#e0ffff;}",
+									"</style>",
+									"",
+									"<table class=\"tftable\" border=\"1\">",
+									"    <tr>",
+									"        <th>Message</th>",
+									"        <th>Exception</th>",
+									"        <th>File</th>",
+									"        <th>Line</th>",
+									"    </tr>",
+									"    <tr>",
+									"        <td>{{response.message}}</td>",
+									"        <td>{{response.exception}}</td>",
+									"        <td>{{response.file}}</td>",
+									"        <td>{{response.line}}</td>",
+									"    </tr>",
+									"</table>",
+									"`;",
+									"",
+									"function constructVisualizerPayload() {",
+									"    return { response: pm.response.json() }",
+									"}",
+									"",
+									"pm.visualizer.set(template, constructVisualizerPayload());"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "first_name",
+									"value": "dev",
+									"type": "text"
+								},
+								{
+									"key": "last_name",
+									"value": "jb",
+									"type": "text"
+								},
+								{
+									"key": "email",
+									"value": "devv.jobaed@gmail.com",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base}}/google/login",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"google",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Register",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const res = pm.response.json();",
+									"const token = res.data.token.original.access_token;",
+									"pm.environment.set(\"token\", token);"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "",
+								"value": "",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "name",
+									"value": "Mainur",
+									"type": "text"
+								},
+								{
+									"key": "email",
+									"value": "dev.jobaed@gmail.com",
+									"type": "text",
+									"disabled": true
+								},
+								{
+									"key": "password",
+									"value": "12345678",
+									"type": "text"
+								},
+								{
+									"key": "password_confirmation",
+									"value": "12345678",
+									"type": "text"
+								},
+								{
+									"key": "terms",
+									"value": "true",
+									"type": "text"
+								},
+								{
+									"key": "type",
+									"value": "seller",
+									"type": "text"
+								},
+								{
+									"key": "email",
+									"value": "omayermainur@gmail.com",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base}}/register",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "logout",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "",
+								"value": "",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "{{base}}/logout",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"logout"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Forgot password",
+					"request": {
+						"auth": {
+							"type": "bearer"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "email",
+									"value": "mainuromayer@gmail.com",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base}}/forget-password",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"forget-password"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "OTP verify",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "",
+								"value": "",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "email",
+									"value": "omayermainur@gmail.com",
+									"type": "text"
+								},
+								{
+									"key": "otp",
+									"value": "200",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base}}/verify-otp-password",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"verify-otp-password"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "reset -password",
+					"request": {
+						"auth": {
+							"type": "bearer"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "",
+								"value": "",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "expire_token",
+									"value": "$2y$12$aDTcPuLK4RLIwbBhMKJHSuiZcEXX.AlXfHKUxawQaAIReI6m21hZe",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "11111111",
+									"type": "text"
+								},
+								{
+									"key": "password_confirmation",
+									"value": "11111111",
+									"type": "text"
+								},
+								{
+									"key": "email",
+									"value": "dev.jobaed@gmail.com",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base}}/reset-password",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"reset-password"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Resend-otp",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "",
+								"value": "",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "email",
+									"value": "mainuromayer@gmail.com",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base}}/resend-otp",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"resend-otp"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "User",
+			"item": [
+				{
+					"name": "Seller",
+					"item": [
+						{
+							"name": "Stripe Card Add",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"payment_method_id\": \"pm_1Riw3jBanWWo7KdExrN3vlOG\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base}}/stripe/card/add",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"stripe",
+										"card",
+										"add"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Payment Method",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base}}/stripe/payment/methods",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"stripe",
+										"payment",
+										"methods"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Delete Payment Method",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{base}}/stripe/payment/methods/id",
+									"host": [
+										"{{base}}"
+									],
+									"path": [
+										"stripe",
+										"payment",
+										"methods",
+										"id"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Buyer",
+					"item": [
+						{
+							"name": "Product",
+							"item": [
+								{
+									"name": "Index",
+									"request": {
+										"method": "GET",
+										"header": [],
+										"url": {
+											"raw": "{{base}}/seller/product",
+											"host": [
+												"{{base}}"
+											],
+											"path": [
+												"seller",
+												"product"
+											]
+										}
+									},
+									"response": []
+								},
+								{
+									"name": "Create",
+									"request": {
+										"method": "POST",
+										"header": [
+											{
+												"key": "Accept",
+												"value": "application/json",
+												"type": "text"
+											}
+										],
+										"body": {
+											"mode": "formdata",
+											"formdata": [
+												{
+													"key": "title",
+													"value": "Vintage dssdRolex Ssdfsdfubmariner 1681",
+													"type": "text"
+												},
+												{
+													"key": "images[]",
+													"type": "file",
+													"src": "/C:/Users/omaye/OneDrive/Pictures/istockphoto-1493870628-1024x1024.jpg"
+												},
+												{
+													"key": "description",
+													"value": "A rare opportunity to own a piece of horological history. This vintage Rolex Submariner 1680 from 1978 is in exceptional condition, featuring the original dial and bezel. The watch has been professionally serviced and comes with full documentation and box.",
+													"type": "text"
+												},
+												{
+													"key": "category_id",
+													"value": "1",
+													"type": "text"
+												},
+												{
+													"key": "country",
+													"value": "Bangladesh",
+													"type": "text"
+												},
+												{
+													"key": "city",
+													"value": "Dhaka",
+													"type": "text"
+												},
+												{
+													"key": "address",
+													"value": "Loorem Ipsam Doller",
+													"type": "text"
+												},
+												{
+													"key": "type",
+													"value": "auction",
+													"description": "{auction,sale}",
+													"type": "text"
+												},
+												{
+													"key": "product_prop_title[]",
+													"value": "Condition ",
+													"type": "text"
+												},
+												{
+													"key": "product_prop_title[]",
+													"value": "Case Size",
+													"type": "text"
+												},
+												{
+													"key": "product_prop_title[]",
+													"value": "Reference ",
+													"type": "text"
+												},
+												{
+													"key": "product_prop_title[]",
+													"value": "Movement",
+													"type": "text"
+												},
+												{
+													"key": "product_prop_value[]",
+													"value": "Excellent",
+													"type": "text"
+												},
+												{
+													"key": "product_prop_value[]",
+													"value": "40mm",
+													"type": "text"
+												},
+												{
+													"key": "product_prop_value[]",
+													"value": "1680",
+													"type": "text"
+												},
+												{
+													"key": "product_prop_value[]",
+													"value": "Automatic",
+													"type": "text"
+												},
+												{
+													"key": "ship_within",
+													"value": "5",
+													"type": "text"
+												},
+												{
+													"key": "starting_price",
+													"value": "2000",
+													"type": "text"
+												},
+												{
+													"key": "auction_end_at",
+													"value": "2025-08-10",
+													"type": "text"
+												},
+												{
+													"key": "price",
+													"value": "25000",
+													"type": "text"
+												},
+												{
+													"key": "subcategory_id",
+													"value": "1",
+													"type": "text"
+												},
+												{
+													"key": "care_guide",
+													"value": "Lorem Ipsam Dolller",
+													"type": "text"
+												}
+											]
+										},
+										"url": {
+											"raw": "{{base}}/seller/product",
+											"host": [
+												"{{base}}"
+											],
+											"path": [
+												"seller",
+												"product"
+											]
+										},
+										"description": "## Endpoint Description\n\nThis endpoint allows sellers to create a new product listing on the platform. By sending a POST request to `{{base}}/seller/product`, sellers can provide details about the product they wish to list, including its title, images, description, category, and other relevant attributes.\n\n### Request Body\n\nThe request must be sent with a `form-data` body containing the following parameters:\n\n- **title** (text): The title of the product.\n    \n- **images\\[\\]** (file): An array of image files associated with the product.\n    \n- **description** (text): A detailed description of the product.\n    \n- **category_id** (text): The identifier for the product's category.\n    \n- **country** (text): The country where the product is located.\n    \n- **city** (text): The city where the product is located.\n    \n- **address** (text): The specific address of the product location.\n    \n- **type** (text): The type of product being listed.\n    \n- **product_prop_title\\[\\]** (text): An array of titles for product properties (e.g., size, color).\n    \n- **product_prop_value\\[\\]** (text): An array of values corresponding to the product property titles.\n    \n- **ship_within** (text): The time frame in which the product will be shipped.\n    \n- **starting_price** (text): The starting price for the product.\n    \n- **auction_end_at** (text): The date and time when the auction for the product will end.\n    \n\n### Response Structure\n\nUpon a successful request, the server will respond with a JSON object containing the following fields:\n\n- **success** (boolean): Indicates whether the request was successful.\n    \n- **message** (string): An optional message providing additional information about the request.\n    \n- **data** (object): Contains details about the created product, including:\n    \n    - **user_id** (integer): The ID of the user who created the product.\n        \n    - **title** (string): The title of the product.\n        \n    - **slug** (string): A URL-friendly version of the product title.\n        \n    - **images** (array): An array of image URLs for the product.\n        \n    - **description** (string): The description of the product.\n        \n    - **category_id** (string): The ID of the product's category.\n        \n    - **country** (string): The country of the product.\n        \n    - **city** (string): The city of the product.\n        \n    - **address** (string): The address of the product.\n        \n    - **type** (string): The type of product.\n        \n    - **ship_within** (string): The shipping timeframe.\n        \n    - **starting_price** (string): The starting price of the product.\n        \n    - **auction_end_at** (string): The auction end date and time.\n        \n    - **updated_at** (string): The timestamp of when the product was last updated.\n        \n    - **created_at** (string): The timestamp of when the product was created.\n        \n    - **id** (integer): The unique identifier of the created product.\n        \n- **code** (integer): A status code indicating the result of the request.\n    \n\n### Example Response\n\n``` json\n{\n  \"success\": true,\n  \"message\": \"\",\n  \"data\": {\n    \"user_id\": 0,\n    \"title\": \"\",\n    \"slug\": \"\",\n    \"images\": [\"\"],\n    \"description\": \"\",\n    \"category_id\": \"\",\n    \"country\": \"\",\n    \"city\": \"\",\n    \"address\": \"\",\n    \"type\": \"\",\n    \"ship_within\": \"\",\n    \"starting_price\": \"\",\n    \"auction_end_at\": \"\",\n    \"updated_at\": \"\",\n    \"created_at\": \"\",\n    \"id\": 0\n  },\n  \"code\": 0\n}\n\n ```\n\nThis structured approach ensures that sellers can effectively list their products while receiving clear feedback on the outcome of their requests.\n\nFor Auction:\n\n---\n\n``` json\n{\n    \"success\": true,\n    \"message\": \"Product created successfully\",\n    \"data\": {\n        \"user_id\": 5,\n        \"title\": \"Vintage Rolex Submariner 1680\",\n        \"slug\": \"vintage-rolex-submariner-1680\",\n        \"images\": [\n            \"uploads/product/vintage-rolex-submariner-1680/17519656180.png\",\n            \"uploads/product/vintage-rolex-submariner-1680/17519656181.png\",\n            \"uploads/product/vintage-rolex-submariner-1680/17519656182.png\",\n            \"uploads/product/vintage-rolex-submariner-1680/17519656183.png\"\n        ],\n        \"description\": \"A rare opportunity to own a piece of horological history. This vintage Rolex Submariner 1680 from 1978 is in exceptional condition, featuring the original dial and bezel. The watch has been professionally serviced and comes with full documentation and box.\",\n        \"category_id\": \"1\",\n        \"country\": \"Bangladesh\",\n        \"city\": \"Dhaka\",\n        \"address\": \"Loorem Ipsam Doller\",\n        \"type\": \"auction\",\n        \"ship_within\": \"5\",\n        \"starting_price\": \"2000\",\n        \"auction_end_at\": \"2025-08-10\",\n        \"updated_at\": \"2025-07-08T09:06:58.000000Z\",\n        \"created_at\": \"2025-07-08T09:06:58.000000Z\",\n        \"id\": 1\n    },\n    \"code\": 200\n}\n\n ```\n\nFor Normal Product"
+									},
+									"response": []
+								},
+								{
+									"name": "Update",
+									"request": {
+										"method": "POST",
+										"header": [
+											{
+												"key": "Accept",
+												"value": "application/json",
+												"type": "text"
+											}
+										],
+										"body": {
+											"mode": "formdata",
+											"formdata": [
+												{
+													"key": "title",
+													"value": "Vintage Rolex Submariner 1680",
+													"type": "text"
+												},
+												{
+													"key": "images[]",
+													"type": "file",
+													"src": "/C:/Users/omaye/OneDrive/Pictures/istockphoto-1493870628-1024x1024.jpg"
+												},
+												{
+													"key": "description",
+													"value": "A rare opportunity to own a piece of horological history. This vintage Rolex Submariner 1680 from 1978 is in exceptional condition, featuring the original dial and bezel. The watch has been professionally serviced and comes with full documentation and box.",
+													"type": "text"
+												},
+												{
+													"key": "category_id",
+													"value": "1",
+													"type": "text"
+												},
+												{
+													"key": "country",
+													"value": "Bangladesh",
+													"type": "text"
+												},
+												{
+													"key": "city",
+													"value": "Dhaka",
+													"type": "text"
+												},
+												{
+													"key": "address",
+													"value": "Loorem Ipsam Doller",
+													"type": "text"
+												},
+												{
+													"key": "type",
+													"value": "auction",
+													"description": "{auction,sale}",
+													"type": "text"
+												},
+												{
+													"key": "product_prop_title[]",
+													"value": "Condition ",
+													"type": "text"
+												},
+												{
+													"key": "product_prop_title[]",
+													"value": "Case Size",
+													"type": "text"
+												},
+												{
+													"key": "product_prop_title[]",
+													"value": "Reference ",
+													"type": "text"
+												},
+												{
+													"key": "product_prop_title[]",
+													"value": "Movement",
+													"type": "text"
+												},
+												{
+													"key": "product_prop_value[]",
+													"value": "Excellent",
+													"type": "text"
+												},
+												{
+													"key": "product_prop_value[]",
+													"value": "40mm",
+													"type": "text"
+												},
+												{
+													"key": "product_prop_value[]",
+													"value": "1680",
+													"type": "text"
+												},
+												{
+													"key": "product_prop_value[]",
+													"value": "Automatic",
+													"type": "text"
+												},
+												{
+													"key": "ship_within",
+													"value": "5",
+													"type": "text"
+												},
+												{
+													"key": "starting_price",
+													"value": "2000",
+													"type": "text",
+													"disabled": true
+												},
+												{
+													"key": "auction_end_at",
+													"value": "2025-08-10",
+													"type": "text",
+													"disabled": true
+												},
+												{
+													"key": "price",
+													"value": "25000",
+													"type": "text",
+													"disabled": true
+												},
+												{
+													"key": "subcategory_id",
+													"value": "1",
+													"type": "text",
+													"disabled": true
+												},
+												{
+													"key": "care_guide",
+													"value": "Lorem Ipsam Dolller",
+													"type": "text",
+													"disabled": true
+												}
+											]
+										},
+										"url": {
+											"raw": "{{base}}/seller/product/3",
+											"host": [
+												"{{base}}"
+											],
+											"path": [
+												"seller",
+												"product",
+												"3"
+											]
+										},
+										"description": "## Endpoint Description\n\nThis endpoint allows sellers to create a new product listing on the platform. By sending a POST request to `{{base}}/seller/product`, sellers can provide details about the product they wish to list, including its title, images, description, category, and other relevant attributes.\n\n### Request Body\n\nThe request must be sent with a `form-data` body containing the following parameters:\n\n- **title** (text): The title of the product.\n    \n- **images\\[\\]** (file): An array of image files associated with the product.\n    \n- **description** (text): A detailed description of the product.\n    \n- **category_id** (text): The identifier for the product's category.\n    \n- **country** (text): The country where the product is located.\n    \n- **city** (text): The city where the product is located.\n    \n- **address** (text): The specific address of the product location.\n    \n- **type** (text): The type of product being listed.\n    \n- **product_prop_title\\[\\]** (text): An array of titles for product properties (e.g., size, color).\n    \n- **product_prop_value\\[\\]** (text): An array of values corresponding to the product property titles.\n    \n- **ship_within** (text): The time frame in which the product will be shipped.\n    \n- **starting_price** (text): The starting price for the product.\n    \n- **auction_end_at** (text): The date and time when the auction for the product will end.\n    \n\n### Response Structure\n\nUpon a successful request, the server will respond with a JSON object containing the following fields:\n\n- **success** (boolean): Indicates whether the request was successful.\n    \n- **message** (string): An optional message providing additional information about the request.\n    \n- **data** (object): Contains details about the created product, including:\n    \n    - **user_id** (integer): The ID of the user who created the product.\n        \n    - **title** (string): The title of the product.\n        \n    - **slug** (string): A URL-friendly version of the product title.\n        \n    - **images** (array): An array of image URLs for the product.\n        \n    - **description** (string): The description of the product.\n        \n    - **category_id** (string): The ID of the product's category.\n        \n    - **country** (string): The country of the product.\n        \n    - **city** (string): The city of the product.\n        \n    - **address** (string): The address of the product.\n        \n    - **type** (string): The type of product.\n        \n    - **ship_within** (string): The shipping timeframe.\n        \n    - **starting_price** (string): The starting price of the product.\n        \n    - **auction_end_at** (string): The auction end date and time.\n        \n    - **updated_at** (string): The timestamp of when the product was last updated.\n        \n    - **created_at** (string): The timestamp of when the product was created.\n        \n    - **id** (integer): The unique identifier of the created product.\n        \n- **code** (integer): A status code indicating the result of the request.\n    \n\n### Example Response\n\n``` json\n{\n  \"success\": true,\n  \"message\": \"\",\n  \"data\": {\n    \"user_id\": 0,\n    \"title\": \"\",\n    \"slug\": \"\",\n    \"images\": [\"\"],\n    \"description\": \"\",\n    \"category_id\": \"\",\n    \"country\": \"\",\n    \"city\": \"\",\n    \"address\": \"\",\n    \"type\": \"\",\n    \"ship_within\": \"\",\n    \"starting_price\": \"\",\n    \"auction_end_at\": \"\",\n    \"updated_at\": \"\",\n    \"created_at\": \"\",\n    \"id\": 0\n  },\n  \"code\": 0\n}\n\n ```\n\nThis structured approach ensures that sellers can effectively list their products while receiving clear feedback on the outcome of their requests.\n\nFor Auction:\n\n---\n\n``` json\n{\n    \"success\": true,\n    \"message\": \"Product created successfully\",\n    \"data\": {\n        \"user_id\": 5,\n        \"title\": \"Vintage Rolex Submariner 1680\",\n        \"slug\": \"vintage-rolex-submariner-1680\",\n        \"images\": [\n            \"uploads/product/vintage-rolex-submariner-1680/17519656180.png\",\n            \"uploads/product/vintage-rolex-submariner-1680/17519656181.png\",\n            \"uploads/product/vintage-rolex-submariner-1680/17519656182.png\",\n            \"uploads/product/vintage-rolex-submariner-1680/17519656183.png\"\n        ],\n        \"description\": \"A rare opportunity to own a piece of horological history. This vintage Rolex Submariner 1680 from 1978 is in exceptional condition, featuring the original dial and bezel. The watch has been professionally serviced and comes with full documentation and box.\",\n        \"category_id\": \"1\",\n        \"country\": \"Bangladesh\",\n        \"city\": \"Dhaka\",\n        \"address\": \"Loorem Ipsam Doller\",\n        \"type\": \"auction\",\n        \"ship_within\": \"5\",\n        \"starting_price\": \"2000\",\n        \"auction_end_at\": \"2025-08-10\",\n        \"updated_at\": \"2025-07-08T09:06:58.000000Z\",\n        \"created_at\": \"2025-07-08T09:06:58.000000Z\",\n        \"id\": 1\n    },\n    \"code\": 200\n}\n\n ```\n\nFor Normal Product"
+									},
+									"response": []
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "Update User",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "{{base}}/update/user?",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"update",
+								"user"
+							],
+							"query": [
+								{
+									"key": "",
+									"value": ""
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Complete Profile",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"country\": \"Bangladesh\",\n    \"city\": \"Dhaka\",\n    \"address\": \"Moohakhali 425, kf\",\n    \"phone\": \"01707586774\",\n    \"lat\" : \"d2f12df4d1\",\n    \"lng\" : \"f212df15d12fd\",\n    \"terms\":\"true\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base}}/profile/complete",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"profile",
+								"complete"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete User",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"first_name\": \"Mr\",\n    \"last_name\": \"Jobaed\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base}}/delete/user",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"delete",
+								"user"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Change Password",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "",
+								"value": "",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "new_password",
+									"value": "11111111",
+									"type": "text"
+								},
+								{
+									"key": "new_password_confirmation",
+									"value": "11111111",
+									"type": "text"
+								},
+								{
+									"key": "old_password",
+									"value": "12345678",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base}}/password/change",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"password",
+								"change"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Myself",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "",
+								"value": "",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "email",
+									"value": "dev.jobaed@gmail.com",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base}}/me",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"me"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Refresh Token",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "",
+								"value": "",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "email",
+									"value": "dev.jobaed@gmail.com",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base}}/refresh",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"refresh"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Home",
+			"item": [
+				{
+					"name": "Dynamic Page List",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base}}/dynamic-pages",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"dynamic-pages"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Category (Active List)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base}}/categories",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"categories"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "All SubCategory",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base}}/subcategories",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"subcategories"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Category Wise SubCategory",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base}}/subcategories/1",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"subcategories",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Popular Category Wise Products",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base}}/categories/popular/products",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"categories",
+								"popular",
+								"products"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Popular Category",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base}}/categories/popular/products",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"categories",
+								"popular",
+								"products"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Category Wise Products",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base}}/categories/1/products?min_price=100&max_price=500",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"categories",
+								"1",
+								"products"
+							],
+							"query": [
+								{
+									"key": "min_price",
+									"value": "100"
+								},
+								{
+									"key": "max_price",
+									"value": "500"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Dynamic Page",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base}}/dynamic-page/privacy-and-policy",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"dynamic-page",
+								"privacy-and-policy"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get FAQs",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base}}/faqs",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"faqs"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "System Informations",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base}}/settings",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"settings"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Product",
+			"item": [
+				{
+					"name": "Product List",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base}}/products",
+							"host": [
+								"{{base}}"
+							],
+							"path": [
+								"products"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{token}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base",
+			"value": "http://ddavila.test/api",
+			"type": "string",
+			"disabled": true
+		},
+		{
+			"key": "base",
+			"value": "http://nexus.softvencefsd.xyz/",
+			"type": "string",
+			"disabled": true
+		},
+		{
+			"key": "token",
+			"value": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vMTI3LjAuMC4xOjgwMDAvYXBpL2xvZ2luIiwiaWF0IjoxNzUyMjkxOTczLCJleHAiOjE3NTIyOTU1NzMsIm5iZiI6MTc1MjI5MTk3MywianRpIjoiTWNSOGtpTU9PcU9Wa2c4ZSIsInN1YiI6IjQiLCJwcnYiOiIyM2JkNWM4OTQ5ZjYwMGFkYjM5ZTcwMWM0MDA4NzJkYjdhNTk3NmY3In0.XD3QH-slW7xN98mXGLjtzggNgdYkvCoYXnY8_9lN4hc",
+			"type": "string"
+		},
+		{
+			"key": "base",
+			"value": "http://127.0.0.1:8000/api/",
+			"type": "string"
+		}
+	]
+}
