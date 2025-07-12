@@ -71,7 +71,7 @@ class Product extends Model
      */
     public function bids()
     {
-        return $this->hasMany(ProductBid::class);
+        return $this->hasMany(ProductBid::class)->with('user');
     }
 
     // Define the accessor

@@ -1,13 +1,13 @@
 <?php
 namespace App\Http\Controllers\Web\Frontend;
 
-use App\Models\FAQ;
-use App\Models\Product;
-use App\Models\DynamicPage;
-use App\Traits\apiresponse;
-use App\Models\SystemSetting;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\DynamicPage;
+use App\Models\FAQ;
+use App\Models\Product;
+use App\Models\SystemSetting;
+use App\Traits\apiresponse;
 
 class HomeController extends Controller
 {
@@ -88,5 +88,30 @@ class HomeController extends Controller
             'image',
         ]);
         return $this->success($popularCategories, 'Popular Categories', 200);
+    }
+
+    /**
+     * Get Popular Auction Based On Bids Count
+     * @return \Illuminate\Http\Response
+     */
+    public function popularAuctions()
+    {
+        $popularAuctions = Product::where('status', 'active')
+            ->where('auction_end_at', '>', now())
+            ->where('type', 'auction')
+            ->whereHas('bids', function ($query) {
+                $query->orderByDesc('amount');
+            })
+            ->take(4)
+            ->get([
+                'id',
+                'title',
+                'slug',
+                'price',
+                'description',
+                'images',
+                'auction_end_at',
+            ]);
+        return $this->success($popularAuctions, 'Popular Auctions', 200);
     }
 }

@@ -106,4 +106,9 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasMany(BookMark::class);
     }
 
+    public function isAuctionActive()
+    {
+        return now()->lessThanOrEqualTo($this->auction_end_time);
+    }
+
 }
