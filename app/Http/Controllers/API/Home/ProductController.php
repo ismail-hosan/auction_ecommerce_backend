@@ -73,29 +73,29 @@ class ProductController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function subCategoryWiseProducts(SubCategory $subCategory)
-{
-    $products = Product::where('status', 'active')
-        ->where('sub_category_id', $subCategory->id)
-        ->with('bids')
-        ->limit(10) 
-        ->get([
-            'id',
-            'title',
-            'images',
-            'price',
-            'type',
-            'bid',
-            'country',
-            'city',
-        ]);
+    {
+        $products = Product::where('status', 'active')
+            ->where('sub_category_id', $subCategory->id)
+            ->with('bids')
+            ->limit(10)
+            ->get([
+                'id',
+                'title',
+                'images',
+                'price',
+                'type',
+                'bid',
+                'country',
+                'city',
+            ]);
 
-    $products->transform(function ($product) {
-        $product->highest_bid = $product->highest_bid;
-        $product->first_image = $product->images[0] ?? null; 
-        return $product;
-    });
+        $products->transform(function ($product) {
+            $product->highest_bid = $product->highest_bid;
+            $product->first_image = $product->images[0] ?? null;
+            return $product;
+        });
 
-    return $this->success($products, 'Products List', 200);
-}
+        return $this->success($products, 'Products List', 200);
+    }
 
 }

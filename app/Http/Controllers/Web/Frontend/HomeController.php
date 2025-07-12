@@ -107,7 +107,6 @@ class HomeController extends Controller
                 'id',
                 'title',
                 'slug',
-                'price',
                 'description',
                 'images',
                 'auction_end_at',
