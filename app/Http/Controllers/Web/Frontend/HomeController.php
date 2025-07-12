@@ -1,13 +1,13 @@
 <?php
 namespace App\Http\Controllers\Web\Frontend;
 
-use App\Models\FAQ;
-use App\Models\Product;
-use App\Models\DynamicPage;
-use App\Traits\apiresponse;
-use App\Models\SystemSetting;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\DynamicPage;
+use App\Models\FAQ;
+use App\Models\Product;
+use App\Models\SystemSetting;
+use App\Traits\apiresponse;
 
 class HomeController extends Controller
 {
@@ -89,4 +89,62 @@ class HomeController extends Controller
         ]);
         return $this->success($popularCategories, 'Popular Categories', 200);
     }
+
+    /**
+     * Get Popular Auction Based On Bids Count
+     * @return \Illuminate\Http\Response
+     */
+    public function popularAuctions()
+    {
+        $popularAuctions = Product::where('status', 'active')
+            ->where('auction_end_at', '>', now())
+            ->where('type', 'auction')
+            ->whereHas('bids', function ($query) {
+                $query->orderByDesc('amount');
+            })
+            ->take(4)
+            ->get([
+                'id',
+                'title',
+                'slug',
+                'description',
+                'images',
+                'auction_end_at',
+            ]);
+        return $this->success($popularAuctions, 'Popular Auctions', 200);
+    }
+
+    public function popularCategoriesProducts()
+    {
+        $popularCategories = Category::where('popular', '1')
+            ->where('status', 'active')
+            ->get(['id', 'title', 'slug', 'image']);
+
+        $popularCategories->each(function ($category) {
+            $category->products = Product::where('status', 'active')
+                ->where('category_id', $category->id)
+                ->with('bids')
+                ->select([
+                    'id',
+                    'title',
+                    'images',
+                    'price',
+                    'type',
+                    'bid',
+                    'country',
+                    'city',
+                ])
+                ->limit(5)
+                ->get()
+                ->map(function ($product) {
+                    $product->highest_bid = $product->highest_bid;
+                    $product->first_image = $product->first_image;
+                    return $product;
+                });
+        });
+
+        return $this->success($popularCategories, 'Products for Popular Categories', 200);
+    }
+    
+
 }

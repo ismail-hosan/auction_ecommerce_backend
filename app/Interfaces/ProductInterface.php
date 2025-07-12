@@ -13,6 +13,9 @@ interface ProductInterface
      */
     public function createProduct($request, $productProp);
 
+    /**
+     * Update product
+     */
     public function updateProduct($id, $request);
 }
 

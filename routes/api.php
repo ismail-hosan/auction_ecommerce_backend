@@ -6,6 +6,7 @@ use App\Http\Controllers\API\Home\ProductController;
 use App\Http\Controllers\API\Seller\PaymentController;
 use App\Http\Controllers\API\UserAuthController;
 use App\Http\Controllers\API\UserController;
+use App\Http\Controllers\Web\Frontend\AuctionController;
 use App\Http\Controllers\Web\Frontend\HomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -50,6 +51,12 @@ Route::group(['middleware' => ['jwt.verify']], function () {
         Route::get('/', 'index');
         Route::post('/', 'store');
     });
+
+    Route::controller(AuctionController::class)->group(function () {
+        // Bid A Prodct
+        Route::post('auction/bid/{product}', 'placeBid');
+    });
+
 });
 
 // Home Controller For additional Data
@@ -72,6 +79,13 @@ Route::controller(HomeController::class)->group(function () {
 
     // Popular Categories
     Route::get('/categories/popular', 'popularCategories');
+
+    // Top Popular Auctions Based On Bid Count
+    Route::get('/auctions/popular', 'popularAuctions');
+    
+    // Popular Categories wise products
+    Route::get('/categories/popular/products', 'popularCategoriesProducts');
+
 });
 
 // Category Controller
@@ -79,11 +93,13 @@ Route::controller(CategoryController::class)->group(function () {
     Route::get('/categories', 'index');
     Route::get('/subcategories', 'SubCategory');
     Route::get('/subcategories/{category}', 'SubCategoryByCategory');
+    Route::get('/categories/{category}/products', 'categoryByProducts');
 });
 
 // Products
 Route::controller(ProductController::class)->prefix('products/')->name('products.')->group(function () {
     Route::get('/', 'index');
+    // Route::get('/search', 'search');
     Route::get('/filter/items', 'filters');
     Route::get('/{id}', 'details');
 

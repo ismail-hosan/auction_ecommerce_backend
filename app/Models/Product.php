@@ -32,10 +32,10 @@ class Product extends Model
      * @return array
      */
     protected $casts = [
-        'images'         => 'array',
+        'images' => 'array',
         'auction_end_at' => 'datetime',
-        'created_at'     => 'datetime',
-        'updated_at'     => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     /**
@@ -71,7 +71,7 @@ class Product extends Model
      */
     public function bids()
     {
-        return $this->hasMany(ProductBid::class);
+        return $this->hasMany(ProductBid::class)->with('user');
     }
 
     // Define the accessor
@@ -96,6 +96,11 @@ class Product extends Model
     public function properties()
     {
         return $this->hasMany(ProductProperty::class);
+    }
+
+    public function subcategory()
+    {
+        return $this->belongsTo(SubCategory::class, 'sub_category_id');
     }
 
 }
