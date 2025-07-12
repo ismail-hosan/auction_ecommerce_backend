@@ -25,7 +25,6 @@ class ProfileSettingController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:255',
-            'username' => 'required|string|max:255',
             'email' => 'required|string|email|max:255',
         ]);
 
@@ -33,7 +32,6 @@ class ProfileSettingController extends Controller
 
             $user = Auth::user();
             $user->name = $request->name;
-            $user->username = $request->username;
             $user->email = $request->email;
             $user->save();
 

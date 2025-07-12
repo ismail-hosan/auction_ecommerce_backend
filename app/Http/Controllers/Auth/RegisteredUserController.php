@@ -46,7 +46,6 @@ class RegisteredUserController extends Controller
 
         $user = User::create([
             'name'     => $request->name,
-            'username' => Str::random(4),
             'email'    => $request->email,
             'phone'    => '01' . rand(3, 9) . rand(10000000, 99999999),
             'password' => Hash::make($request->password),

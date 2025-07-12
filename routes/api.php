@@ -3,6 +3,7 @@
 use App\Http\Controllers\API\Home\BookMarkController;
 use App\Http\Controllers\API\Home\CategoryController;
 use App\Http\Controllers\API\Home\ProductController;
+use App\Http\Controllers\API\Message\MessageController;
 use App\Http\Controllers\API\Seller\PaymentController;
 use App\Http\Controllers\API\UserAuthController;
 use App\Http\Controllers\API\UserController;
@@ -57,6 +58,12 @@ Route::group(['middleware' => ['jwt.verify']], function () {
         Route::post('auction/bid/{product}', 'placeBid');
     });
 
+    // Messaging
+    Route::controller(MessageController::class)->group(function () {
+        Route::get('/messages', 'getConversations');
+        Route::post('/messages', 'sendMessage');
+    });
+
 });
 
 // Home Controller For additional Data
@@ -82,7 +89,7 @@ Route::controller(HomeController::class)->group(function () {
 
     // Top Popular Auctions Based On Bid Count
     Route::get('/auctions/popular', 'popularAuctions');
-    
+
     // Popular Categories wise products
     Route::get('/categories/popular/products', 'popularCategoriesProducts');
 
