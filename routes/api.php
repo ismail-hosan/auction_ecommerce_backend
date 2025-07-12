@@ -83,7 +83,7 @@ Route::controller(CategoryController::class)->group(function () {
     Route::get('/categories', 'index');
     Route::get('/subcategories', 'SubCategory');
     Route::get('/subcategories/{category}', 'SubCategoryByCategory');
-    Route::get('/categories/{category}/products', 'categoryWiseProducts');
+    Route::get('/categories/{category}/products', 'categoryByProducts');
 });
 
 // Products

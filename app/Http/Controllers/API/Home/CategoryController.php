@@ -48,168 +48,46 @@ class CategoryController extends Controller
 
 
 
-    public function categoryWiseProducts(Category $category, Request $request)
-    {
-        // Validate request parameters
-        $request->validate([
-            'sort' => 'nullable|in:price_asc,price_desc,newest',
-            'sub_category_id' => 'nullable|exists:sub_categories,id',
-            'min_price' => 'nullable|numeric|min:0',
-            'max_price' => 'nullable|numeric|min:0',
-            'search' => 'nullable|string|max:255'
-        ]);
-
-        // Base query
-        $query = Product::where('status', 'active')
-            ->where('category_id', $category->id)
-            ->with(['bids', 'category', 'subcategory']);
-
-        // Search filter
-        if ($request->has('search') && !empty($request->search)) {
-            $query->where('title', 'like', '%' . $request->search . '%');
-        }
-
-        // Price range filter
-        if ($request->has('min_price')) {
-            $query->where('price', '>=', $request->min_price);
-        }
-        if ($request->has('max_price')) {
-            $query->where('price', '<=', $request->max_price);
-        }
-
-        // Subcategory filter
-        if ($request->has('sub_category_id')) {
-            $query->where('sub_category_id', $request->sub_category_id);
-        }
-
-        // Sorting
-        if ($request->has('sort')) {
-            switch ($request->sort) {
-                case 'price_asc':
-                    $query->orderBy('price', 'asc');
-                    break;
-                case 'price_desc':
-                    $query->orderBy('price', 'desc');
-                    break;
-                case 'newest':
-                    $query->orderBy('created_at', 'desc');
-                    break;
-            }
-        } else {
-            // Default sorting
-            $query->orderBy('created_at', 'desc');
-        }
-
-        // Select fields and paginate
-        $products = $query->select([
-            'id',
-            'title',
-            'images',
-            'price',
-            'type',
-            'bid',
-            'country',
-            'city',
-            'category_id',
-            'sub_category_id',
-            'created_at'
-        ])->paginate($request->per_page ?? 12); // Allow custom pagination size
-
-        // Transform the products collection
-        $products->getCollection()->transform(function ($product) {
-            $product->highest_bid = $product->highest_bid;
-            $product->first_image = $product->first_image;
-            return $product;
+    // Category By Product
+public function CategoryByProducts(Category $category)
+{
+    $products = Product::where('status', 'active')
+        ->where('category_id', $category->id)
+        ->with(['bids', 'category', 'subcategory'])
+        ->orderBy('created_at', 'desc')
+        ->get()
+        ->map(function ($product) {
+            return [
+                'id' => $product->id,
+                'title' => $product->title,
+                'images' => $product->images,
+                'price' => $product->price,
+                'type' => $product->type,
+                'bid' => $product->bid,
+                'country' => $product->country,
+                'city' => $product->city,
+                'category_id' => $product->category_id,
+                'sub_category_id' => $product->sub_category_id,
+                'created_at' => $product->created_at,
+                'highest_bid' => $product->highest_bid,
+                'first_image' => $product->first_image,
+            ];
         });
 
-        return $this->success([
-            'category' => [
-                'id' => $category->id,
-                'title' => $category->title,
-                'slug' => $category->slug,
-                'image' => $category->image,
-                'subcategories' => $category->subcategories()->select(['id', 'title', 'slug'])->get()
-            ],
-            'filters' => [
-                'applied' => $request->only(['sort', 'sub_category_id', 'min_price', 'max_price', 'search']),
-                'available' => [
-                    'price_range' => [
-                        'min' => Product::where('category_id', $category->id)->min('price') ?? 0,
-                        'max' => Product::where('category_id', $category->id)->max('price') ?? 1000
-                    ]
-                ]
-            ],
-            'products' => $products
-        ], 'Products for ' . $category->title, 200);
-    }
+    return $this->success([
+        'category' => [
+            'id' => $category->id,
+            'title' => $category->title,
+            'slug' => $category->slug,
+            'image' => $category->image,
+            'subcategories' => $category->subcategories()->select(['id', 'title', 'slug'])->get()
+        ],
+        'products' => $products
+    ], $category->title . ' Products Retrieved Successfully');
+}
 
 
 
-    /* 
-
-Example API Calls:
-
-Basic category products:
-categories/1/products
-
-With sorting (price low to high):
-categories/1/products?sort=price_asc
-
-Filter by subcategory:
-categories/1/products?sub_category_id=5
-
-Price range filter:
-categories/1/products?min_price=100&max_price=500
-
-Search within category:
-categories/1/products?search=smartphone
-
-Custom pagination:
-categories/1/products?per_page=24
-
-Combined filters:
-categories/1/products?sub_category_id=5&sort=newest&min_price=200
-
-    */
-
-    /* 
-        public function categoryWiseProducts(Category $category)
-        {
-            $products = Product::where('status', 'active')
-                ->where('category_id', $category->id)
-                ->with('bids')
-                ->select([
-                    'id',
-                    'title',
-                    'images',
-                    'price',
-                    'type',
-                    'bid',
-                    'country',
-                    'city',
-                    'category_id',
-                    'sub_category_id'
-                ])
-                ->paginate(12); // You can adjust the pagination number
-
-            // Transform the products collection
-            $products->getCollection()->transform(function ($product) {
-                $product->highest_bid = $product->highest_bid;
-                $product->first_image = $product->first_image;
-                return $product;
-            });
-
-            return $this->success([
-                'category' => [
-                    'id' => $category->id,
-                    'title' => $category->title,
-                    'slug' => $category->slug,
-                    'image' => $category->image
-                ],
-                'products' => $products
-            ], 'Products for ' . $category->title, 200);
-        }
-     */
 
 
 }
