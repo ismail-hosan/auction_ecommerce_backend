@@ -4,11 +4,13 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Namu\WireChat\Traits\Chatable;
 use Spatie\Permission\Traits\HasRoles;
 use Tymon\JWTAuth\Contracts\JWTSubject;
 
 class User extends Authenticatable implements JWTSubject
 {
+    use Chatable;
 
     use Notifiable;
     use HasRoles;
@@ -109,6 +111,46 @@ class User extends Authenticatable implements JWTSubject
     public function isAuctionActive()
     {
         return now()->lessThanOrEqualTo($this->auction_end_time);
+    }
+
+    // Custom logic for allowing chat creation
+    public function canCreateChats(): bool
+    {
+        return $this->hasVerifiedEmail();
+    }
+
+    /**
+     * Returns the URL for the user's cover image (avatar).
+     * Adjust the 'avatar_url' field to your database setup.
+     */
+    public function getCoverUrlAttribute(): ?string
+    {
+        return $this->avatar ?? null;
+    }
+
+    /**
+     * Returns the display name for the user.
+     * Modify this to use your preferred name field. 
+     */
+    public function getDisplayNameAttribute(): ?string
+    {
+        return ucfirst($this->name) ?? 'Anonymous';
+    }
+
+    /**
+     * Search for users when creating a new chat or adding members to a group.
+     * Customize the search logic to limit results, such as restricting to friends or eligible users only.
+     */
+    public function searchChatables(string $query)
+    {
+        $searchableFields = ['name', 'email'];
+        return User::where(function ($queryBuilder) use ($searchableFields, $query) {
+            foreach ($searchableFields as $field) {
+                $queryBuilder->orWhere($field, 'LIKE', '%' . $query . '%');
+            }
+        })
+            ->limit(20)
+            ->get();
     }
 
 }

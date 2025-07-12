@@ -24,8 +24,6 @@
 
     @include('auth.partials.script')
 </body>
-<!-- END: Body-->
-<script src="{{ }}"></script>
 <script>
     
 </script>

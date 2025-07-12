@@ -98,8 +98,6 @@ class ProductController extends Controller
 
         return $this->success($products, 'Products List', 200);
     }
-<<<<<<< HEAD
-=======
 
 
 
@@ -163,6 +161,5 @@ class ProductController extends Controller
 // // Search within a subcategory: GET /api/products/search?search=keyword&sub_category_id=5
 
 // // Get all products in a category: GET /api/products/search?category_id=1
->>>>>>> 14dad6696cd9bebeaabe7af0ac4136cda5e1d2fe
 
 }
