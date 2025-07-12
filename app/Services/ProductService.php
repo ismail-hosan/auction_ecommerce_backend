@@ -46,10 +46,7 @@ class ProductService
         ];
 
         $product = $this->mapProductFormData($request);
-<<<<<<< HEAD
-=======
 
->>>>>>> 14dad6696cd9bebeaabe7af0ac4136cda5e1d2fe
         return $this->productInterface->createProduct($product, $productProp);
     }
 
@@ -117,8 +114,5 @@ class ProductService
 
         return $vali;
     }
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> 14dad6696cd9bebeaabe7af0ac4136cda5e1d2fe
+
