@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web\backend\admin;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\FAQ;
+use App\Helper\Helper;
 use Exception;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -35,6 +36,10 @@ class FAQController extends Controller
                     $status .= '</div>';
 
                     return $status;
+                })
+                ->addColumn('bulk_check', function ($data) {
+                    return Helper::tableCheckbox($data->id);
+
                 })
                 ->addColumn('action', function ($data) {
                     return '<div class="action-wrapper">

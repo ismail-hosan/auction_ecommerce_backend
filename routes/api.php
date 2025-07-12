@@ -72,6 +72,9 @@ Route::controller(HomeController::class)->group(function () {
 
     // Popular Categories
     Route::get('/categories/popular', 'popularCategories');
+
+    // Popular Categories wise products
+    Route::get('/categories/popular/products', 'popularCategoriesProducts');
 });
 
 // Category Controller
@@ -79,11 +82,13 @@ Route::controller(CategoryController::class)->group(function () {
     Route::get('/categories', 'index');
     Route::get('/subcategories', 'SubCategory');
     Route::get('/subcategories/{category}', 'SubCategoryByCategory');
+    Route::get('/categories/{category}/products', 'categoryWiseProducts');
 });
 
 // Products
 Route::controller(ProductController::class)->prefix('products/')->name('products.')->group(function () {
     Route::get('/', 'index');
+    // Route::get('/search', 'search');
     Route::get('/filter/items', 'filters');
     Route::get('/{id}', 'details');
 
