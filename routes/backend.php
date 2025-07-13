@@ -1,17 +1,18 @@
 <?php
 
-use App\Http\Controllers\Web\backend\admin\FAQController;
-use App\Http\Controllers\Web\backend\CategoryController;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Web\backend\RoleController;
+use App\Http\Controllers\Web\backend\UserController;
 use App\Http\Controllers\Web\backend\ProductController;
+use App\Http\Controllers\Web\backend\SettingController;
+use App\Http\Controllers\Web\backend\CategoryController;
+use App\Http\Controllers\Web\backend\admin\FAQController;
 use App\Http\Controllers\Web\backend\DashboardController;
 use App\Http\Controllers\Web\backend\PremissionController;
-use App\Http\Controllers\Web\backend\RoleController;
-use App\Http\Controllers\Web\backend\SettingController;
-use App\Http\Controllers\Web\backend\settings\DynamicPagesController;
-use App\Http\Controllers\Web\backend\settings\ProfileSettingController;
 use App\Http\Controllers\Web\backend\SubCategoryController;
-use App\Http\Controllers\Web\backend\UserController;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Web\backend\settings\DynamicPagesController;
+use App\Http\Controllers\Web\Backend\CMS\AboutPage\AboutPageController;
+use App\Http\Controllers\Web\backend\settings\ProfileSettingController;
 
 //Dashboard Routes
 Route::controller(DashboardController::class)->group(function () {
@@ -97,4 +98,13 @@ Route::prefix('product')->controller(ProductController::class)->as('admin.produc
     Route::delete('/destroy/{product}', 'destroy')->name('destroy');
     Route::get('/status/{id}', 'status')->name('status');
     Route::post('bulk-delete', 'bulkDelete')->name('bulk-delete');
+});
+
+
+
+Route::prefix('cms')->controller(AboutPageController::class)->as('admin.cms.')->group(function () {
+    Route::get('/about-page/banner', 'bannerSection')->name('about-page.banner');
+    Route::patch('/about-page/banner', 'storeBannerSection')->name('about-page.banner.update');
+    Route::get('/about-page/about', 'aboutSection')->name('about-page.about');
+    Route::patch('/about-page/about', 'storeAboutSection')->name('about-page.about.update');
 });

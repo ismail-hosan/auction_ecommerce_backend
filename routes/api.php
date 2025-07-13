@@ -9,6 +9,7 @@ use App\Http\Controllers\API\Home\BookMarkController;
 use App\Http\Controllers\API\Home\CategoryController;
 use App\Http\Controllers\Web\Frontend\HomeController;
 use App\Http\Controllers\API\Seller\PaymentController;
+use App\Http\Controllers\API\CmsController;
 
 Route::controller(UserAuthController::class)->group(function () {
     Route::post('login', 'login');
@@ -98,3 +99,7 @@ Route::controller(ProductController::class)->prefix('products/')->name('products
 
 
 Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe']);
+
+
+Route::get('/cms/{page}/{section?}', [CmsController::class, 'getPageData']);
+
