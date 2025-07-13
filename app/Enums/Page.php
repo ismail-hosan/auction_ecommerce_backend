@@ -11,11 +11,5 @@ use BenSampo\Enum\Enum;
  */
 final class Page extends Enum
 {
-    const HomePage = 'home_page';
-
     const AboutPage = 'about_page';
-
-    const ContactPage = 'contact_page';
-    const BusinessPage = 'business_page';
-
 }

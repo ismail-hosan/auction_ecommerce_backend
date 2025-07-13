@@ -30,8 +30,6 @@
                 </a>
             </li>
 
-
-
             <!-- CMS -->
             <li class="nav-item has-sub {{
                 request()->routeIs('admin.cms.*') ||
@@ -44,22 +42,39 @@
                 <ul class="menu-content">
                     <!-- About Us Section -->
                     <li class="has-sub {{ 
-                        request()->routeIs('cms.about-page.*') ? 'open active' : '' 
+                        request()->routeIs('admin.cms.about-page.*') ? 'open sidebar-group-active' : '' 
                     }}">
                         <a class="d-flex align-items-center" href="#">
                             <i data-feather="info"></i>
                             <span class="menu-item text-truncate">About Us</span>
                         </a>
                         <ul class="menu-content">
-                            <li class="{{ request()->routeIs('admin.cms.about-page') ? 'active' : '' }}">
-                        <a class="d-flex align-items-center" href="{{ route('admin.cms.about-page.about') }}">
-                            <i data-feather="server"></i>
-                            <span class="menu-item text-truncate">About Section</span>
-                        </a>
-                    </li>
+                            <li class="{{ request()->routeIs('admin.cms.about-page.about-one') ? 'active' : '' }}">
+                                <a class="d-flex align-items-center" href="{{ route('admin.cms.about-page.about-one') }}">
+                                    <i data-feather="server"></i>
+                                    <span class="menu-item text-truncate">About Section 1</span>
+                                </a>
+                            </li>
+                            <li class="{{ request()->routeIs('admin.cms.about-page.about-two') ? 'active' : '' }}">
+                                <a class="d-flex align-items-center" href="{{ route('admin.cms.about-page.about-two') }}">
+                                    <i data-feather="server"></i>
+                                    <span class="menu-item text-truncate">About Section 2</span>
+                                </a>
+                            </li>
+                            <li class="{{ request()->routeIs('admin.cms.about-page.about-three') ? 'active' : '' }}">
+                                <a class="d-flex align-items-center" href="{{ route('admin.cms.about-page.about-three') }}">
+                                    <i data-feather="server"></i>
+                                    <span class="menu-item text-truncate">About Section 3</span>
+                                </a>
+                            </li>
+                            <li class="{{ request()->routeIs('admin.cms.about-page.about-four') ? 'active' : '' }}">
+                                <a class="d-flex align-items-center" href="{{ route('admin.cms.about-page.about-four') }}">
+                                    <i data-feather="server"></i>
+                                    <span class="menu-item text-truncate">About Section 4</span>
+                                </a>
+                            </li>
                         </ul>
                     </li>
-  
                 </ul>
             </li>
 

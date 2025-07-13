@@ -103,8 +103,19 @@ Route::prefix('product')->controller(ProductController::class)->as('admin.produc
 
 
 Route::prefix('cms')->controller(AboutPageController::class)->as('admin.cms.')->group(function () {
-    Route::get('/about-page/banner', 'bannerSection')->name('about-page.banner');
-    Route::patch('/about-page/banner', 'storeBannerSection')->name('about-page.banner.update');
-    Route::get('/about-page/about', 'aboutSection')->name('about-page.about');
-    Route::patch('/about-page/about', 'storeAboutSection')->name('about-page.about.update');
+    // About Section one route
+    Route::get('/about-page/about-one', 'aboutOneSection')->name('about-page.about-one');
+    Route::patch('/about-page/about-one', 'storeAboutOneSection')->name('about-page.about-one.update');
+
+    // About Section two route
+    Route::get('/about-page/about-two', 'aboutTwoSection')->name('about-page.about-two');
+    Route::patch('/about-page/about-two', 'storeAboutTwoSection')->name('about-page.about-two.update');
+
+    // About Section three route
+    Route::get('/about-page/about-three', 'aboutThreeSection')->name('about-page.about-three');
+    Route::patch('/about-page/about-three', 'storeAboutThreeSection')->name('about-page.about-three.update');
+    
+    // About Section four route
+    Route::get('/about-page/about-four', 'aboutFourSection')->name('about-page.about-four');
+    Route::patch('/about-page/about-four', 'storeAboutFourSection')->name('about-page.about-four.update');
 });
