@@ -1,11 +1,12 @@
 <?php
 namespace App\Http\Controllers\Web\Frontend;
 
-use App\Events\BidPlaced;
-use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Events\BidPlaced;
 use App\Traits\apiresponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\Controller;
 
 class AuctionController extends Controller
 {
@@ -37,6 +38,8 @@ class AuctionController extends Controller
 
         // Get latest top 5 bids with user relationship
         $topBids = $product->bids()->with('user')->orderByDesc('amount')->take(5)->get();
+
+        Log::info('Dispatching BidPlaced', ['product_id' => $bid->product_id, 'bid_id' => $bid->id]);
 
         // Broadcast the event and log for debugging
         broadcast(new BidPlaced($product, $topBids))->toOthers();
