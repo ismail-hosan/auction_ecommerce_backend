@@ -130,7 +130,7 @@ class User extends Authenticatable implements JWTSubject
 
     /**
      * Returns the display name for the user.
-     * Modify this to use your preferred name field. 
+     * Modify this to use your preferred name field.
      */
     public function getDisplayNameAttribute(): ?string
     {

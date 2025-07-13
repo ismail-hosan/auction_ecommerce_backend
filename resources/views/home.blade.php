@@ -13,7 +13,7 @@
     <div id="timer">Time remaining: <span id="countdown"></span></div>
 
     <h3>Current Bids:</h3>
-    <ul id="bids-list"> 
+    <ul id="bids-list">
         @foreach ($product->bids as $bid)
             <li>{{ $bid->user->name }} bid ${{ $bid->amount }} at {{ $bid->created_at }}</li>
         @endforeach
@@ -37,10 +37,11 @@
             // Subscribe to the public auction channel
             const channel = window.Echo.channel(`auction.${productId}.bids`);
             channel.subscribed(() => {
-                console.log('Subscribed to auction channel: auction.' + productId + '.bids');
+                console.log(`Subscribed to auction channel: auction.${productId}.bids`);
             }).listen('BidPlaced', (event) => {
+                console.log('BidPlaced event:', event);
                 const bidsList = document.getElementById('bids-list');
-                bidsList.innerHTML = ''; // Clear existing bids
+                bidsList.innerHTML = '';
                 event.top_bids.forEach(bid => {
                     const newBid = document.createElement('li');
                     newBid.innerText = `${bid.user} bid $${bid.amount} at ${bid.timestamp}`;
@@ -109,6 +110,8 @@
             }
         });
     </script>
+
+
 </body>
 
 </html>
