@@ -13,7 +13,7 @@
     <div id="timer">Time remaining: <span id="countdown"></span></div>
 
     <h3>Current Bids:</h3>
-    <ul id="bids-list"> 
+    <ul id="bids-list">
         @foreach ($product->bids as $bid)
             <li>{{ $bid->user->name }} bid ${{ $bid->amount }} at {{ $bid->created_at }}</li>
         @endforeach
@@ -109,6 +109,8 @@
             }
         });
     </script>
+
+    
 </body>
 
 </html>
