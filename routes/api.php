@@ -103,3 +103,18 @@ Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe'])
 
 Route::get('/cms/{page}/{section?}', [CmsController::class, 'getPageData']);
 
+
+Route::prefix('cms/about')->group(function () {
+    Route::get('/section-one', [CmsController::class, 'getAboutSectionOne']);
+    Route::post('/section-one', [CmsController::class, 'storeAboutSectionOne']);
+
+    Route::get('/section-two', [CmsController::class, 'getAboutSectionTwo']);
+    Route::post('/section-two', [CmsController::class, 'storeAboutSectionTwo']);
+
+    Route::get('/section-three', [CmsController::class, 'getAboutSectionThree']);
+    Route::post('/section-three', [CmsController::class, 'storeAboutSectionThree']);
+
+    Route::get('/section-four', [CmsController::class, 'getAboutSectionFour']);
+    Route::post('/section-four', [CmsController::class, 'storeAboutSectionFour']);
+});
+
