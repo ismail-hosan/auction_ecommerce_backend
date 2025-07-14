@@ -1,17 +1,17 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\API\UserController;
-use App\Http\Controllers\API\UserAuthController;
-use App\Http\Controllers\API\NewsletterController;
-use App\Http\Controllers\API\Home\ProductController;
+use App\Http\Controllers\API\CmsController;
 use App\Http\Controllers\API\Home\BookMarkController;
 use App\Http\Controllers\API\Home\CategoryController;
+use App\Http\Controllers\API\Home\ProductController;
 use App\Http\Controllers\API\Message\MessageController;
+use App\Http\Controllers\API\NewsletterController;
 use App\Http\Controllers\API\Seller\PaymentController;
+use App\Http\Controllers\API\UserAuthController;
+use App\Http\Controllers\API\UserController;
 use App\Http\Controllers\Web\Frontend\AuctionController;
 use App\Http\Controllers\Web\Frontend\HomeController;
-use App\Http\Controllers\API\CmsController;
+use Illuminate\Support\Facades\Route;
 
 Route::controller(UserAuthController::class)->group(function () {
     Route::post('login', 'login');
@@ -61,9 +61,16 @@ Route::group(['middleware' => ['jwt.verify']], function () {
     });
 
     // Messaging
-    Route::controller(MessageController::class)->group(function () {
-        Route::get('/messages', 'getConversations');
-        Route::post('/messages', 'sendMessage');
+    Route::controller(MessageController::class)->prefix('messages/')->name('message.')->group(function () {
+        Route::get('/', 'getConversations');
+        Route::post('/', 'sendMessage');
+        Route::get('/{user}', 'getUserConversation');
+
+        // Block USer
+        Route::post('/block/{user}', 'covesationBlock');
+
+        // User Search
+        Route::post('/search', 'searchUsers');
     });
 
 });
@@ -116,9 +123,6 @@ Route::controller(ProductController::class)->prefix('products/')->name('products
     Route::get('/subcategories/{subCategory}', 'subCategoryWiseProducts');
 });
 
-
 Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe']);
 
-
 Route::get('/cms/{page}/{section?}', [CmsController::class, 'getPageData']);
-
