@@ -6,8 +6,10 @@ use App\Models\Category;
 use App\Models\DynamicPage;
 use App\Models\FAQ;
 use App\Models\Product;
+use App\Models\ProductBid;
 use App\Models\SystemSetting;
 use App\Traits\apiresponse;
+use Auth;
 
 class HomeController extends Controller
 {
@@ -94,6 +96,125 @@ class HomeController extends Controller
      * Get Popular Auction Based On Bids Count
      * @return \Illuminate\Http\Response
      */
+    public function auctions()
+    {
+        $auctions = Product::where('type', 'auction')
+            ->get([
+                'id',
+                'title',
+                'slug',
+                'description',
+                'images',
+                'auction_end_at',
+            ]);
+        return $this->success($auctions, 'Auctions', 200);
+    }
+
+    //     public function currentBids()
+// {
+//     return Product::with([
+//             'highestBid',
+//             'bids' => function($query) {
+//                 $query->where('user_id', auth()->id())
+//                       ->orderBy('amount', 'desc');
+//             },
+//             'user'
+//         ])
+//         ->where('type', 'auction')
+//         ->where('status', 'active')
+//         ->where('auction_end_at', '>', now())
+//         ->whereHas('bids', function($query) {
+//             $query->where('user_id', auth()->id());
+//         })
+//         ->orderBy('auction_end_at', 'asc')
+//         ->get([
+//             'id',
+//             'title',
+//             'slug',
+//             'images',
+//             'starting_price',
+//             'auction_end_at',
+//             'user_id'
+//         ]);
+// }
+
+    //     public function wonBids()
+//     {
+//         return Product::with([
+//             'bids' => function ($query) {
+//                 $query->where('is_winner', true)
+//                     ->where('user_id', auth()->id());
+//             }
+//         ])
+//             ->where('type', 'auction')
+//             ->where('winner_id', auth()->id())
+//             ->where('auction_end_at', '<', now()) // Ended auctions
+//             ->orderBy('auction_end_at', 'desc') // Recently won first
+//             ->get([
+//                 'id',
+//                 'title',
+//                 'slug',
+//                 'images',
+//                 'starting_price',
+//                 'auction_end_at',
+//                 'winner_id'
+//             ]);
+//     }
+
+    //     public function allUserBids()
+//     {
+//         return ProductBid::with([
+//             'product' => function ($query) {
+//                 $query->select('id', 'title', 'slug', 'images', 'auction_end_at');
+//             }
+//         ])
+//             ->where('user_id', auth()->id())
+//             ->orderBy('created_at', 'desc')
+//             ->get([
+//                 'id',
+//                 'product_id',
+//                 'amount',
+//                 'is_winner',
+//                 'created_at'
+//             ]);
+//     }
+
+
+
+    // All users' won bids
+    public function won()
+    {
+        $won = ProductBid::where('is_winner', true)->with(['user', 'product'])->get();
+        return $this->success($won, 'Won Bids', 200);
+    }
+
+
+    // Auth bids
+    public function authAuctions()
+    {
+        // dd(auth()->id());
+        $authWonBids = ProductBid::where('user_id', auth()->id())
+            ->with('product')
+            ->get();
+
+        return $this->success($authWonBids, 'Auth Auctions', 200);
+    }
+
+    // Auth user's won bids
+    public function authWonBids()
+    {
+        // dd(auth()->id());
+        $authWonBids = ProductBid::where('is_winner', true)
+            ->where('user_id', auth()->id())
+            ->with('product')
+            ->get();
+
+        return $this->success($authWonBids, 'Auth Won Bids', 200);
+    }
+
+
+
+
     public function popularAuctions()
     {
         $popularAuctions = Product::where('status', 'active')
@@ -145,6 +266,6 @@ class HomeController extends Controller
 
         return $this->success($popularCategories, 'Products for Popular Categories', 200);
     }
-    
+
 
 }

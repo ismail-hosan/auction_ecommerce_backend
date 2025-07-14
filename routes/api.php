@@ -97,7 +97,12 @@ Route::controller(HomeController::class)->group(function () {
     Route::get('/categories/popular', 'popularCategories');
 
     // Top Popular Auctions Based On Bid Count
+    Route::get('/auctions', 'auctions');
     Route::get('/auctions/popular', 'popularAuctions');
+
+    Route::get('/bids/won', 'won');
+    Route::get('/auth/auctions', 'authAuctions')->middleware('auth:api');
+    Route::get('/bids/auth/won', 'authWonBids')->middleware('auth:api');
 
     // Popular Categories wise products
     Route::get('/categories/popular/products', 'popularCategoriesProducts');
@@ -115,10 +120,9 @@ Route::controller(CategoryController::class)->group(function () {
 // Products
 Route::controller(ProductController::class)->prefix('products/')->name('products.')->group(function () {
     Route::get('/', 'index');
-    // Route::get('/search', 'search');
     Route::get('/filter/items', 'filters');
     Route::get('/{id}', 'details');
-
+    
     // SubCategory Wise Products
     Route::get('/subcategories/{subCategory}', 'subCategoryWiseProducts');
 });
