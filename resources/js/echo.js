@@ -11,10 +11,10 @@ window.Echo = new Echo({
     enabledTransports: ['ws', 'wss'],
 });
 
-console.log(1);
-window.Echo.channel('auction.' + 1 + '.bids').listen(".App\\Events\\BidPlaced", (e) => {
-    console.log("BidPlaced Event Data:", e);
-});
+// console.log(1);
+// window.Echo.channel('auction.' + 1 + '.bids').listen(".App\\Events\\BidPlaced", (e) => {
+//     console.log("BidPlaced Event Data:", e);
+// });
 
 console.log(2);
 window.Echo.private('chat.2').listen(".App\\Events\\MessageCustomEvent", (e) => {

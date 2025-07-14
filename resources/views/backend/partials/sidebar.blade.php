@@ -13,7 +13,7 @@
             <li class="nav-item nav-toggle">
                 <a class="nav-link modern-nav-toggle pr-0" data-toggle="collapse">
                     <i class="d-block d-xl-none text-primary toggle-icon font-medium-4" data-feather="x"></i>
-                    <i class="d-none d-xl-block collapse-toggle-icon font-medium-4  text-primary" data-feather="disc"
+                    <i class="d-none d-xl-block collapse-toggle-icon font-medium-4 text-primary" data-feather="disc"
                         data-ticon="disc"></i>
                 </a>
             </li>
@@ -21,118 +21,164 @@
     </div>
     <div class="shadow-bottom"></div>
     <div class="main-menu-content">
-    <ul class="navigation navigation-main" id="main-menu-navigation" data-menu="menu-navigation">
-        <li class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
-            <a class="d-flex align-items-center" href="{{ route('dashboard') }}">
-                <i data-feather="home"></i>
-                <span class="menu-item text-truncate" data-i18n="Analytics">
-                    Home
-                </span>
-            </a>
-        </li>
+        <ul class="navigation navigation-main" id="main-menu-navigation" data-menu="menu-navigation">
+            <!-- Dashboard -->
+            <li class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                <a class="d-flex align-items-center" href="{{ route('dashboard') }}">
+                    <i data-feather="home"></i>
+                    <span class="menu-title text-truncate">Dashboard</span>
+                </a>
+            </li>
 
-        <li class="nav-item {{ request()->routeIs('admin.category') ? 'active' : '' }}">
-            <a class="d-flex align-items-center" href="{{ route('admin.category.index') }}">
-                <i data-feather="layers"></i>
-                <span class="menu-title text-truncate" data-i18n="ag-grid">
-                    Categories
-                </span>
-            </a>
-        </li>
-        <li class="nav-item {{ request()->routeIs('admin.product') ? 'active' : '' }}">
-            <a class="d-flex align-items-center" href="{{ route('admin.product.index') }}">
-                <i data-feather="package"></i>
-                <span class="menu-title text-truncate" data-i18n="ag-grid">
-                    Products
-                </span>
-            </a>
-        </li>
-        <li class="nav-item {{ request()->routeIs('user.list') ? 'active' : '' }}">
-            <a class="d-flex align-items-center" href="{{ route('user.list') }}">
-                <i data-feather="users"></i>
-                <span class="menu-title text-truncate" data-i18n="ag-grid">
-                    Users
-                </span>
-            </a>
-        </li>
-        <li class="nav-item {{ request()->routeIs('faq.index') ? 'active' : '' }}">
-            <a class="d-flex align-items-center" href="{{ route('faq.index') }}">
-                <i data-feather="help-circle"></i>
-                <span class="menu-title text-truncate" data-i18n="ag-grid">
-                    FAQ
-                </span>
-            </a>
-        </li>
-        <li class=" navigation-header">
-            <span data-i18n="Charts &amp; Maps">
-                Settings
-            </span>
-            <i data-feather="more-horizontal"></i>
-        </li>
+            <!-- CMS -->
+            <li class="nav-item has-sub {{
+                request()->routeIs('admin.cms.*') ||
+                request()->routeIs('cms.about-page.*')
+            }}">
+                <a class="d-flex align-items-center" href="#">
+                    <i data-feather="settings"></i>
+                    <span class="menu-title text-truncate">CMS</span>
+                </a>
+                <ul class="menu-content">
+                    <!-- About Us Section -->
+                    <li class="has-sub {{ 
+                        request()->routeIs('admin.cms.about-page.*') ? 'open sidebar-group-active' : '' 
+                    }}">
+                        <a class="d-flex align-items-center" href="#">
+                            <i data-feather="info"></i>
+                            <span class="menu-item text-truncate">About Us</span>
+                        </a>
+                        <ul class="menu-content">
+                            <li class="{{ request()->routeIs('admin.cms.about-page.about-one') ? 'active' : '' }}">
+                                <a class="d-flex align-items-center" href="{{ route('admin.cms.about-page.about-one') }}">
+                                    <i data-feather="server"></i>
+                                    <span class="menu-item text-truncate">About Section 1</span>
+                                </a>
+                            </li>
+                            <li class="{{ request()->routeIs('admin.cms.about-page.about-two') ? 'active' : '' }}">
+                                <a class="d-flex align-items-center" href="{{ route('admin.cms.about-page.about-two') }}">
+                                    <i data-feather="server"></i>
+                                    <span class="menu-item text-truncate">About Section 2</span>
+                                </a>
+                            </li>
+                            <li class="{{ request()->routeIs('admin.cms.about-page.about-three') ? 'active' : '' }}">
+                                <a class="d-flex align-items-center" href="{{ route('admin.cms.about-page.about-three') }}">
+                                    <i data-feather="server"></i>
+                                    <span class="menu-item text-truncate">About Section 3</span>
+                                </a>
+                            </li>
+                            <li class="{{ request()->routeIs('admin.cms.about-page.about-four') ? 'active' : '' }}">
+                                <a class="d-flex align-items-center" href="{{ route('admin.cms.about-page.about-four') }}">
+                                    <i data-feather="server"></i>
+                                    <span class="menu-item text-truncate">About Section 4</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </li>
 
-        <li class=" nav-item {{ request()->routeIs(['admin.setting.*', 'profile.*', 'dynamicpages.*']) ? 'active' : '' }}">
-            <a class="d-flex align-items-center" href="#">
-                <i data-feather="settings"></i>
-                <span class="menu-title text-truncate" data-i18n="Charts">
-                    System Settings
-                </span>
-                <span class="badge badge-light-success badge-pill ml-auto mr-2">
-                    4
-                </span>
-            </a>
-            <ul class="menu-content">
-                <li class="{{ request()->routeIs('admin.setting') ? 'active' : '' }}">
-                    <a class="d-flex align-items-center" href="{{ route('admin.setting') }}">
-                        <i data-feather="server"></i>
-                        <span class="menu-item text-truncate" data-i18n="Chartjs">
-                            System Setting
-                        </span>
-                    </a>
-                </li>
-                <li class="{{ request()->routeIs('profile') ? 'active' : '' }}">
-                    <a class="d-flex align-items-center" href="{{ route('profile') }}">
-                        <i data-feather="user"></i>
-                        <span class="menu-item text-truncate" data-i18n="Chartjs">
-                            Profile Settings
-                        </span>
-                    </a>
-                </li>
-                <li class="{{ request()->routeIs('dynamicpages.index') ? 'active' : '' }}">
-                    <a class="d-flex align-items-center" href="{{ route('dynamicpages.index') }}">
-                        <i data-feather="file-text"></i>
-                        <span class="menu-item text-truncate" data-i18n="Chartjs">
-                            Dynamic Pages
-                        </span>
-                    </a>
-                </li>
-            </ul>
-        </li>
-        <li class=" nav-item">
-            <a class="d-flex align-items-center" href="#">
-                <i data-feather="lock"></i>
-                <span class="menu-title text-truncate" data-i18n="Charts">
-                    Role Permissions
-                </span>
-            </a>
-            <ul class="menu-content">
-                <li class="{{ request()->routeIs('admin.role.*') ? 'active' : '' }}">
-                    <a class="d-flex align-items-center" href="{{ route('admin.role.list') }}">
-                        <i data-feather="shield"></i>
-                        <span class="menu-item text-truncate" data-i18n="Apex">
-                            Role
-                        </span>
-                    </a>
-                </li>
-                <li class="{{ request()->routeIs('admin.permissions.list') ? 'active' : '' }}">
-                    <a class="d-flex align-items-center" href="{{ route('admin.permissions.list') }}">
-                        <i data-feather="key"></i>
-                        <span class="menu-item text-truncate" data-i18n="Chartjs">
-                            Permissions
-                        </span>
-                    </a>
-                </li>
-            </ul>
-        </li>
-    </ul>
-</div>
+            <!-- Categories -->
+            <li class="nav-item {{ request()->routeIs('admin.category.*') ? 'active' : '' }}">
+                <a class="d-flex align-items-center" href="{{ route('admin.category.index') }}">
+                    <i data-feather="layers"></i>
+                    <span class="menu-title text-truncate">Categories</span>
+                </a>
+            </li>
+
+            <!-- Products -->
+            <li class="nav-item {{ request()->routeIs('admin.product.*') ? 'active' : '' }}">
+                <a class="d-flex align-items-center" href="{{ route('admin.product.index') }}">
+                    <i data-feather="package"></i>
+                    <span class="menu-title text-truncate">Products</span>
+                </a>
+            </li>
+
+            <!-- Users -->
+            <li class="nav-item {{ request()->routeIs('user.list') ? 'active' : '' }}">
+                <a class="d-flex align-items-center" href="{{ route('user.list') }}">
+                    <i data-feather="users"></i>
+                    <span class="menu-title text-truncate">Users</span>
+                </a>
+            </li>
+
+            <!-- FAQ -->
+            <li class="nav-item {{ request()->routeIs('faq.*') ? 'active' : '' }}">
+                <a class="d-flex align-items-center" href="{{ route('faq.index') }}">
+                    <i data-feather="help-circle"></i>
+                    <span class="menu-title text-truncate">FAQ</span>
+                </a>
+            </li>
+
+            <!-- Settings Header -->
+            <li class="navigation-header">
+                <span>Settings</span>
+                <i data-feather="more-horizontal"></i>
+            </li>
+
+            <!-- System Settings -->
+            <li class="nav-item has-sub {{
+                request()->routeIs('admin.setting.*') ||
+                request()->routeIs('profile.*') ||
+                request()->routeIs('dynamicpages.*') ? 'open active' : ''
+            }}">
+                <a class="d-flex align-items-center" href="#">
+                    <i data-feather="settings"></i>
+                    <span class="menu-title text-truncate">System Settings</span>
+                    <span class="badge badge-light-success badge-pill ml-auto mr-2">3</span>
+                </a>
+                <ul class="menu-content">
+                    <li class="{{ request()->routeIs('admin.setting') ? 'active' : '' }}">
+                        <a class="d-flex align-items-center" href="{{ route('admin.setting') }}">
+                            <i data-feather="server"></i>
+                            <span class="menu-item text-truncate">System Configuration</span>
+                        </a>
+                    </li>
+                    <li class="{{ request()->routeIs('profile') ? 'active' : '' }}">
+                        <a class="d-flex align-items-center" href="{{ route('profile') }}">
+                            <i data-feather="user"></i>
+                            <span class="menu-item text-truncate">Profile Settings</span>
+                        </a>
+                    </li>
+                    <li class="{{ request()->routeIs('dynamicpages.*') ? 'active' : '' }}">
+                        <a class="d-flex align-items-center" href="{{ route('dynamicpages.index') }}">
+                            <i data-feather="file-text"></i>
+                            <span class="menu-item text-truncate">Dynamic Pages</span>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            <!-- Role Permissions -->
+            <li class="nav-item has-sub {{
+                request()->routeIs('admin.role.*') ||
+                request()->routeIs('admin.permissions.*') ? 'open active' : ''
+            }}">
+                <a class="d-flex align-items-center" href="#">
+                    <i data-feather="lock"></i>
+                    <span class="menu-title text-truncate">Role & Permissions</span>
+                </a>
+                <ul class="menu-content">
+                    <li class="{{ request()->routeIs('admin.role.*') ? 'active' : '' }}">
+                        <a class="d-flex align-items-center" href="{{ route('admin.role.list') }}">
+                            <i data-feather="shield"></i>
+                            <span class="menu-item text-truncate">Roles</span>
+                        </a>
+                    </li>
+                    <li class="{{ request()->routeIs('admin.permissions.*') ? 'active' : '' }}">
+                        <a class="d-flex align-items-center" href="{{ route('admin.permissions.list') }}">
+                            <i data-feather="key"></i>
+                            <span class="menu-item text-truncate">Permissions</span>
+                        </a>
+                    </li>
+                    <li class="{{ request()->routeIs('admin.role-assign.*') ? 'active' : '' }}">
+                        <a class="d-flex align-items-center" href="#">
+                            <i data-feather="users"></i>
+                            <span class="menu-item text-truncate">Role Assignment</span>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+        </ul>
+    </div>
 </div>

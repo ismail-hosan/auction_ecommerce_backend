@@ -9,7 +9,7 @@
 </head>
 
 <body>
-    <h2>Auction for Product: {{ $product->title }}</h2>
+    <h2>Auction for Product: {{ $product->title }} -- {{ $product->id }}</h2>
     <div id="timer">Time remaining: <span id="countdown"></span></div>
 
     <h3>Current Bids:</h3>
@@ -37,11 +37,11 @@
             // Subscribe to the public auction channel
             const channel = window.Echo.channel(`auction.${productId}.bids`);
             channel.subscribed(() => {
-                console.log(`Subscribed to auction channel: auction.${productId}.bids`);
-            }).listen('BidPlaced', (event) => {
-                console.log('BidPlaced event:', event);
+                console.log('Subscribed to auction channel: auction.' + productId + '.bids');
+            }).listen('.App\\Events\\BidPlaced', (event) => {
+                console.log(event)
                 const bidsList = document.getElementById('bids-list');
-                bidsList.innerHTML = '';
+                bidsList.innerHTML = ''; // Clear existing bids
                 event.top_bids.forEach(bid => {
                     const newBid = document.createElement('li');
                     newBid.innerText = `${bid.user} bid $${bid.amount} at ${bid.timestamp}`;
@@ -57,30 +57,6 @@
                     alert('Please enter a valid bid amount.');
                     return;
                 }
-
-                fetch(`/api/products/${productId}/bid`, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': 'Bearer ' + localStorage.getItem('auth_token'),
-                        },
-                        body: JSON.stringify({
-                            amount: bidAmount
-                        })
-                    })
-                    .then(response => {
-                        if (!response.ok) throw new Error('Failed to place bid: ' + response
-                            .statusText);
-                        return response.json();
-                    })
-                    .then(data => {
-                        console.log('Bid placed:', data);
-                        alert('Bid placed successfully!');
-                    })
-                    .catch(error => {
-                        console.error('Error placing bid:', error);
-                        alert('Failed to place bid: ' + error.message);
-                    });
             });
 
             // Countdown timer
@@ -110,8 +86,6 @@
             }
         });
     </script>
-
-
 </body>
 
 </html>

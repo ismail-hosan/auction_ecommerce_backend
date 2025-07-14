@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class BookMark extends Model
 {
+    protected $table = 'book_marks'; 
     protected $fillable = [
         'user_id',
         'product_id',

@@ -44,7 +44,7 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            const channel = window.Echo.private(`chat.2`);
+            const channel = window.Echo.private('chat.2');
             channel.subscribed(() => {
                 console.log('Subscribed to auction channel: Chat 1');
             }).listen('.App\\Events\\MessageCustomEvent', (event) => {
