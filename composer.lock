@@ -3213,6 +3213,7 @@
             "time": "2025-03-24T10:02:05+00:00"
         },
         {
+<<<<<<< HEAD
             "name": "namu/wirechat",
             "version": "v0.2.10",
             "source": {
@@ -3284,6 +3285,17 @@
             },
             "dist": {
                 "type": "zip",
+=======
+            "name": "nesbot/carbon",
+            "version": "3.10.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/CarbonPHP/carbon.git",
+                "reference": "1fd1935b2d90aef2f093c5e35f7ae1257c448d00"
+            },
+            "dist": {
+                "type": "zip",
+>>>>>>> 24102f93b06f552732265afa3da3d50f8473faa7
                 "url": "https://api.github.com/repos/CarbonPHP/carbon/zipball/1fd1935b2d90aef2f093c5e35f7ae1257c448d00",
                 "reference": "1fd1935b2d90aef2f093c5e35f7ae1257c448d00",
                 "shasum": ""

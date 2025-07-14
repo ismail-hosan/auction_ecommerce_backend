@@ -104,15 +104,10 @@ class Product extends Model
     }
 
 
-
-    // public function setImagesAttribute($value)
+    // public function product()
     // {
-    //     $this->attributes['images'] = is_array($value) ? json_encode($value) : $value;
+    //     return $this->belongsTo(Product::class);
     // }
 
-    // public function getImagesAttribute($value)
-    // {
-    //     return json_decode($value, true) ?? [];
-    // }
 
 }

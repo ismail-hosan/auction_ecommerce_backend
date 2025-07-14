@@ -43,13 +43,16 @@
 <link href="{{ asset('vendor/flasher/flasher.min.css') }}" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('backend/assets/datatable/css/datatables.min.css') }}">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
-{{-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.css" /> --}}
+{{--
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.css" /> --}}
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
 
 <link href='https://cdn.jsdelivr.net/npm/sweetalert2@10.10.1/dist/sweetalert2.min.css'>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10.16.6/dist/sweetalert2.all.min.js"></script>
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css">
+
+
 <style>
     .main-menu a {
         text-decoration: none !important;
@@ -95,6 +98,26 @@
 
     .select2-container .select2-selection--single .select2-selection__rendered {
         font-size: 13px !important;
+    }
+
+
+    /* Chart container styles */
+    #bids-activity-chart,
+    #auction-status-chart {
+        min-height: 350px;
+        width: 100%;
+        background: white;
+        border-radius: 0.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .apexcharts-canvas {
+        margin: 0 auto;
+    }
+
+    /* Make sure parent elements aren't hiding overflow */
+    .card-body {
+        overflow: visible !important;
     }
 </style>
 
