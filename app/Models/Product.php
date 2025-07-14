@@ -103,4 +103,16 @@ class Product extends Model
         return $this->belongsTo(SubCategory::class, 'sub_category_id');
     }
 
+
+
+    // public function setImagesAttribute($value)
+    // {
+    //     $this->attributes['images'] = is_array($value) ? json_encode($value) : $value;
+    // }
+
+    // public function getImagesAttribute($value)
+    // {
+    //     return json_decode($value, true) ?? [];
+    // }
+
 }

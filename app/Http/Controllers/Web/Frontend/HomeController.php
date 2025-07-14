@@ -90,6 +90,7 @@ class HomeController extends Controller
         return $this->success($popularCategories, 'Popular Categories', 200);
     }
 
+<<<<<<< HEAD
     /**
      * Get Popular Auction Based On Bids Count
      * @return \Illuminate\Http\Response
@@ -145,6 +146,8 @@ class HomeController extends Controller
 
         return $this->success($popularCategories, 'Products for Popular Categories', 200);
     }
+=======
+>>>>>>> 243c5849a9caf1eaee445fafb24e5edc9fa6f51f
     
 
 }

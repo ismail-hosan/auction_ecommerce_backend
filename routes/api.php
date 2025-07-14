@@ -1,15 +1,17 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\API\UserController;
+use App\Http\Controllers\API\UserAuthController;
+use App\Http\Controllers\API\NewsletterController;
+use App\Http\Controllers\API\Home\ProductController;
 use App\Http\Controllers\API\Home\BookMarkController;
 use App\Http\Controllers\API\Home\CategoryController;
-use App\Http\Controllers\API\Home\ProductController;
 use App\Http\Controllers\API\Message\MessageController;
 use App\Http\Controllers\API\Seller\PaymentController;
-use App\Http\Controllers\API\UserAuthController;
-use App\Http\Controllers\API\UserController;
 use App\Http\Controllers\Web\Frontend\AuctionController;
 use App\Http\Controllers\Web\Frontend\HomeController;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\API\CmsController;
 
 Route::controller(UserAuthController::class)->group(function () {
     Route::post('login', 'login');
@@ -113,3 +115,10 @@ Route::controller(ProductController::class)->prefix('products/')->name('products
     // SubCategory Wise Products
     Route::get('/subcategories/{subCategory}', 'subCategoryWiseProducts');
 });
+
+
+Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe']);
+
+
+Route::get('/cms/{page}/{section?}', [CmsController::class, 'getPageData']);
+
