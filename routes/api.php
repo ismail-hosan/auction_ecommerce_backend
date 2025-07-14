@@ -96,16 +96,26 @@ Route::controller(HomeController::class)->group(function () {
     // Popular Categories
     Route::get('/categories/popular', 'popularCategories');
 
-    // Top Popular Auctions Based On Bid Count
-    Route::get('/auctions', 'auctions');
-    Route::get('/auctions/popular', 'popularAuctions');
-
-    Route::get('/bids/won', 'won');
-    Route::get('/auth/auctions', 'authAuctions')->middleware('auth:api');
-    Route::get('/bids/auth/won', 'authWonBids')->middleware('auth:api');
-
     // Popular Categories wise products
     Route::get('/categories/popular/products', 'popularCategoriesProducts');
+
+
+
+    // Public Routes
+    Route::get('/auctions', [HomeController::class, 'auctions']);
+    Route::get('/auctions/popular', [HomeController::class, 'popularAuctions']); // implement separately if needed
+    Route::get('/auctions/running', [HomeController::class, 'runningAuctions']);
+
+    // Authenticated Routes
+    Route::middleware('auth:api')->group(function () {
+        Route::get('/bids/auth/won', [HomeController::class, 'authWonBids']);
+        Route::get('/bids/auth', [HomeController::class, 'authBids']);
+        Route::get('/auth/auctions', [HomeController::class, 'authAuctionBids']);
+    });
+
+    // User-Based Routes (admin or open user profile)
+    Route::get('/bids/user/{userId}', [HomeController::class, 'userBids']);
+    Route::get('/bids/user/{userId}/won', [HomeController::class, 'userWonBids']);
 
 });
 
@@ -122,7 +132,7 @@ Route::controller(ProductController::class)->prefix('products/')->name('products
     Route::get('/', 'index');
     Route::get('/filter/items', 'filters');
     Route::get('/{id}', 'details');
-    
+
     // SubCategory Wise Products
     Route::get('/subcategories/{subCategory}', 'subCategoryWiseProducts');
 });
