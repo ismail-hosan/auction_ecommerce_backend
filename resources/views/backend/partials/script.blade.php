@@ -102,6 +102,8 @@
             }
         });
     }
+
+    
 </script>
 
 @stack('script')

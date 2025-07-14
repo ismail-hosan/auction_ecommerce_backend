@@ -106,4 +106,10 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasMany(BookMark::class);
     }
 
+
+    public function bids()
+    {
+        return $this->hasMany(ProductBid::class);
+    }
+    
 }
