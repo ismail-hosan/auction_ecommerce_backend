@@ -4,11 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-<<<<<<< HEAD
     "content-hash": "0c5b3b5b89059df71836be91c432535c",
-=======
-    "content-hash": "ef3fa9ccd66e527ace4af95abd3dbaca",
->>>>>>> 243c5849a9caf1eaee445fafb24e5edc9fa6f51f
     "packages": [
         {
             "name": "bensampo/laravel-enum",
@@ -3213,7 +3209,6 @@
             "time": "2025-03-24T10:02:05+00:00"
         },
         {
-<<<<<<< HEAD
             "name": "namu/wirechat",
             "version": "v0.2.10",
             "source": {
@@ -3285,17 +3280,6 @@
             },
             "dist": {
                 "type": "zip",
-=======
-            "name": "nesbot/carbon",
-            "version": "3.10.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/CarbonPHP/carbon.git",
-                "reference": "1fd1935b2d90aef2f093c5e35f7ae1257c448d00"
-            },
-            "dist": {
-                "type": "zip",
->>>>>>> 24102f93b06f552732265afa3da3d50f8473faa7
                 "url": "https://api.github.com/repos/CarbonPHP/carbon/zipball/1fd1935b2d90aef2f093c5e35f7ae1257c448d00",
                 "reference": "1fd1935b2d90aef2f093c5e35f7ae1257c448d00",
                 "shasum": ""
