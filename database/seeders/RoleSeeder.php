@@ -51,7 +51,6 @@ class RoleSeeder extends Seeder
         } else {
             $admin_user = User::create([
                 'name' => 'user',
-                'username' => 'user',
                 'email' => 'user@user.com',
                 'password' => bcrypt('12345678'),
                 'user_type' => '2',

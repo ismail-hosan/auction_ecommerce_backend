@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class ProductBid extends Model
 {
+    /**
+     * Get Bidder user
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
     protected $table = "product_bids";
 
     protected $fillable = [

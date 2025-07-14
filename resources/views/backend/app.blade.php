@@ -7,13 +7,12 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
-    <meta name="description"
-        content="">
-    <meta name="keywords"
-        content="">
+    <meta name="description" content="">
+    <meta name="keywords" content="">
     <meta name="author" content="PIXINVENT">
     <title>@yield('title')</title>
     @include('backend.partials.style')
+    @vite(['resources/js/echo.js'])
 </head>
 <!-- END: Head-->
 
@@ -42,6 +41,27 @@
     @include('backend.partials.footer')
     <!--END: Footer-->
     @include('backend.partials.script')
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const channel = window.Echo.private('chat.2');
+            channel.subscribed(() => {
+                console.log('Subscribed to auction channel: Chat 1');
+            }).listen('.App\\Events\\MessageCustomEvent', (event) => {
+                console.log("Message:", event);
+                const message = {
+                    id: event.id,
+                    conversation_id: event.conversation_id,
+                    content: event.content,
+                    sendable: event.sendable || {
+                        name: 'Unknown'
+                    }
+                };
+                console.log(message);
+                // Handle the message
+            });
+        });
+    </script>
 </body>
 
 </html>
