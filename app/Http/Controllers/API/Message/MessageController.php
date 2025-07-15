@@ -1,18 +1,18 @@
 <?php
 namespace App\Http\Controllers\API\Message;
 
-use App\Models\User;
-use App\Helper\Helper;
-use App\Models\BlockUser;
-use App\Traits\apiresponse;
-use Illuminate\Support\Str;
-use Illuminate\Http\Request;
-use App\Traits\blockusercheck;
 use App\Events\MessageCustomEvent;
-use Illuminate\Support\Facades\DB;
+use App\Helper\Helper;
 use App\Http\Controllers\Controller;
-use Namu\WireChat\Events\MessageCreated;
+use App\Models\BlockUser;
+use App\Models\User;
+use App\Traits\apiresponse;
+use App\Traits\blockusercheck;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use Namu\WireChat\Events\MessageCreated;
 use Namu\WireChat\Events\NotifyParticipant;
 
 class MessageController extends Controller
@@ -87,6 +87,10 @@ class MessageController extends Controller
             if (! $recipient) {
                 return $this->error([], 'Recipient not found', 404);
             }
+            if ($recipient->type !== 'seller') {
+                return $this->error([], 'You can only create conversation with seller', 422);
+            }
+
             $sendMessage = $request->message;
             if ($request->hasFile('file') && $request->file('file')->isValid() && $request->message == null) {
                 $rand        = Str::random(6);
@@ -119,10 +123,10 @@ class MessageController extends Controller
     public function getUserConversation(User $user)
     {
         // Check my conversation or not
-        if($user->id == auth()->user()->id){
+        if ($user->id == auth()->user()->id) {
             return $this->error([], "You can't get your own conversation", 403);
         }
-        if(!$user){
+        if (! $user) {
             return $this->error([], "User not found", 404);
         }
 
@@ -163,13 +167,11 @@ class MessageController extends Controller
         ], "Conversations fetched successfully", 200);
     }
 
-
-    
     /**
      * Block or unblock a user in a conversation
-     * 
+     *
      * @param Request $request
-     * 
+     *
      * @return \Illuminate\Http\Response
      */
     public function covesationBlock(Request $request)
@@ -194,18 +196,47 @@ class MessageController extends Controller
 
         if ($alreadyBlocked) {
             $alreadyBlocked->delete();
-            return $this->success([], 'User unblocked',  200);
+            return $this->success([], 'User unblocked', 200);
         }
 
         $block = BlockUser::create([
-            'user_id' => $authUser->id,
+            'user_id'         => $authUser->id,
             'blocked_user_id' => $request->blocked_user_id,
-            'created_at' => now()
+            'created_at'      => now(),
         ]);
 
         return $this->success($block, 'User blocked successfully.', 200);
     }
 
+    /**
+     * Create a new conversation between current user and another user
+     *
+     * @param Request $request
+     * @return \Illuminate\Http\Response
+     */
+    public function createCovesation(Request $request)
+    {
+        $validation = Validator::make($request->all(), [
+            'user_id' => 'required|integer',
+        ]);
+
+        if ($validation->fails()) {
+            return $this->error([], $validation->errors(), 422);
+        }
+
+        $otherUser = User::find($request->user_id);
+        if ($otherUser->type !== 'seller') {
+            return $this->error([], 'You can only create conversation with seller', 422);
+        }
+        if (! $otherUser) {
+            return $this->error([], 'User Not found!', 422);
+        }
+
+        $auth         = auth()->user();
+        $conversation = $auth->createConversationWith($otherUser); // Pass the model, not ID
+
+        return $this->success($conversation, 'Conversation Created Successfully', 200);
+    }
 
     /**
      * Search for users when creating a new chat or adding members to a group.
@@ -235,6 +266,5 @@ class MessageController extends Controller
             'users' => $users->select('id', 'name', 'avatar'),
         ], "Users fetched successfully", 200);
     }
-
 
 }

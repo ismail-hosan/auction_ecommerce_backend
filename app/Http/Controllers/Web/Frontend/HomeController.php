@@ -6,8 +6,10 @@ use App\Models\Category;
 use App\Models\DynamicPage;
 use App\Models\FAQ;
 use App\Models\Product;
+use App\Models\ProductBid;
 use App\Models\SystemSetting;
 use App\Traits\apiresponse;
+use Auth;
 
 class HomeController extends Controller
 {
@@ -90,10 +92,8 @@ class HomeController extends Controller
         return $this->success($popularCategories, 'Popular Categories', 200);
     }
 
-    /**
-     * Get Popular Auction Based On Bids Count
-     * @return \Illuminate\Http\Response
-     */
+
+
     public function popularAuctions()
     {
         $popularAuctions = Product::where('status', 'active')
@@ -145,6 +145,102 @@ class HomeController extends Controller
 
         return $this->success($popularCategories, 'Products for Popular Categories', 200);
     }
-    
+
+
+
+
+
+    // All Auctions
+    public function auctions()
+    {
+        $auctions = Product::where('type', 'auction')
+            ->get([
+                'id',
+                'title',
+                'slug',
+                'description',
+                'images',
+                'auction_end_at',
+            ]);
+
+        return $this->success($auctions, 'Auctions', 200);
+    }
+
+    // Seller End ----------------------
+
+    // Auth Bid Won List
+    public function authWonBids()
+    {
+        $userId = Auth::id();
+        $won = ProductBid::where('is_winner', true)
+            ->where('user_id', $userId)
+            ->with(['user', 'product'])
+            ->get();
+
+        return $this->success($won, 'Auth Won Bids', 200);
+    }
+
+    // Auth Auction Bid All List (All auctions where the authenticated user placed any bids)
+    public function authAuctionBids()
+    {
+        $userId = Auth::id();
+        $bids = ProductBid::where('user_id', $userId)
+            ->with(['product'])
+            ->get();
+
+        return $this->success($bids, 'Auth Auction Bids', 200);
+    }
+
+    // Running Auctions (Only auctions that have not ended yet)
+    public function runningAuctions()
+    {
+        $running = Product::where('type', 'auction')
+            ->where('auction_end_at', '>', now())
+            ->get([
+                'id',
+                'title',
+                'slug',
+                'description',
+                'images',
+                'auction_end_at',
+            ]);
+
+        return $this->success($running, 'Running Auctions', 200);
+    }
+
+    // Auth bids (Latest bids by authenticated user)
+    public function authBids()
+    {
+        $userId = Auth::id();
+        $bids = ProductBid::where('user_id', $userId)
+            ->with(['product'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return $this->success($bids, 'My Bids', 200);
+    }
+
+    // User End ----------------------
+
+    // user id match with my all bid list
+    public function userBids($userId)
+    {
+        $bids = ProductBid::where('user_id', $userId)
+            ->with(['product'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return $this->success($bids, 'User Bids', 200);
+    }
+
+    // user id match with my all won bid list
+    public function userWonBids()
+    {
+        $won = ProductBid::where('is_winner', true)
+            ->with(['user', 'product'])
+            ->get();
+
+        return $this->success($won, 'Won Bids', 200);
+    }
 
 }

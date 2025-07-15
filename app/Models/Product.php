@@ -71,7 +71,7 @@ class Product extends Model
      */
     public function bids()
     {
-        return $this->hasMany(ProductBid::class)->with('user');
+        return $this->hasMany(ProductBid::class)->with('user')->orderBy('amount', 'desc');
     }
 
     // Define the accessor
@@ -108,6 +108,8 @@ class Product extends Model
     // {
     //     return $this->belongsTo(Product::class);
     // }
+
+    
 
 
 }

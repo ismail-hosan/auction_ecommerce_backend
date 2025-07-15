@@ -61,8 +61,9 @@ Route::group(['middleware' => ['jwt.verify']], function () {
     });
 
     // Messaging
-    Route::controller(MessageController::class)->prefix('messages/')->name('message.')->group(function () {
+    Route::controller(MessageController::class)->prefix('messages/')->name('messages.')->group(function () {
         Route::get('/', 'getConversations');
+        Route::post('/create', 'createCovesation');
         Route::post('/', 'sendMessage');
         Route::get('/{user}', 'getUserConversation');
 
@@ -96,11 +97,24 @@ Route::controller(HomeController::class)->group(function () {
     // Popular Categories
     Route::get('/categories/popular', 'popularCategories');
 
-    // Top Popular Auctions Based On Bid Count
-    Route::get('/auctions/popular', 'popularAuctions');
-
     // Popular Categories wise products
     Route::get('/categories/popular/products', 'popularCategoriesProducts');
+
+    // Public Routes
+    Route::get('/auctions', [HomeController::class, 'auctions']);
+    Route::get('/auctions/popular', [HomeController::class, 'popularAuctions']); // implement separately if needed
+    Route::get('/auctions/running', [HomeController::class, 'runningAuctions']);
+
+    // Authenticated Routes
+    Route::middleware('auth:api')->group(function () {
+        Route::get('/bids/auth/won', [HomeController::class, 'authWonBids']);
+        Route::get('/bids/auth', [HomeController::class, 'authBids']);
+        Route::get('/auth/auctions', [HomeController::class, 'authAuctionBids']);
+    });
+
+    // User-Based Routes (admin or open user profile)
+    Route::get('/bids/user/{userId}', [HomeController::class, 'userBids']);
+    Route::get('/bids/user/{userId}/won', [HomeController::class, 'userWonBids']);
 
 });
 
@@ -115,7 +129,6 @@ Route::controller(CategoryController::class)->group(function () {
 // Products
 Route::controller(ProductController::class)->prefix('products/')->name('products.')->group(function () {
     Route::get('/', 'index');
-    // Route::get('/search', 'search');
     Route::get('/filter/items', 'filters');
     Route::get('/{id}', 'details');
 
@@ -125,4 +138,16 @@ Route::controller(ProductController::class)->prefix('products/')->name('products
 
 Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe']);
 
-Route::get('/cms/{page}/{section?}', [CmsController::class, 'getPageData']);
+Route::prefix('cms/about')->group(function () {
+    Route::get('/section-one', [CmsController::class, 'getAboutSectionOne']);
+    Route::post('/section-one', [CmsController::class, 'storeAboutSectionOne']);
+
+    Route::get('/section-two', [CmsController::class, 'getAboutSectionTwo']);
+    Route::post('/section-two', [CmsController::class, 'storeAboutSectionTwo']);
+
+    Route::get('/section-three', [CmsController::class, 'getAboutSectionThree']);
+    Route::post('/section-three', [CmsController::class, 'storeAboutSectionThree']);
+
+    Route::get('/section-four', [CmsController::class, 'getAboutSectionFour']);
+    Route::post('/section-four', [CmsController::class, 'storeAboutSectionFour']);
+});
