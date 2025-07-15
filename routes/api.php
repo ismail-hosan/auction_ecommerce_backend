@@ -57,7 +57,7 @@ Route::group(['middleware' => ['jwt.verify']], function () {
 
     Route::controller(AuctionController::class)->group(function () {
         // Bid A Prodct
-        Route::post('auction/bid/{product}', 'placeBid');
+        Route::post('auction/bid/{product}', 'placeBid')->name('auction.bid');
     });
 
     // Messaging

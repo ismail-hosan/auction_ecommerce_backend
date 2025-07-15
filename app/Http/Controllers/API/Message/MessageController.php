@@ -235,7 +235,10 @@ class MessageController extends Controller
         $auth         = auth()->user();
         $conversation = $auth->createConversationWith($otherUser); // Pass the model, not ID
 
-        return $this->success($conversation, 'Conversation Created Successfully', 200);
+        return $this->success([
+            'conversation' => $conversation,
+            'user'         => $otherUser,
+        ], 'Conversation Created Successfully', 200);
     }
 
     /**

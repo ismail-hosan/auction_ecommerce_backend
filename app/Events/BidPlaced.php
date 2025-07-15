@@ -28,7 +28,7 @@ class BidPlaced implements ShouldBroadcast
      */
     public function broadcastOn(): array
     {
-        Log::info('BidPlaced broadcast channel', ['product_id' => $this->bid->product_id]);
+        Log::info('BidPlaced broadcast channel', ['product_id' => $this->product->id]);
         return [
             new Channel('auction.' . $this->product->id . '.bids'),
         ];
