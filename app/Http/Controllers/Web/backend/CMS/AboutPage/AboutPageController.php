@@ -8,10 +8,12 @@ use App\Http\Controllers\Controller;
 use App\Models\CMS;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
+use App\Traits\apiresponse;
+use Validator;
 
 class AboutPageController extends Controller
 {
-
+    use apiresponse;
     public function aboutOneSection()
     {
         // Retrieve the CMS data for the banner section of the homepage
@@ -22,17 +24,18 @@ class AboutPageController extends Controller
 
     public function storeAboutOneSection(Request $request)
     {
-        $request->validate([
+        $validator = Validator::make($request->all(), [
             'title'       => 'nullable',
             'sub_title'   => 'nullable',
             'description' => 'nullable',
             'image'       => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:4048',
         ]);
 
-        $data = CMS::where('page', Page::AboutPage)->where('section', Section::AboutOneSection)->first();
+        if ($validator->fails()) {
+            return $this->error([], $validator->errors()->first(), 422);
+        }
 
-        // Check Image Update
-        // Handle image upload and replacement if a new image is provided
+        $data = CMS::where('page', Page::AboutPage)->where('section', Section::AboutOneSection)->first();
 
         if ($request->hasFile('image')) {
             // Remove old image if it exists
@@ -46,8 +49,6 @@ class AboutPageController extends Controller
             // Generate a random string and store new image
             $featuredImage = Helper::fileUpload($request->file('image'), 'cms-image', $request->image);
         } else {
-            // Use existing image if no new image is provided
-//            $featuredImage = $data->image;
             $featuredImage = $data ? $data->image : null;
         }
 
@@ -80,11 +81,15 @@ class AboutPageController extends Controller
 
     public function storeAboutTwoSection(Request $request)
     {
-        $request->validate([
+        $validator = Validator::make($request->all(), [
             'title'       => 'nullable',
             'description' => 'nullable',
             'button_text' => 'nullable',
         ]);
+
+        if ($validator->fails()) {
+            return $this->error([], $validator->errors()->first(), 422);
+        }
 
         $data = CMS::updateOrCreate(
             [
@@ -100,9 +105,9 @@ class AboutPageController extends Controller
 
         if ($data) {
             return redirect()->back()->with('notify-success', 'Data Updated Successfully');
+        } else {
+            return redirect()->back()->with('notify-warning', 'Data Update Failed');
         }
-
-        return redirect()->back()->with('notify-warning', 'Data Update Failed');
     }
 
     public function aboutThreeSection()
@@ -113,11 +118,15 @@ class AboutPageController extends Controller
 
     public function storeAboutThreeSection(Request $request)
     {
-        $request->validate([
+        $validator = Validator::make($request->all(), [
             'title'       => 'nullable',
             'description' => 'nullable',
             'button_text' => 'nullable',
         ]);
+
+        if ($validator->fails()) {
+            return $this->error([], $validator->errors()->first(), 422);
+        }
 
         $data = CMS::updateOrCreate(
             [
@@ -133,9 +142,11 @@ class AboutPageController extends Controller
 
         if ($data) {
             return redirect()->back()->with('notify-success', 'Data Updated Successfully');
+        } else {
+            return redirect()->back()->with('notify-warning', 'Data Update Failed');
         }
 
-        return redirect()->back()->with('notify-warning', 'Data Update Failed');
+        
     }
 
     public function aboutFourSection()
@@ -146,11 +157,15 @@ class AboutPageController extends Controller
 
     public function storeAboutFourSection(Request $request)
     {
-        $request->validate([
+        $validator = Validator::make($request->all(), [
             'title'       => 'nullable',
             'description' => 'nullable',
             'button_text' => 'nullable',
         ]);
+
+        if ($validator->fails()) {
+            return $this->error([], $validator->errors()->first(), 422);
+        }
 
         $data = CMS::updateOrCreate(
             [
@@ -166,9 +181,9 @@ class AboutPageController extends Controller
 
         if ($data) {
             return redirect()->back()->with('notify-success', 'Data Updated Successfully');
+        } else {
+            return redirect()->back()->with('notify-warning', 'Data Update Failed');
         }
-
-        return redirect()->back()->with('notify-warning', 'Data Update Failed');
     }
 
 }

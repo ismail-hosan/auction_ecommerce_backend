@@ -139,8 +139,6 @@ Route::controller(ProductController::class)->prefix('products/')->name('products
 
 Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe']);
 
-Route::get('/cms/{page}/{section?}', [CmsController::class, 'getPageData']);
-
 
 Route::prefix('cms/about')->group(function () {
     Route::get('/section-one', [CmsController::class, 'getAboutSectionOne']);
