@@ -40,9 +40,13 @@ class BidPlaced implements ShouldBroadcast
             'product_id' => $this->product->id,
             'top_bids'   => $this->topBids->map(function ($bid) {
                 return [
-                    'user'      => $bid->user->name,
+                    'product_id' => $bid->product_id,
+                    'user_id'      => $bid->user_id,
                     'amount'    => $bid->amount,
-                    'timestamp' => $bid->created_at->toDateTimeString(),
+                    'is_winner' => $bid->is_winner,
+                    'user'      => $bid->user,
+                    'created_at' => $bid->created_at,
+                    'updated_at' => $bid->updated_at,
                 ];
             })->toArray(),
         ];

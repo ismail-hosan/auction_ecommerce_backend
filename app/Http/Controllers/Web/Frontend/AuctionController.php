@@ -7,6 +7,7 @@ use App\Traits\apiresponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
+use App\Models\ProductBid;
 
 class AuctionController extends Controller
 {
@@ -37,7 +38,7 @@ class AuctionController extends Controller
         ]);
 
         // Get latest top 5 bids with user relationship
-        $topBids = $product->bids()->with('user')->orderByDesc('amount')->take(5)->get();
+        $topBids = ProductBid::with('user')->where('product_id', $product->id)->orderBy('amount', 'desc')->take(5)->get();
 
         Log::info('Dispatching BidPlaced', ['product_id' => $bid->product_id, 'bid_id' => $bid->id]);
 
