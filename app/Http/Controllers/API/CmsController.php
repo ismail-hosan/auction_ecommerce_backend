@@ -6,332 +6,275 @@ use App\Http\Controllers\Controller;
 use App\Models\CMS;
 use App\Models\Confidence;
 use Illuminate\Http\Request;
+use App\Enums\Page;
+use App\Enums\Section;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Validator;
+use App\Helper\Helper;
+use App\Traits\apiresponse;
 
 class CmsController extends Controller
 {
+    use apiresponse;
 
-//    public function getPageData($page)
-//    {
-//        $cmsSections = CMS::where('page', $page)
-//            ->where('status', 'active')
-//            ->get()
-//            ->groupBy('section');
-//
-//        if ($cmsSections->isEmpty()) {
-//            return response()->json([
-//                'status' => false,
-//                'code' => 404,
-//                'message' => ucfirst($page) . ' Page Data Not Found.',
-//                'data' => null
-//            ], 404);
-//        }
-//
-//        $formattedData = [];
-//
-//        foreach ($cmsSections as $section => $items) {
-//            // Assuming one row per section
-//            $sectionData = $items->first();
-//            $formattedData[$section] = [
-//                'title' => $sectionData->title,
-//                'sub_title' => $sectionData->sub_title,
-//                'image' => $sectionData->image ? url($sectionData->image) : null,
-//                'video' => $sectionData->video ? url($sectionData->video) : null,
-//                'description' => $sectionData->description ? strip_tags($sectionData->description) : null,
-//                'sub_description' => $sectionData->sub_description ? strip_tags($sectionData->sub_description) : null,
-//                'main_text' => $sectionData->main_text,
-//                'sub_text' => $sectionData->sub_text,
-//                'button_text' => $sectionData->button_text,
-//                'sub_button_text' => $sectionData->sub_button_text,
-//                'link_url' => $sectionData->link_url,
-//            ];
-//
-//            // 👇 Add this condition only for work_flow_section
-//            if ($section === 'work_flow_section') {
-//                $workFlows = WorkingFlow::where('status', 'active')->get(['id', 'title', 'description']);
-//
-//                $workFlows = $workFlows->map(function ($item) {
-//                    $item->description = strip_tags($item->description);
-//                    return $item;
-//                });
-//
-//                $formattedData[$section]['work_flow_list'] = $workFlows;
-//            }
-//        }
-//
-//        return response()->json([
-//            'status' => true,
-//            'code' => 200,
-//            'message' => ucfirst($page) . ' Page Data Retrieved Successfully.',
-//            'data' => $formattedData
-//        ]);
-//    }
 
-//    public function getPageData($page)
-//    {
-//        $cmsSections = CMS::where('page', $page)
-//            ->where('status', 'active')
-//            ->get()
-//            ->groupBy('section');
-//
-//        if ($cmsSections->isEmpty()) {
-//            return response()->json([
-//                'status' => false,
-//                'code' => 404,
-//                'message' => ucfirst($page) . ' Page Data Not Found.',
-//                'data' => null
-//            ], 404);
-//        }
-//
-//        $formattedData = [];
-//
-//        foreach ($cmsSections as $section => $items) {
-//            // Special handling for about_section
-//            if ($section === 'about_section') {
-//                $aboutSectionData = [];
-//
-//                foreach ($items as $index => $item) {
-//                    $aboutSectionData[] = [
-//                        'title' => $item->title,
-//                        'sub_title' => $item->sub_title,
-//                        'image' => $item->image ? url($item->image) : null,
-//                        'video' => $item->video ? url($item->video) : null,
-//                        'description' => $item->description ? strip_tags($item->description) : null,
-//                        'sub_description' => $item->sub_description ? strip_tags($item->sub_description) : null,
-//                        'main_text' => $item->main_text,
-//                        'sub_text' => $item->sub_text,
-//                        'button_text' => $item->button_text,
-//                        'sub_button_text' => $item->sub_button_text,
-//                        'link_url' => $item->link_url,
-//                    ];
-//                }
-//
-//                $formattedData[$section] = $aboutSectionData;
-//            }
-//            // Normal sections (one row per section)
-//            else {
-//                $sectionData = $items->first();
-//                $formattedData[$section] = [
-//                    'title' => $sectionData->title,
-//                    'sub_title' => $sectionData->sub_title,
-//                    'image' => $sectionData->image ? url($sectionData->image) : null,
-//                    'video' => $sectionData->video ? url($sectionData->video) : null,
-//                    'description' => $sectionData->description ? strip_tags($sectionData->description) : null,
-//                    'sub_description' => $sectionData->sub_description ? strip_tags($sectionData->sub_description) : null,
-//                    'main_text' => $sectionData->main_text,
-//                    'sub_text' => $sectionData->sub_text,
-//                    'button_text' => $sectionData->button_text,
-//                    'sub_button_text' => $sectionData->sub_button_text,
-//                    'link_url' => $sectionData->link_url,
-//                ];
-//
-//                if ($section === 'work_flow_section') {
-//                    $workFlows = WorkingFlow::where('status', 'active')->get(['id', 'title', 'description']);
-//                    $workFlows = $workFlows->map(function ($item) {
-//                        $item->description = strip_tags($item->description);
-//                        return $item;
-//                    });
-//
-//                    $formattedData[$section]['work_flow_list'] = $workFlows;
-//                }
-//            }
-//        }
-//
-//        return response()->json([
-//            'status' => true,
-//            'code' => 200,
-//            'message' => ucfirst($page) . ' Page Data Retrieved Successfully.',
-//            'data' => $formattedData
-//        ]);
-//    }
 
-//    public function getPageData($page)
-//    {
-//        $cmsSections = CMS::where('page', $page)
-//            ->where('status', 'active')
-//            ->get()
-//            ->groupBy('section');
-//
-//        if ($cmsSections->isEmpty()) {
-//            return response()->json([
-//                'status' => false,
-//                'code' => 404,
-//                'message' => ucfirst($page) . ' Page Data Not Found.',
-//                'data' => null
-//            ], 404);
-//        }
-//
-//        $formattedData = [];
-//
-//        foreach ($cmsSections as $section => $items) {
-//            if ($section === 'process_section') {
-//                $aboutSectionData = [];
-//
-//                $keys = ['process_one', 'process_two', 'process_three']; // <<< define keys here
-//                foreach ($items as $index => $item) {
-//                    $key = $keys[$index] ?? 'item_' . ($index + 1); // fallback if more than 3
-//
-//                    $aboutSectionData[$key] = [
-//                        'title' => $item->title,
-//                        'sub_title' => $item->sub_title,
-//                        'image' => $item->image ? url($item->image) : null,
-//                        'video' => $item->video ? url($item->video) : null,
-//                        'description' => $item->description ? strip_tags($item->description) : null,
-//                        'sub_description' => $item->sub_description ? strip_tags($item->sub_description) : null,
-//                        'main_text' => $item->main_text,
-//                        'sub_text' => $item->sub_text,
-//                        'button_text' => $item->button_text,
-//                        'sub_button_text' => $item->sub_button_text,
-//                        'link_url' => $item->link_url,
-//                    ];
-//                }
-//
-//                $formattedData[$section] = $aboutSectionData;
-//            }
-//            else {
-//                $sectionData = $items->first();
-//                $formattedData[$section] = [
-//                    'title' => $sectionData->title,
-//                    'sub_title' => $sectionData->sub_title,
-//                    'image' => $sectionData->image ? url($sectionData->image) : null,
-//                    'video' => $sectionData->video ? url($sectionData->video) : null,
-//                    'description' => $sectionData->description ? strip_tags($sectionData->description) : null,
-//                    'sub_description' => $sectionData->sub_description ? strip_tags($sectionData->sub_description) : null,
-//                    'main_text' => $sectionData->main_text,
-//                    'sub_text' => strip_tags($sectionData->sub_text),
-//                    'button_text' => $sectionData->button_text,
-//                    'sub_button_text' => $sectionData->sub_button_text,
-//                    'link_url' => $sectionData->link_url,
-//                ];
-//
-////                if ($page === 'home_page') {
-////                    $confidence = Confidence::where('status', 'active')->get(['id', 'title', 'description']);
-////                    $confidence = $confidence->map(function ($item) {
-////                        $item->description = strip_tags($item->description);
-////                        return $item;
-////                    });
-////
-////                    $formattedData[$section]['confidence_list'] = $confidence;
-////                }
-//
-//                // ✅ Inject confidence_list only under "difference_section"
-//                if ($page === 'home_page' && isset($formattedData['difference_section'])) {
-//                    $confidence = Confidence::where('status', 'active')->get(['id', 'title', 'description','icon']);
-//                    $confidence = $confidence->map(function ($item) {
-//                        $item->description = strip_tags($item->description);
-//                        $item->icon = url($item->icon);
-//                        return $item;
-//                    });
-//
-//                    $formattedData['difference_section']['confidence_list'] = $confidence;
-//                }
-//            }
-//        }
-//
-//        return response()->json([
-//            'status' => true,
-//            'code' => 200,
-//            'message' => ucfirst($page) . ' Page Data Retrieved Successfully.',
-//            'data' => $formattedData
-//        ]);
-//    }
-
-    public function getPageData($page, $section = null)
+    /**
+     * Store About Page Section One Data
+     */
+    public function storeAboutSectionOne(Request $request)
     {
-        $cmsSections = CMS::where('page', $page)
-            ->where('status', 'active')
-            ->get()
-            ->groupBy('section');
-
-        if ($cmsSections->isEmpty()) {
-            return response()->json([
-                'status' => false,
-                'code' => 404,
-                'message' => ucfirst($page) . ' Page Data Not Found.',
-                'data' => null
-            ], 404);
-        }
-
-        $formatSection = function ($section, $items) {
-            if ($section === 'process_section') {
-                $data = [];
-                $keys = ['process_one', 'process_two', 'process_three'];
-                foreach ($items as $index => $item) {
-                    $key = $keys[$index] ?? 'item_' . ($index + 1);
-                    $data[$key] = $this->formatItem($item);
-                }
-                return $data;
-
-            } elseif ($section === 'difference_section') {
-                $data = [];
-                foreach ($items as $index => $item) {
-                    $key = 'item_' . ($index + 1);
-                    $data[$key] = $this->formatItem($item);
-                }
-                return $data;
-
-            } else {
-                return $this->formatItem($items->first());
-            }
-        };
-
-        if ($section) {
-            if (!isset($cmsSections[$section])) {
-                return response()->json([
-                    'status' => false,
-                    'code' => 404,
-                    'message' => ucfirst($section) . ' Section Not Found.',
-                    'data' => null
-                ], 404);
-            }
-
-            return response()->json([
-                'status' => true,
-                'code' => 200,
-                'message' => ucfirst($section) . ' Section Data Retrieved Successfully.',
-                'data' => [
-                    $section => $formatSection($section, $cmsSections[$section])
-                ]
-            ]);
-        }
-
-        // Return all sections if no specific section is requested
-        $formattedData = [];
-        foreach ($cmsSections as $key => $items) {
-            $formattedData[$key] = $formatSection($key, $items);
-        }
-
-        return response()->json([
-            'status' => true,
-            'code' => 200,
-            'message' => ucfirst($page) . ' Page Data Retrieved Successfully.',
-            'data' => $formattedData
+        $validator = Validator::make($request->all(), [
+            'title' => 'nullable|string|max:255',
+            'sub_title' => 'nullable|string|max:255',
+            'description' => 'nullable|string',
+            'button_text' => 'nullable|string|max:100',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:4048'
         ]);
-    }
 
-    private function formatItem($item)
-    {
-        return [
-            'title' => $item->title,
-            'sub_title' => $item->sub_title,
-            'image' => $item->image ? url($item->image) : null,
-            'description' => $item->description ? strip_tags($item->description) : null,
-            'sub_description' => $item->sub_description ? strip_tags($item->sub_description) : null,
-            'main_text' => $item->main_text,
-            'sub_text' => $item->sub_text,
-            'button_text' => $item->button_text,
-            'sub_button_text' => $item->sub_button_text,
-            'link_url' => $item->link_url,
-            'email'  => $item->email,
-            'phone'  => $item->phone,
-            'location' => $item->location,
+        if ($validator->fails()) {
+            return $this->error($validator->errors(), 400);
+        }
 
-            // ✅ Add gallery images here
-            'gallery' => $item->galleries->map(function ($gallery) {
-                return url($gallery->gallery);
-            })->toArray(),
+        $data = CMS::where('page', Page::AboutPage)
+            ->where('section', Section::AboutOneSection)
+            ->first();
+
+        $featuredImage = $data ? $data->image : null;
+
+        if ($request->hasFile('image')) {
+            if ($data && $data->image && File::exists(public_path($data->image))) {
+                File::delete(public_path($data->image));
+            }
+            $featuredImage = Helper::fileUpload($request->file('image'), 'cms-image', $request->image);
+        }
+
+        $cmsData = [
+            'title' => $request->title,
+            'sub_title' => $request->sub_title,
+            'description' => $request->description,
+            'button_text' => $request->button_text,
+            'image' => $featuredImage,
         ];
+
+        $data = CMS::updateOrCreate(
+            ['page' => Page::AboutPage, 'section' => Section::AboutOneSection],
+            $cmsData
+        );
+
+        return $this->success([
+            'title' => $data->title,
+            'sub_title' => $data->sub_title,
+            'image' => $data->image ? url($data->image) : null,
+            'description' => $data->description ? strip_tags($data->description) : null,
+            'button_text' => $data->button_text,
+        ], 'About Section One Data Updated Successfully!', 200);
     }
 
+    /**
+     * Store About Page Section Two Data
+     */
+    public function storeAboutSectionTwo(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'title' => 'nullable|string|max:255',
+            'sub_title' => 'nullable|string|max:255',
+            'description' => 'nullable|string',
+            'button_text' => 'nullable|string|max:100'
+        ]);
+
+        if ($validator->fails()) {
+            return $this->error($validator->errors(), 400);
+        }
+
+        $data = CMS::where('page', Page::AboutPage)
+            ->where('section', Section::AboutTwoSection)
+            ->first();
+
+        $cmsData = [
+            'title' => $request->title,
+            'sub_title' => $request->sub_title,
+            'description' => $request->description,
+            'button_text' => $request->button_text,
+        ];
+
+        $data = CMS::updateOrCreate(
+            ['page' => Page::AboutPage, 'section' => Section::AboutTwoSection],
+            $cmsData
+        );
+
+        return $this->success([
+            'title' => $data->title,
+            'sub_title' => $data->sub_title,
+            'description' => $data->description ? strip_tags($data->description) : null,
+            'button_text' => $data->button_text,
+        ], 'About Section Two Data Updated Successfully!', 200);
+    }
+
+    /**
+     * Store About Page Section Three Data
+     */
+    public function storeAboutSectionThree(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'title' => 'nullable|string|max:255',
+            'sub_title' => 'nullable|string|max:255',
+            'description' => 'nullable|string',
+            'button_text' => 'nullable|string|max:100'
+        ]);
+
+        if ($validator->fails()) {
+            return $this->error($validator->errors(), 400);
+        }
+
+        $data = CMS::where('page', Page::AboutPage)
+            ->where('section', Section::AboutThreeSection)
+            ->first();
+
+        $cmsData = [
+            'title' => $request->title,
+            'sub_title' => $request->sub_title,
+            'description' => $request->description,
+            'button_text' => $request->button_text,
+        ];
+
+        $data = CMS::updateOrCreate(
+            ['page' => Page::AboutPage, 'section' => Section::AboutThreeSection],
+            $cmsData
+        );
+
+        return $this->success([
+            'title' => $data->title,
+            'sub_title' => $data->sub_title,
+            'description' => $data->description ? strip_tags($data->description) : null,
+            'button_text' => $data->button_text,
+        ], 'About Section Three Data Updated Successfully!', 200);
+    }
+
+    /**
+     * Store About Page Section Four Data
+     */
+    public function storeAboutSectionFour(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'title' => 'nullable|string|max:255',
+            'sub_title' => 'nullable|string|max:255',
+            'description' => 'nullable|string',
+            'button_text' => 'nullable|string|max:100'
+        ]);
+
+        if ($validator->fails()) {
+            return $this->error($validator->errors(), 400);
+        }
+
+        $data = CMS::where('page', Page::AboutPage)
+            ->where('section', Section::AboutFourSection)
+            ->first();
+
+        $cmsData = [
+            'title' => $request->title,
+            'sub_title' => $request->sub_title,
+            'description' => $request->description,
+            'button_text' => $request->button_text,
+        ];
+
+        $data = CMS::updateOrCreate(
+            ['page' => Page::AboutPage, 'section' => Section::AboutFourSection],
+            $cmsData
+        );
+
+        return $this->success([
+            'title' => $data->title,
+            'sub_title' => $data->sub_title,
+            'description' => $data->description ? strip_tags($data->description) : null,
+            'button_text' => $data->button_text,
+        ], 'About Section Four Data Updated Successfully!', 200);
+    }
+
+    /**
+     * Get About Page Section One Data
+     */
+    public function getAboutSectionOne()
+    {
+        $data = CMS::where('page', Page::AboutPage)
+            ->where('section', Section::AboutOneSection)
+            ->first();
+
+        if (!$data) {
+            return $this->error('About Section One Data Not Found', 404);
+        }
+
+        return $this->success([
+            'title' => $data->title,
+            'sub_title' => $data->sub_title,
+            'image' => $data->image ? url($data->image) : null,
+            'description' => $data->description ? strip_tags($data->description) : null,
+            'button_text' => $data->button_text,
+        ], 'About Section One Data Retrieved Successfully!', 200);
+    }
+
+    /**
+     * Get About Page Section Two Data
+     */
+    public function getAboutSectionTwo()
+    {
+        $data = CMS::where('page', Page::AboutPage)
+            ->where('section', Section::AboutTwoSection)
+            ->first();
+
+        if (!$data) {
+            return $this->error('About Section Two Data Not Found', 404);
+        }
+
+        return $this->success([
+            'title' => $data->title,
+            'sub_title' => $data->sub_title,
+            'description' => $data->description ? strip_tags($data->description) : null,
+            'button_text' => $data->button_text,
+        ], 'About Section Two Data Retrieved Successfully!', 200);
+    }
+
+    /**
+     * Get About Page Section Three Data
+     */
+    public function getAboutSectionThree()
+    {
+        $data = CMS::where('page', Page::AboutPage)
+            ->where('section', Section::AboutThreeSection)
+            ->first();
+
+        if (!$data) {
+            return $this->error('About Section Three Data Not Found', 404);
+        }
+
+        return $this->success([
+            'title' => $data->title,
+            'sub_title' => $data->sub_title,
+            'description' => $data->description ? strip_tags($data->description) : null,
+            'button_text' => $data->button_text,
+        ], 'About Section Three Data Retrieved Successfully!', 200);
+    }
+
+    /**
+     * Get About Page Section Four Data
+     */
+    public function getAboutSectionFour()
+    {
+        $data = CMS::where('page', Page::AboutPage)
+            ->where('section', Section::AboutFourSection)
+            ->first();
+
+        if (!$data) {
+            return $this->error('About Section Four Data Not Found', 404);
+        }
+
+        return $this->success([
+            'title' => $data->title,
+            'sub_title' => $data->sub_title,
+            'description' => $data->description ? strip_tags($data->description) : null,
+            'button_text' => $data->button_text,
+        ], 'About Section Four Data Retrieved Successfully!', 200);
+    }
 
 
     public function getNewsletterSection($page)
@@ -371,8 +314,6 @@ class CmsController extends Controller
             'data' => $data
         ]);
     }
-
-
 
 
 

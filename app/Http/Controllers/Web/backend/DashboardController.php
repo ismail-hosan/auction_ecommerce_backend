@@ -39,7 +39,6 @@ class DashboardController extends Controller
         ];
 
         // Chart data - Bids last 30 days
-        // Chart data - Bids last 30 days
         $bidsData = [];
         $dates = [];
         $now = Carbon::now();
@@ -52,18 +51,18 @@ class DashboardController extends Controller
 
         // Auction status distribution
         $auctionStatus = [
-            'active' => Product::where('type', 'auction')
+            'Active' => Product::where('type', 'auction')
                 ->where('status', 'active')
                 ->where('auction_end_at', '>', now())
                 ->count(),
-            'ended' => Product::where('type', 'auction')
+            'Ended' => Product::where('type', 'auction')
                 ->where('status', 'active')
                 ->where('auction_end_at', '<=', now())
                 ->count(),
-            'sold' => Product::where('type', 'auction')
+            'Sold' => Product::where('type', 'auction')
                 ->where('status', 'sold')
                 ->count(),
-            'expired' => Product::where('type', 'auction')
+            'Expired' => Product::where('type', 'auction')
                 ->where('status', 'expired')
                 ->count(),
         ];
@@ -91,8 +90,6 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-        // dd($bidsData);
-        // dd($auctionStatus);
         return view('backend.dashboard', compact(
             'stats',
             'bidsData',

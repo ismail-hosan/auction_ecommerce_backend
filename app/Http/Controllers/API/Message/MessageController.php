@@ -206,6 +206,33 @@ class MessageController extends Controller
         return $this->success($block, 'User blocked successfully.', 200);
     }
 
+    /**
+     * Create a new conversation between current user and another user
+     *
+     * @param Request $request
+     * @return \Illuminate\Http\Response
+     */
+    public function createCovesation(Request $request)
+    {
+        $validation = Validator::make($request->all(), [
+            'user_id' => 'required|integer',
+        ]);
+
+        if ($validation->fails()) {
+            return $this->error([], $validation->errors(), 422);
+        }
+
+        $otherUser = User::find($request->user_id);
+        if (!$otherUser) {
+            return $this->error([], 'User Not found!', 422);
+        }
+
+        $auth = auth()->user();
+        $conversation = $auth->createConversationWith($otherUser); // Pass the model, not ID
+
+        return $this->success($conversation, 'Conversation Created Successfully', 200);
+    }
+
 
     /**
      * Search for users when creating a new chat or adding members to a group.

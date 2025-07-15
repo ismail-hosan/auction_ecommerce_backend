@@ -8,14 +8,14 @@
         <div class="header-navbar-shadow"></div>
         <div class="content-wrapper">
             <!-- <div class="content-header row">
-                <div class="content-header-left col-md-9 col-12 mb-2">
-                    <div class="row breadcrumbs-top">
-                        <div class="col-12">
-                            <h2 class="content-header-title float-left mb-0">Auction Dashboard</h2>
-                        </div>
-                    </div>
-                </div>
-            </div> -->
+                            <div class="content-header-left col-md-9 col-12 mb-2">
+                                <div class="row breadcrumbs-top">
+                                    <div class="col-12">
+                                        <h2 class="content-header-title float-left mb-0">Auction Dashboard</h2>
+                                    </div>
+                                </div>
+                            </div>
+                        </div> -->
 
             <div class="content-body">
                 <!-- Stats Cards -->
@@ -340,133 +340,254 @@
             </div>
         </div>
     </div>
-@endsection
 
-@push('scripts')
-<script>
-    // Wait for everything to load including fonts
-    window.addEventListener('load', function() {
-        // Debugging - log the data we're working with
-        console.log('Bids Data:', @json($bidsData));
-        console.log('Dates:', @json($dates));
-        console.log('Auction Status:', @json($auctionStatus));
+    <!-- Include ApexCharts -->
+    <!-- <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script> -->
 
-        // Bids Activity Chart
-        if (typeof ApexCharts !== 'undefined' && document.getElementById("bids-activity-chart")) {
-            try {
-                const bidsOptions = {
-                    chart: {
-                        type: 'line',
-                        height: 350,
-                        toolbar: { show: false },
-                        zoom: { enabled: false }
-                    },
-                    series: [{
-                        name: 'Bids',
-                        data: @json($bidsData)
-                    }],
-                    colors: ['#7367F0'],
-                    dataLabels: { enabled: false },
-                    stroke: {
-                        curve: 'smooth',
-                        width: 3
-                    },
-                    markers: {
-                        size: 5,
-                        hover: { size: 7 }
-                    },
-                    xaxis: {
-                        categories: @json($dates),
-                        labels: {
-                            style: {
-                                colors: '#6E6B7B',
-                                fontSize: '12px'
-                            }
-                        }
-                    },
-                    yaxis: {
-                        labels: {
-                            style: {
-                                colors: '#6E6B7B',
-                                fontSize: '12px'
+    <script>
+
+        // Wait for DOM to be fully loaded
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // Debugging - log the data we're working with
+            console.log('Bids Data:', @json($bidsData));
+            console.log('Dates:', @json($dates));
+            console.log('Auction Status:', @json($auctionStatus));
+
+            // Bids Activity Chart
+            if (document.getElementById("bids-activity-chart")) {
+                try {
+                    const bidsOptions = {
+                        chart: {
+                            type: 'line',
+                            height: 350,
+                            toolbar: { show: false },
+                            zoom: { enabled: false }
+                        },
+                        series: [{
+                            name: 'Bids',
+                            data: @json($bidsData)
+                        }],
+                        colors: ['#7367F0'],
+                        dataLabels: { enabled: false },
+                        stroke: {
+                            curve: 'smooth',
+                            width: 3
+                        },
+                        markers: {
+                            size: 5,
+                            hover: { size: 7 }
+                        },
+                        xaxis: {
+                            categories: @json($dates),
+                            labels: {
+                                style: {
+                                    colors: '#6E6B7B',
+                                    fontSize: '12px'
+                                }
                             }
                         },
-                        min: 0,
-                        forceNiceScale: true
-                    },
-                    grid: {
-                        borderColor: '#EBE9F1'
-                    },
-                    tooltip: {
-                        enabled: true,
-                        x: { format: 'dd MMM' }
-                    }
-                };
-
-                const bidsChart = new ApexCharts(
-                    document.querySelector("#bids-activity-chart"),
-                    bidsOptions
-                );
-                bidsChart.render();
-                
-                console.log('Bids chart rendered successfully');
-            } catch (e) {
-                console.error('Error rendering bids chart:', e);
-            }
-        } else {
-            console.error('ApexCharts not loaded or chart container not found');
-        }
-
-        // Auction Status Chart
-        if (typeof ApexCharts !== 'undefined' && document.getElementById("auction-status-chart")) {
-            try {
-                const statusOptions = {
-                    chart: {
-                        type: 'donut',
-                        height: 350
-                    },
-                    labels: Object.keys(@json($auctionStatus)),
-                    series: Object.values(@json($auctionStatus)),
-                    colors: ['#28C76F', '#FF9F43', '#7367F0', '#EA5455'],
-                    legend: {
-                        position: 'bottom'
-                    },
-                    responsive: [{
-                        breakpoint: 480,
-                        options: {
-                            chart: { width: 200 },
-                            legend: { position: 'bottom' }
+                        yaxis: {
+                            labels: {
+                                style: {
+                                    colors: '#6E6B7B',
+                                    fontSize: '12px'
+                                }
+                            },
+                            min: 0,
+                            forceNiceScale: true
+                        },
+                        grid: {
+                            borderColor: '#EBE9F1'
+                        },
+                        tooltip: {
+                            enabled: true,
+                            x: {
+                                formatter: function (value) {
+                                    return value; // Just show the date as is
+                                }
+                            }
                         }
-                    }],
-                    plotOptions: {
-                        pie: {
-                            donut: {
-                                labels: {
-                                    show: true,
-                                    total: {
+                    };
+
+                    const bidsChart = new ApexCharts(
+                        document.querySelector("#bids-activity-chart"),
+                        bidsOptions
+                    );
+                    bidsChart.render();
+
+                    console.log('Bids chart rendered successfully');
+                } catch (e) {
+                    console.error('Error rendering bids chart:', e);
+                }
+            }
+
+            // Auction Status Chart
+            if (document.getElementById("auction-status-chart")) {
+                try {
+                    const statusOptions = {
+                        chart: {
+                            type: 'donut',
+                            height: 350
+                        },
+                        labels: Object.keys(@json($auctionStatus)),
+                        series: Object.values(@json($auctionStatus)),
+                        colors: ['#28C76F', '#FF9F43', '#7367F0', '#EA5455'],
+                        legend: {
+                            position: 'bottom'
+                        },
+                        responsive: [{
+                            breakpoint: 480,
+                            options: {
+                                chart: { width: 200 },
+                                legend: { position: 'bottom' }
+                            }
+                        }],
+
+                        plotOptions: {
+                            pie: {
+                                donut: {
+                                    labels: {
                                         show: true,
-                                        label: 'Total Auctions',
-                                        formatter: function(w) {
-                                            return w.globals.seriesTotals.reduce((a, b) => a + b, 0);
+                                        style: {
+                                            fontSize: '10px',
+                                            fontFamily: 'inherit',
+                                            fontWeight: 'normal'
+                                        },
+                                        total: {
+                                            show: true,
+                                            label: 'Total Auctions',
+                                            style: {
+                                                fontSize: '10px',
+                                                fontFamily: 'inherit',
+                                                fontWeight: 'bold'
+                                            },
+                                            formatter: function (w) {
+                                                return w.globals.seriesTotals.reduce((a, b) => a + b, 0);
+                                            }
                                         }
                                     }
                                 }
                             }
                         }
-                    }
-                };
+                    };
 
-                const statusChart = new ApexCharts(
-                    document.querySelector("#auction-status-chart"),
-                    statusOptions
-                );
-                statusChart.render();
-                
-                console.log('Auction status chart rendered successfully');
-            } catch (e) {
-                console.error('Error rendering auction status chart:', e);
+                    const statusChart = new ApexCharts(
+                        document.querySelector("#auction-status-chart"),
+                        statusOptions
+                    );
+                    statusChart.render();
+
+                    console.log('Auction status chart rendered successfully');
+                } catch (e) {
+                    console.error('Error rendering auction status chart:', e);
+                }
             }
-        }
-    });
-</script>
-@endpush
+
+            // Product Type Chart
+            if (document.getElementById("product-type-chart")) {
+                try {
+                    const productTypeOptions = {
+                        chart: {
+                            type: 'donut',
+                            height: 250
+                        },
+                        labels: ['Regular', 'Auction'],
+                        series: [@json($stats['regularProducts']), @json($stats['auctionProducts'])],
+                        colors: ['#7367F0', '#FF9F43'],
+                        legend: {
+                            position: 'bottom'
+                        },
+
+                        plotOptions: {
+                            pie: {
+                                donut: {
+                                    labels: {
+                                        show: true,
+                                        style: {
+                                            fontSize: '10px', // Set your desired font size here
+                                            fontFamily: 'inherit', // Optional: set font family
+                                            fontWeight: 'normal' // Optional: set font weight
+                                        },
+                                        total: {
+                                            show: true,
+                                            label: 'Total Products',
+                                            style: {
+                                                fontSize: '10px', // Larger font for total
+                                                fontFamily: 'inherit',
+                                                fontWeight: 'bold'
+                                            },
+                                            formatter: function (w) {
+                                                return w.globals.seriesTotals.reduce((a, b) => a + b, 0);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    };
+
+                    const productTypeChart = new ApexCharts(
+                        document.querySelector("#product-type-chart"),
+                        productTypeOptions
+                    );
+                    productTypeChart.render();
+                } catch (e) {
+                    console.error('Error rendering product type chart:', e);
+                }
+            }
+
+            // User Type Chart
+            if (document.getElementById("user-type-chart")) {
+                try {
+                    const userTypeOptions = {
+                        chart: {
+                            type: 'donut',
+                            height: 250
+                        },
+                        labels: ['Admins', 'Users'],
+                        series: [@json($stats['adminCount']), @json($stats['regularUserCount'])],
+                        colors: ['#EA5455', '#28C76F'],
+                        legend: {
+                            position: 'bottom'
+                        },
+                        plotOptions: {
+                            pie: {
+                                donut: {
+                                    labels: {
+                                        show: true,
+                                        style: {
+                                            fontSize: '10px',
+                                            fontFamily: 'inherit',
+                                            fontWeight: 'normal'
+                                        },
+                                        total: {
+                                            show: true,
+                                            label: 'Total Users',
+                                            style: {
+                                                fontSize: '10px',
+                                                fontFamily: 'inherit',
+                                                fontWeight: 'bold'
+                                            },
+                                            formatter: function (w) {
+                                                return w.globals.seriesTotals.reduce((a, b) => a + b, 0);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    };
+
+                    const userTypeChart = new ApexCharts(
+                        document.querySelector("#user-type-chart"),
+                        userTypeOptions
+                    );
+                    userTypeChart.render();
+                } catch (e) {
+                    console.error('Error rendering user type chart:', e);
+                }
+            }
+        });
+    </script>
+@endsection
