@@ -4,6 +4,7 @@ use App\Http\Controllers\API\CmsController;
 use App\Http\Controllers\API\Home\BookMarkController;
 use App\Http\Controllers\API\Home\CategoryController;
 use App\Http\Controllers\API\Home\ProductController;
+use App\Http\Controllers\API\SuspiciusController as Suspicious;
 use App\Http\Controllers\API\Message\MessageController;
 use App\Http\Controllers\API\NewsletterController;
 use App\Http\Controllers\API\Seller\PaymentController;
@@ -150,4 +151,10 @@ Route::prefix('cms/about')->group(function () {
 
     Route::get('/section-four', [CmsController::class, 'getAboutSectionFour']);
     Route::post('/section-four', [CmsController::class, 'storeAboutSectionFour']);
+});
+
+// Suspicius Api route
+Route::controller(Suspicious::class)->prefix('suspicius/')->name('suspicious.')->group(function () {
+    Route::get('/', 'index');
+
 });
