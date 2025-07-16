@@ -15,15 +15,15 @@
                 <div class="card-body">
                     <form method="POST" action="{{ route('admin.suspicious.update', $suspicious->id) }}">
                         @csrf
-                      
-                        
+
+
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="name">Name <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control @error('name') is-invalid @enderror" 
-                                           id="name" name="name" value="{{ old('name', $suspicious->name) }}" 
-                                           placeholder="Enter suspicious name" required>
+                                    <input type="text" class="form-control @error('name') is-invalid @enderror" id="name"
+                                        name="name" value="{{ old('name', $suspicious->name) }}"
+                                        placeholder="Enter suspicious name" required>
                                     @error('name')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
@@ -33,8 +33,8 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="status">Status <span class="text-danger">*</span></label>
-                                    <select class="form-control @error('status') is-invalid @enderror" 
-                                            id="status" name="status" required>
+                                    <select class="form-control @error('status') is-invalid @enderror" id="status"
+                                        name="status" required>
                                         <option value="active" {{ old('status', $suspicious->status) == 'active' ? 'selected' : '' }}>Active</option>
                                         <option value="inactive" {{ old('status', $suspicious->status) == 'inactive' ? 'selected' : '' }}>Inactive</option>
                                     </select>
@@ -45,12 +45,8 @@
                             </div>
 
                             <div class="col-12 mt-3">
-                                <button type="submit" class="btn btn-primary mr-1">
-                                    <i class="fa-solid fa-save"></i> Update
-                                </button>
-                                <button type="reset" class="btn btn-outline-secondary">
-                                    <i class="fa-solid fa-rotate-right"></i> Reset
-                                </button>
+                                <button type="submit" class="btn btn-primary mr-1">Submit</button>
+                                <a href="{{ route('admin.suspicious.list') }}" class="btn btn-outline-danger">Cancel</a>
                             </div>
                         </div>
                     </form>
@@ -62,7 +58,7 @@
         <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
         <script>
             // Auto-generate slug when name changes
-            document.getElementById('name').addEventListener('input', function() {
+            document.getElementById('name').addEventListener('input', function () {
                 const slugInput = document.getElementById('slug');
                 if (slugInput) {
                     slugInput.value = this.value.toLowerCase()

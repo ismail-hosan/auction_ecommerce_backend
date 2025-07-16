@@ -13,36 +13,39 @@ class SuspiciousController extends Controller
     public function list(Request $request)
     {
         if ($request->ajax()) {
-            $data = Suspicious::latest();
-            return DataTables::of($data)
-                ->addIndexColumn()
-                ->addColumn('name', function ($data) {
-                    return $data->name;
-                })
-                ->addColumn('slug', function ($data) {
-                    return $data->slug;
-                })
-                ->addColumn('status', function ($data) {
-                    $status = $data->status;
-                    return '<div class="form-check form-switch mb-2">
-                        <input class="form-check-input" onclick="showStatusChangeAlert('.$data->id.')" 
-                        type="checkbox" '.($status == 'active' ? 'checked' : '').'>
-                    </div>';
-                })
-                ->addColumn('action', function ($data) {
-                    $editBtn = '<a href="'.route('admin.suspicious.edit', $data->id).'" class="btn btn-sm btn-primary">
-                        <i class="fa-solid fa-pen-to-square"></i> Edit</a>';
+        $data = Suspicious::latest();
+        return DataTables::of($data)
+            ->addIndexColumn()
+            ->addColumn('bulk_check', function ($data) {
+                return '<input type="checkbox" class="select_data" value="'.$data->id.'">';
+            })
+            ->addColumn('name', function ($data) {
+                return $data->name;
+            })
+            ->addColumn('slug', function ($data) {
+                return $data->slug;
+            })
+            ->addColumn('status', function ($data) {
+                $status = $data->status;
+                return '<div class="form-check form-switch mb-2">
+                    <input class="form-check-input" onclick="showStatusChangeAlert('.$data->id.')" 
+                    type="checkbox" '.($status == 'active' ? 'checked' : '').'>
+                </div>';
+            })
+            ->addColumn('action', function ($data) {
+                $editBtn = '<a href="'.route('admin.suspicious.edit', $data->id).'" class="btn btn-sm btn-primary">
+                    <i class="fa-solid fa-pen-to-square"></i></a>';
+                
+                $deleteBtn = '<button onclick="showDeleteConfirm('.$data->id.', \''.route('admin.suspicious.destroy', $data->id).'\')" 
+                    class="btn btn-sm btn-danger">
+                    <i class="fa-solid fa-trash"></i></button>';
                     
-                    $deleteBtn = '<button onclick="showDeleteConfirm('.$data->id.', \''.route('admin.suspicious.destroy', $data->id).'\')" 
-                        class="btn btn-sm btn-danger">
-                        <i class="fa-solid fa-trash"></i> Delete</button>';
-                        
-                    return $editBtn.' '.$deleteBtn;
-                })
-                ->rawColumns(['status', 'action'])
-                ->make(true);
-        }
-        return view('backend.layout.suspicious.index');
+                return $editBtn.' '.$deleteBtn;
+            })
+            ->rawColumns(['bulk_check', 'status', 'action'])
+            ->make(true);
+    }
+    return view('backend.layout.suspicious.index');
     }
 
     public function create()
@@ -133,4 +136,26 @@ public function update(Request $request, $id)
             'status' => $suspicious->status
         ]);
     }
+
+    public function bulkDelete(Request $request)
+{
+    $request->validate([
+        'ids' => 'required|array',
+        'ids.*' => 'exists:suspicious,id',
+    ]);
+
+    try {
+        Suspicious::whereIn('id', $request->ids)->delete();
+        
+        return response()->json([
+            'success' => true,
+            'message' => 'Selected items deleted successfully'
+        ]);
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => $e->getMessage()
+        ]);
+    }
+}
 }

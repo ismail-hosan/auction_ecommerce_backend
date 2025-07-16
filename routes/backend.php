@@ -124,12 +124,13 @@ Route::prefix('cms')->controller(AboutPageController::class)->as('admin.cms.')->
 
 
 
-    Route::prefix('suspicious')->controller(SuspiciousController::class)->name('admin.suspicious.')->group(function () {
-        Route::get('/list', 'list')->name('list');
-        Route::get('/create', 'create')->name('create');
-        Route::post('/store', 'store')->name('store');
-        Route::get('/edit/{id}', 'edit')->name('edit');
-        Route::post('/update/{id}', 'update')->name('update');
-        Route::delete('/destroy/{id}', 'destroy')->name('destroy');
-        Route::get('/status/{id}', 'status')->name('status');
-    });
+Route::prefix('suspicious')->controller(SuspiciousController::class)->name('admin.suspicious.')->group(function () {
+    Route::get('/list', 'list')->name('list');
+    Route::get('/create', 'create')->name('create');
+    Route::post('/store', 'store')->name('store');
+    Route::get('/edit/{id}', 'edit')->name('edit');
+    Route::post('/update/{id}', 'update')->name('update');
+    Route::delete('/destroy/{id}', 'destroy')->name('destroy');
+    Route::get('/status/{id}', 'status')->name('status');
+    Route::post('/bulk-delete', 'bulkDelete')->name('bulk-delete');
+});
