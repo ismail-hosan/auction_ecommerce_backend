@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0c5b3b5b89059df71836be91c432535c",
+    "content-hash": "1131706598cc2901dd39acef02fc10b8",
     "packages": [
         {
             "name": "bensampo/laravel-enum",

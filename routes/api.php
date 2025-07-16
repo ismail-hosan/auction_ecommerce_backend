@@ -8,10 +8,11 @@ use App\Http\Controllers\API\NewsletterController;
 use App\Http\Controllers\API\Home\ProductController;
 use App\Http\Controllers\API\Home\BookMarkController;
 use App\Http\Controllers\API\Home\CategoryController;
-use App\Http\Controllers\Web\Frontend\HomeController;
-use App\Http\Controllers\API\Seller\PaymentController;
+use App\Http\Controllers\API\SuspiciusController as Suspicious;
 use App\Http\Controllers\API\Message\MessageController;
+use App\Http\Controllers\API\Seller\PaymentController;
 use App\Http\Controllers\Web\Frontend\AuctionController;
+use App\Http\Controllers\Web\Frontend\HomeController;
 use App\Http\Controllers\API\Home\SwitchAccountController;
 use App\Http\Controllers\API\Seller\StripeAccountController;
 
@@ -162,4 +163,10 @@ Route::prefix('cms/about')->group(function () {
 
     Route::get('/section-four', [CmsController::class, 'getAboutSectionFour']);
     Route::post('/section-four', [CmsController::class, 'storeAboutSectionFour']);
+});
+
+// Suspicius Api route
+Route::controller(Suspicious::class)->prefix('suspicius/')->name('suspicious.')->group(function () {
+    Route::get('/', 'index');
+
 });
