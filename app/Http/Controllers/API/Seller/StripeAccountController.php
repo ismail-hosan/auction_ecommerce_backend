@@ -1,22 +1,20 @@
 <?php
-
 namespace App\Http\Controllers\API\Seller;
 
-use Stripe\Stripe;
-use Stripe\Account;
-use Stripe\Balance;
-use App\Models\User;
 use App\Helper\Helper;
-use Stripe\AccountLink;
+use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Traits\apiresponse;
 use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
-use Stripe\Exception\ApiErrorException;
 use Illuminate\Support\Facades\Validator;
+use Stripe\Account;
+use Stripe\AccountLink;
+use Stripe\Exception\ApiErrorException;
+use Stripe\Stripe;
 
 class StripeAccountController extends Controller
 {
-     use apiresponse;
+    use apiresponse;
 
     public function __construct()
     {
@@ -28,10 +26,8 @@ class StripeAccountController extends Controller
      */
     public function createConnectedAccount()
     {
-        //get current user
         $auth = auth()->user();
-
-        if (!$auth || $auth->type !== 'seller') {
+        if (! $auth || $auth->type !== 'seller') {
             return $this->error([], 'You are not authorized to create a Stripe account.', 403);
         }
 
@@ -40,29 +36,27 @@ class StripeAccountController extends Controller
         }
 
         try {
-            // Check if user already has a Stripe account
-            if (!$auth->stripe_account_id) {
-                $account = Account::create([
-                    'type' => 'express',
-                    'email' => $auth->email ?? '',
+            if (empty($auth->stripe_account_id)) {
+                $account = \Stripe\Account::create([
+                    'type'         => 'express',
+                    'email'        => $auth->email,
                     'capabilities' => [
                         'card_payments' => ['requested' => true],
-                        'transfers' => ['requested' => true],
+                        'transfers'     => ['requested' => true],
                     ],
                 ]);
 
                 $auth->stripe_account_id = $account->id;
                 $auth->save();
             } else {
-                $account = Account::retrieve($auth->stripe_account_id);
+                $account = \Stripe\Account::retrieve($auth->stripe_account_id);
             }
 
-            // Generate an account link for onboarding
-            $accountLink = AccountLink::create([
-                'account' => $account->id,
-                'refresh_url' => route('stripe.refresh',['userId' => $auth->id]),
-                'return_url' => route('stripe.success', ['userId' => $auth->id]),
-                'type' => 'account_onboarding',
+            $accountLink = \Stripe\AccountLink::create([
+                'account'     => $account->id,
+                'refresh_url' => route('stripe.refresh', ['userId' => $auth->id]),
+                'return_url'  => route('stripe.success', ['userId' => $auth->id]),
+                'type'        => 'account_onboarding',
             ]);
 
             $data = [
@@ -71,15 +65,15 @@ class StripeAccountController extends Controller
                 'onboarding_url'    => $accountLink->url,
             ];
             return $this->success($data, 'Stripe account created successfully', 200);
+
         } catch (ApiErrorException $e) {
-            return $this->error([], $e->getMessage(), 500);
+            return $this->error([], 'Stripe API Error: ' . $e->getMessage(), 500);
         } catch (\Exception $e) {
-            return $this->error([], $e->getMessage(), 500);
+            return $this->error([], 'General Error: ' . $e->getMessage(), 500);
         }
     }
 
-
-    public function refresh($userId): \Illuminate\Foundation\Application|\Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function refresh($userId): \Illuminate\Foundation\Application  | \Illuminate\Routing\Redirector  | \Illuminate\Http\RedirectResponse
     {
         // Check if the masjid exists
         $user = User::find($userId);
@@ -94,14 +88,22 @@ class StripeAccountController extends Controller
         return redirect($link->url);
     }
 
-
+    /**
+     * Stripe success connect endpoint. Redirected to after successful setup
+     * of stripe account. This endpoint checks if the stripe account is set
+     * up successfully and returns a success message if it is.
+     *
+     * @param int $userId The user ID of the seller.
+     *
+     * @return Response Success message if the stripe account is set up.
+     */
     public function successConnect($userId)
     {
         // Check if the masjid exists
         $user = User::find($userId);
 
         //check masjid has stripe account or not if Setup Donation
-        $stripeCheck = Helper::checkStripeOnboarding($user,"Onboarding is incomplete. Some required information is missing to fully set up your account.");
+        $stripeCheck = Helper::checkStripeOnboarding($user, "Onboarding is incomplete. Some required information is missing to fully set up your account.");
         if ($stripeCheck !== true) {
             return $stripeCheck;
         }
@@ -112,18 +114,18 @@ class StripeAccountController extends Controller
     /**
      * Generate Stripe Account dashboard Link
      */
-    public function accountDashboard()
+    public function accountDashboard() // Get api
     {
         try {
             //get current auth
             $auth = auth()->user();
 
-            if($auth->role != "seller") {
+            if ($auth->role != "seller") {
                 return $this->error([], 'You are not authorized to access account dashboard.', 403);
             }
 
             //check account valid or not
-            $account =Account::retrieve($auth->stripe_account_id);
+            $account = Account::retrieve($auth->stripe_account_id);
             if (empty($account)) {
                 return $this->error([], 'Stripe account not found.', 404);
             }
@@ -138,7 +140,7 @@ class StripeAccountController extends Controller
             // Redirect the doctor to the Stripe Express Dashboard
             return $this->success($data, 'Stripe account dashboard.');
 
-        }catch (\Exception $e){
+        } catch (\Exception $e) {
             return $this->error([], $e->getMessage(), 500);
         }
     }
@@ -150,7 +152,7 @@ class StripeAccountController extends Controller
     {
         // Validate incoming request
         $validation = Validator::make($request->all(), [
-            'amount'  => 'required|numeric|min:0.01',
+            'amount' => 'required|numeric|min:0.01',
         ]);
         // If validation fails, return error message
         if ($validation->fails()) {
@@ -163,26 +165,26 @@ class StripeAccountController extends Controller
             // Get current authenticated user
             $auth = auth()->user();
 
-            if (!$auth || !$auth->stripe_account_id) {
-                return $this->error([],'Your Account is not connected.',404);
+            if (! $auth || ! $auth->stripe_account_id) {
+                return $this->error([], 'Your Account is not connected.', 404);
             }
 
-            if($auth->role !== 'seller') {
+            if ($auth->role !== 'seller') {
                 return $this->error([], 'You are not authorized to Withdrawal.', 403);
             }
 
             // Check if the Stripe account is valid
             $account = \Stripe\Account::retrieve($auth->stripe_account_id);
-            if (!$account) {
+            if (! $account) {
                 return $this->error([], 'The Stripe account is invalid or does not exist.', 404);
             }
 
             // Fetch account balance
-            $balance = \Stripe\Balance::retrieve(['stripe_account' => $auth->stripe_account_id]);
+            $balance          = \Stripe\Balance::retrieve(['stripe_account' => $auth->stripe_account_id]);
             $availableBalance = 0;
 
             // Check available balance
-            if (!empty($balance->available) && isset($balance->available[0]->amount)) {
+            if (! empty($balance->available) && isset($balance->available[0]->amount)) {
                 $availableBalance = $balance->available[0]->amount / 100; // Convert to dollars
             }
 
@@ -193,19 +195,19 @@ class StripeAccountController extends Controller
 
             // Ensure requested amount is within the available balance
             if ($validatedData['amount'] > $availableBalance) {
-                return $this->error([],'You do not have enough balance to withdraw that amount.', 400);
+                return $this->error([], 'You do not have enough balance to withdraw that amount.', 400);
             }
 
             // Proceed with payout
             $payout = \Stripe\Payout::create([
-                'amount'   => $validatedData['amount'] * 100,  // Amount in cents
+                'amount'   => $validatedData['amount'] * 100, // Amount in cents
                 'currency' => 'usd',
             ], ['stripe_account' => $auth->stripe_account_id]);
 
             return $this->success([], 'Withdrawal successful');
         } catch (\Stripe\Exception\ApiErrorException $e) {
             // Handle Stripe API error
-            return $this->error([], $e->getError()->message , $e->getHttpStatus() ?? 500);
+            return $this->error([], $e->getError()->message, $e->getHttpStatus() ?? 500);
         } catch (\Exception $e) {
             // Handle general error
             return $this->error([], $e->getMessage(), 500);
@@ -220,23 +222,23 @@ class StripeAccountController extends Controller
         // Get current authenticated user
         $auth = auth()->user();
 
-        if (!$auth || !$auth->stripe_account_id) {
+        if (! $auth || ! $auth->stripe_account_id) {
             return $this->sendResponse(['total_earnings' => 0], 'Your Account is not connected.');
         }
 
-        if($auth->role !== 'driver') {
-            return $this->sendError('You are not authorized to Withdrawal.',[],403);
+        if ($auth->role !== 'driver') {
+            return $this->sendError('You are not authorized to Withdrawal.', [], 403);
         }
 
         // Check if the Stripe account is valid
         $account = \Stripe\Account::retrieve($auth->stripe_account_id);
-        if (!$account) {
+        if (! $account) {
             return $this->sendResponse(['total_earnings' => 0], 'The Stripe account is invalid or does not exist.');
         }
 
         // Get the current date and calculate the start and end of the current month
         $startOfMonth = now()->startOfMonth()->timestamp;
-        $endOfMonth = now()->endOfMonth()->timestamp;
+        $endOfMonth   = now()->endOfMonth()->timestamp;
 
         // Fetch payouts for the current month
         try {
@@ -244,9 +246,9 @@ class StripeAccountController extends Controller
                 'created' => [
                     'gte' => $startOfMonth,
                     'lte' => $endOfMonth,
-                ]
+                ],
             ], [
-                'stripe_account' => $auth->stripe_account_id
+                'stripe_account' => $auth->stripe_account_id,
             ]);
 
             // Calculate the total balance for the current month
@@ -256,11 +258,11 @@ class StripeAccountController extends Controller
             }
 
             // total rides
-            $totalRides = Ride::where('driver_id', $auth->id)->where('payment_status','success')->where('status','completed')->count();
+            $totalRides = Ride::where('driver_id', $auth->id)->where('payment_status', 'success')->where('status', 'completed')->count();
 
             $data = [
-                'total_earnings' =>  $totalAmount / 100,
-                'total_rides' => $totalRides,
+                'total_earnings' => $totalAmount / 100,
+                'total_rides'    => $totalRides,
             ];
 
             // Send the total balance for the current month
