@@ -1,13 +1,11 @@
 <?php
-
 namespace App\Helper;
 
 use Exception;
-use Illuminate\Support\Str;
-use Kreait\Firebase\Factory;
 use Illuminate\Support\Facades\Log;
-use Kreait\Firebase\Messaging\CloudMessage;
-use Kreait\Firebase\Messaging\Notification as FirebaseNotification;
+use Illuminate\Support\Str;
+use Stripe\Account;
+use Stripe\Stripe;
 
 class Helper
 {
@@ -60,6 +58,38 @@ class Helper
             Log::error('File deletion error: ' . $e->getMessage());
             return false;
         }
+    }
+
+    public static function checkStripeOnboarding($user, $message): true | \Illuminate\Http\JsonResponse
+    {
+        if (! $user->onboard_complete) {
+            Stripe::setApiKey(config('services.stripe.secret'));
+            $accountID = $user->stripe_account_id;
+            if ($accountID) {
+                $stripeAccount = Account::retrieve($accountID, []);
+                if ($stripeAccount && $stripeAccount?->charges_enabled && $stripeAccount?->payouts_enabled) {
+                    $user->update(['onboard_complete' => 1]);
+                    return true;
+                } else {
+                    return response()->json([
+                        'status'                => false,
+                        'message'               => $message,
+                        'onboard_complete'      => $user->onboard_complete,
+                        'connected_account_url' => route('stripe.create.connected.account', ['userId' => $user->id]),
+                        'code'                  => 403,
+                    ], 403);
+                }
+            } else {
+                return response()->json([
+                    'status'                => false,
+                    'message'               => $message,
+                    'onboard_complete'      => $user->onboard_complete,
+                    'connected_account_url' => route('stripe.create.connected.account', ['userId' => $user->id]),
+                    'code'                  => 403,
+                ], 403);
+            }
+        }
+        return true;
     }
 
 }

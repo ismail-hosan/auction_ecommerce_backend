@@ -20,6 +20,7 @@ return new class extends Migration
             $table->string('password');
             $table->string('stripe_customer_id')->nullable();
             $table->string('card_last')->nullable();
+            $table->string('last_bid_payment_intent')->nullable();
             $table->text('otp')->nullable();
             $table->timestamp('otp_created_at')->nullable();
             $table->text('otp_token')->nullable();
@@ -32,9 +33,12 @@ return new class extends Migration
             $table->string('address', 250)->nullable();
             $table->string('phone', 15)->nullable();
 
+            // For Seller (Stripe Account)
+            $table->string('stripe_account_id')->nullable();
+
             $table->enum('status', ['active', 'inactive'])->default('active');
             $table->boolean('is_admin')->default(0);
-            $table->enum('type',['buyer', 'seller'])->default('buyer');
+            $table->enum('type', ['buyer', 'seller'])->default('buyer');
             $table->rememberToken();
             $table->timestamps();
         });

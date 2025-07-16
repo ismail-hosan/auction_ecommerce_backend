@@ -1,18 +1,18 @@
 <?php
 namespace App\Http\Controllers\API\Message;
 
-use App\Events\MessageCustomEvent;
-use App\Helper\Helper;
-use App\Http\Controllers\Controller;
-use App\Models\BlockUser;
 use App\Models\User;
+use App\Helper\Helper;
+use App\Models\BlockUser;
 use App\Traits\apiresponse;
-use App\Traits\blockusercheck;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Http\Request;
+use App\Traits\blockusercheck;
+use App\Events\MessageCustomEvent;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
 use Namu\WireChat\Events\MessageCreated;
+use Illuminate\Support\Facades\Validator;
 use Namu\WireChat\Events\NotifyParticipant;
 
 class MessageController extends Controller
@@ -87,9 +87,9 @@ class MessageController extends Controller
             if (! $recipient) {
                 return $this->error([], 'Recipient not found', 404);
             }
-            if ($recipient->type !== 'seller') {
-                return $this->error([], 'You can only create conversation with seller', 422);
-            }
+            // if ($recipient->type !== 'seller') {
+            //     return $this->error([], 'You can only create conversation with seller', 422);
+            // }
 
             $sendMessage = $request->message;
             if ($request->hasFile('file') && $request->file('file')->isValid() && $request->message == null) {
@@ -235,7 +235,10 @@ class MessageController extends Controller
         $auth         = auth()->user();
         $conversation = $auth->createConversationWith($otherUser); // Pass the model, not ID
 
-        return $this->success($conversation, 'Conversation Created Successfully', 200);
+        return $this->success([
+            'conversation' => $conversation,
+            'user'         => $otherUser,
+        ], 'Conversation Created Successfully', 200);
     }
 
     /**
