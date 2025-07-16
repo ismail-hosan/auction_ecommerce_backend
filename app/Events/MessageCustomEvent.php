@@ -19,7 +19,7 @@ class MessageCustomEvent implements ShouldBroadcastNow
      */
     public function __construct($message)
     {
-        $this->message = $message;
+        $this->message = $message; 
         Log::info('MessageCustomEvent created', ['message_id' => $message->id, 'conversation_id' => $message->conversation_id]);
     }
 

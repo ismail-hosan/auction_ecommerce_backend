@@ -132,4 +132,41 @@ class AuctionController extends Controller
 
     }
 
+
+    /**
+     * Close an auction and assign a winner.
+     *
+     * @param int $auctionId The ID of the auction to close.
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function closeAuction($auctionId)
+{
+    $auction = Product::findOrFail($auctionId);
+
+    // Check if the auction is still open
+    if ($auction->status === 'closed') {
+        return response()->json(['message' => 'Auction already closed.'], 400);
+    }
+
+    // Find the winning bid
+    $winningBid = ProductBid::where('auction_id', $auctionId)
+                     ->orderByDesc('amount')
+                     ->first();
+
+    // Set auction status to closed
+    $auction->status = 'closed';
+    $auction->winner_user_id = $winningBid->user_id; // Set winner
+    $auction->save();
+
+    // Create a payment record for the winner
+    Payment::create([
+        'auction_id' => $auction->id,
+        'user_id' => $winningBid->user_id,
+        'amount' => $winningBid->amount,
+        'status' => 'pending', // Payment is pending
+    ]);
+
+    return response()->json(['message' => 'Auction closed, winner assigned.'], 200);
+}
+
 }
