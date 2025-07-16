@@ -12,7 +12,7 @@
                 <h3 class="card-title">Create Suspicious</h3>
                 <div>
                     <a href="{{ route('admin.suspicious.list') }}" class="btn btn-primary" type="button">
-                        <span>Product List</span>
+                        <span>Suspicious List</span>
                     </a>
                 </div>
             </div>
