@@ -49,7 +49,7 @@
 
                         <div class="col-12 mt-3">
                                 <button type="submit" class="btn btn-primary mr-1">Submit</button>
-                                <a href="{{ route('admin.product.index') }}" class="btn btn-outline-danger">Cancel</a>
+                                <a href="{{ route('admin.suspicious.list') }}" class="btn btn-outline-danger">Cancel</a>
                             </div>
                 </form>
             </div>

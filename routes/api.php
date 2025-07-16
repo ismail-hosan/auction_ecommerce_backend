@@ -153,8 +153,28 @@ Route::prefix('cms/about')->group(function () {
     Route::post('/section-four', [CmsController::class, 'storeAboutSectionFour']);
 });
 
-// Suspicius Api route
-Route::controller(Suspicious::class)->prefix('suspicius/')->name('suspicious.')->group(function () {
-    Route::get('/', 'index');
 
+
+
+
+
+
+
+
+Route::prefix('suspicious')->name('suspicious.')->group(function () {
+    // Get all suspicious items
+    Route::get('/', [Suspicious::class, 'index'])->name('index');
+    
+    // Create new suspicious item
+    Route::post('/', [Suspicious::class, 'store'])->name('store');
+    
+    // Get single suspicious item
+    Route::get('/{id}', [Suspicious::class, 'show'])->name('show');
+    
+    // Update suspicious item
+    Route::post('/{id}', [Suspicious::class, 'update'])->name('update');
+    
+    // Delete suspicious item
+    Route::delete('/{id}', [Suspicious::class, 'destroy'])->name('destroy');
+    
 });
