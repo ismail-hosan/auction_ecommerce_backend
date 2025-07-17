@@ -7,6 +7,7 @@ use App\Http\Controllers\Web\backend\UserController;
 use App\Http\Controllers\Web\backend\ProductController;
 use App\Http\Controllers\Web\backend\SettingController;
 use App\Http\Controllers\Web\backend\CategoryController;
+use App\Http\Controllers\Web\backend\BannerController;
 use App\Http\Controllers\Web\backend\admin\FAQController;
 use App\Http\Controllers\Web\backend\DashboardController;
 use App\Http\Controllers\Web\backend\PremissionController;
@@ -97,6 +98,18 @@ Route::prefix('product')->controller(ProductController::class)->as('admin.produc
     Route::get('/edit/{product}', 'edit')->name('edit');
     Route::post('/update/{product}', 'update')->name('update');
     Route::delete('/destroy/{product}', 'destroy')->name('destroy');
+    Route::get('/status/{id}', 'status')->name('status');
+    Route::post('bulk-delete', 'bulkDelete')->name('bulk-delete');
+});
+
+// Banner Route
+Route::prefix('banner')->controller(BannerController::class)->as('admin.banner.')->group(function () {
+    Route::get('/index', 'index')->name('index');
+    Route::get('/create', 'create')->name('create');
+    Route::post('/store', 'store')->name('store');
+    Route::get('/edit/{banner}', 'edit')->name('edit');
+    Route::post('/update/{banner}', 'update')->name('update');
+    Route::delete('/destroy/{banner}', 'destroy')->name('destroy');
     Route::get('/status/{id}', 'status')->name('status');
     Route::post('bulk-delete', 'bulkDelete')->name('bulk-delete');
 });
