@@ -80,7 +80,9 @@ class CmsController extends Controller
             'title' => 'nullable|string|max:255',
             'sub_title' => 'nullable|string|max:255',
             'description' => 'nullable|string',
-            'button_text' => 'nullable|string|max:100'
+            'button_text' => 'nullable|string|max:100',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:4048'
+
         ]);
 
         if ($validator->fails()) {
@@ -91,11 +93,21 @@ class CmsController extends Controller
             ->where('section', Section::AboutTwoSection)
             ->first();
 
+        $featuredImage = $data ? $data->image : null;
+
+        if ($request->hasFile('image')) {
+            if ($data && $data->image && File::exists(public_path($data->image))) {
+                File::delete(public_path($data->image));
+            }
+            $featuredImage = Helper::fileUpload($request->file('image'), 'cms-image', $request->image);
+        }
+
         $cmsData = [
             'title' => $request->title,
             'sub_title' => $request->sub_title,
             'description' => $request->description,
             'button_text' => $request->button_text,
+            'image' => $featuredImage,
         ];
 
         $data = CMS::updateOrCreate(
@@ -106,6 +118,7 @@ class CmsController extends Controller
         return $this->success([
             'title' => $data->title,
             'sub_title' => $data->sub_title,
+            'image' => $data->image ? url($data->image) : null,
             'description' => $data->description ? strip_tags($data->description) : null,
             'button_text' => $data->button_text,
         ], 'About Section Two Data Updated Successfully!', 200);
@@ -120,7 +133,8 @@ class CmsController extends Controller
             'title' => 'nullable|string|max:255',
             'sub_title' => 'nullable|string|max:255',
             'description' => 'nullable|string',
-            'button_text' => 'nullable|string|max:100'
+            'button_text' => 'nullable|string|max:100',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:4048'
         ]);
 
         if ($validator->fails()) {
@@ -131,11 +145,21 @@ class CmsController extends Controller
             ->where('section', Section::AboutThreeSection)
             ->first();
 
+        $featuredImage = $data ? $data->image : null;
+
+        if ($request->hasFile('image')) {
+            if ($data && $data->image && File::exists(public_path($data->image))) {
+                File::delete(public_path($data->image));
+            }
+            $featuredImage = Helper::fileUpload($request->file('image'), 'cms-image', $request->image);
+        }
+
         $cmsData = [
             'title' => $request->title,
             'sub_title' => $request->sub_title,
             'description' => $request->description,
             'button_text' => $request->button_text,
+            'image' => $featuredImage,
         ];
 
         $data = CMS::updateOrCreate(
@@ -146,6 +170,7 @@ class CmsController extends Controller
         return $this->success([
             'title' => $data->title,
             'sub_title' => $data->sub_title,
+            'image' => $data->image ? url($data->image) : null,
             'description' => $data->description ? strip_tags($data->description) : null,
             'button_text' => $data->button_text,
         ], 'About Section Three Data Updated Successfully!', 200);
@@ -160,7 +185,8 @@ class CmsController extends Controller
             'title' => 'nullable|string|max:255',
             'sub_title' => 'nullable|string|max:255',
             'description' => 'nullable|string',
-            'button_text' => 'nullable|string|max:100'
+            'button_text' => 'nullable|string|max:100',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:4048'
         ]);
 
         if ($validator->fails()) {
@@ -171,11 +197,21 @@ class CmsController extends Controller
             ->where('section', Section::AboutFourSection)
             ->first();
 
+        $featuredImage = $data ? $data->image : null;
+
+        if ($request->hasFile('image')) {
+            if ($data && $data->image && File::exists(public_path($data->image))) {
+                File::delete(public_path($data->image));
+            }
+            $featuredImage = Helper::fileUpload($request->file('image'), 'cms-image', $request->image);
+        }
+
         $cmsData = [
             'title' => $request->title,
             'sub_title' => $request->sub_title,
             'description' => $request->description,
             'button_text' => $request->button_text,
+            'image' => $featuredImage,
         ];
 
         $data = CMS::updateOrCreate(
@@ -186,6 +222,7 @@ class CmsController extends Controller
         return $this->success([
             'title' => $data->title,
             'sub_title' => $data->sub_title,
+            'image' => $data->image ? url($data->image) : null,
             'description' => $data->description ? strip_tags($data->description) : null,
             'button_text' => $data->button_text,
         ], 'About Section Four Data Updated Successfully!', 200);

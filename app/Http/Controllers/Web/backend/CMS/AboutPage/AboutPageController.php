@@ -25,10 +25,10 @@ class AboutPageController extends Controller
     public function storeAboutOneSection(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'title'       => 'nullable',
-            'sub_title'   => 'nullable',
+            'title' => 'nullable',
+            'sub_title' => 'nullable',
             'description' => 'nullable',
-            'image'       => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:4048',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:4048',
         ]);
 
         if ($validator->fails()) {
@@ -55,14 +55,14 @@ class AboutPageController extends Controller
         // Update or create record
         $data = CMS::updateOrCreate(
             [
-                'page'    => Page::AboutPage,
+                'page' => Page::AboutPage,
                 'section' => Section::AboutOneSection,
             ],
             [
-                'title'       => $request->title,
-                'sub_title'   => $request->sub_title,
+                'title' => $request->title,
+                'sub_title' => $request->sub_title,
                 'description' => $request->description,
-                'image'       => $featuredImage,
+                'image' => $featuredImage,
             ]
         );
 
@@ -82,24 +82,43 @@ class AboutPageController extends Controller
     public function storeAboutTwoSection(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'title'       => 'nullable',
+            'title' => 'nullable',
             'description' => 'nullable',
             'button_text' => 'nullable',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:4048',
         ]);
 
         if ($validator->fails()) {
             return $this->error([], $validator->errors()->first(), 422);
         }
 
+        $data = CMS::where('page', Page::AboutPage)->where('section', Section::AboutTwoSection)->first();
+
+        if ($request->hasFile('image')) {
+            // Remove old image if it exists
+            if ($data) {
+                $oldImagePath = $data->image;
+                if ($oldImagePath && File::exists(public_path($oldImagePath))) {
+                    File::delete(public_path($oldImagePath));
+                }
+            }
+
+            // Generate a random string and store new image
+            $featuredImage = Helper::fileUpload($request->file('image'), 'cms-image', $request->image);
+        } else {
+            $featuredImage = $data ? $data->image : null;
+        }
+
         $data = CMS::updateOrCreate(
             [
-                'page'    => Page::AboutPage,
+                'page' => Page::AboutPage,
                 'section' => Section::AboutTwoSection,
             ],
             [
-                'title'       => $request->title,
+                'title' => $request->title,
                 'description' => $request->description,
                 'button_text' => $request->button_text,
+                'image'       => $featuredImage,
             ]
         );
 
@@ -119,24 +138,43 @@ class AboutPageController extends Controller
     public function storeAboutThreeSection(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'title'       => 'nullable',
+            'title' => 'nullable',
             'description' => 'nullable',
             'button_text' => 'nullable',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:4048',
         ]);
 
         if ($validator->fails()) {
             return $this->error([], $validator->errors()->first(), 422);
         }
 
+        $data = CMS::where('page', Page::AboutPage)->where('section', Section::AboutThreeSection)->first();
+
+        if ($request->hasFile('image')) {
+            // Remove old image if it exists
+            if ($data) {
+                $oldImagePath = $data->image;
+                if ($oldImagePath && File::exists(public_path($oldImagePath))) {
+                    File::delete(public_path($oldImagePath));
+                }
+            }
+
+            // Generate a random string and store new image
+            $featuredImage = Helper::fileUpload($request->file('image'), 'cms-image', $request->image);
+        } else {
+            $featuredImage = $data ? $data->image : null;
+        }
+
         $data = CMS::updateOrCreate(
             [
-                'page'    => Page::AboutPage,
+                'page' => Page::AboutPage,
                 'section' => Section::AboutThreeSection,
             ],
             [
-                'title'       => $request->title,
+                'title' => $request->title,
                 'description' => $request->description,
                 'button_text' => $request->button_text,
+                'image'=> $featuredImage
             ]
         );
 
@@ -146,7 +184,7 @@ class AboutPageController extends Controller
             return redirect()->back()->with('notify-warning', 'Data Update Failed');
         }
 
-        
+
     }
 
     public function aboutFourSection()
@@ -158,24 +196,43 @@ class AboutPageController extends Controller
     public function storeAboutFourSection(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'title'       => 'nullable',
+            'title' => 'nullable',
             'description' => 'nullable',
             'button_text' => 'nullable',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:4048',
         ]);
 
         if ($validator->fails()) {
             return $this->error([], $validator->errors()->first(), 422);
         }
 
+        $data = CMS::where('page', Page::AboutPage)->where('section', Section::AboutFourSection)->first();
+
+        if ($request->hasFile('image')) {
+            // Remove old image if it exists
+            if ($data) {
+                $oldImagePath = $data->image;
+                if ($oldImagePath && File::exists(public_path($oldImagePath))) {
+                    File::delete(public_path($oldImagePath));
+                }
+            }
+
+            // Generate a random string and store new image
+            $featuredImage = Helper::fileUpload($request->file('image'), 'cms-image', $request->image);
+        } else {
+            $featuredImage = $data ? $data->image : null;
+        }
+
         $data = CMS::updateOrCreate(
             [
-                'page'    => Page::AboutPage,
+                'page' => Page::AboutPage,
                 'section' => Section::AboutFourSection,
             ],
             [
-                'title'       => $request->title,
+                'title' => $request->title,
                 'description' => $request->description,
                 'button_text' => $request->button_text,
+                'image'=> $featuredImage
             ]
         );
 

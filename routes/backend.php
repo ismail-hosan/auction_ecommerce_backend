@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\Web\backend\SuspiciousController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Web\backend\RoleController;
 use App\Http\Controllers\Web\backend\UserController;
 use App\Http\Controllers\Web\backend\ProductController;
 use App\Http\Controllers\Web\backend\SettingController;
 use App\Http\Controllers\Web\backend\CategoryController;
+use App\Http\Controllers\Web\backend\BannerController;
 use App\Http\Controllers\Web\backend\admin\FAQController;
 use App\Http\Controllers\Web\backend\DashboardController;
 use App\Http\Controllers\Web\backend\PremissionController;
@@ -100,8 +102,20 @@ Route::prefix('product')->controller(ProductController::class)->as('admin.produc
     Route::post('bulk-delete', 'bulkDelete')->name('bulk-delete');
 });
 
+// Banner Route
+Route::prefix('banner')->controller(BannerController::class)->as('admin.banner.')->group(function () {
+    Route::get('/index', 'index')->name('index');
+    Route::get('/create', 'create')->name('create');
+    Route::post('/store', 'store')->name('store');
+    Route::get('/edit/{banner}', 'edit')->name('edit');
+    Route::post('/update/{banner}', 'update')->name('update');
+    Route::delete('/destroy/{banner}', 'destroy')->name('destroy');
+    Route::get('/status/{id}', 'status')->name('status');
+    Route::post('bulk-delete', 'bulkDelete')->name('bulk-delete');
+});
 
 
+// CMS Route
 Route::prefix('cms')->controller(AboutPageController::class)->as('admin.cms.')->group(function () {
     // About Section one route
     Route::get('/about-page/about-one', 'aboutOneSection')->name('about-page.about-one');
@@ -118,4 +132,18 @@ Route::prefix('cms')->controller(AboutPageController::class)->as('admin.cms.')->
     // About Section four route
     Route::get('/about-page/about-four', 'aboutFourSection')->name('about-page.about-four');
     Route::patch('/about-page/about-four', 'storeAboutFourSection')->name('about-page.about-four.update');
+});
+
+
+
+
+Route::prefix('suspicious')->controller(SuspiciousController::class)->name('admin.suspicious.')->group(function () {
+    Route::get('/list', 'list')->name('list');
+    Route::get('/create', 'create')->name('create');
+    Route::post('/store', 'store')->name('store');
+    Route::get('/edit/{id}', 'edit')->name('edit');
+    Route::post('/update/{id}', 'update')->name('update');
+    Route::delete('/destroy/{id}', 'destroy')->name('destroy');
+    Route::get('/status/{id}', 'status')->name('status');
+    Route::post('/bulk-delete', 'bulkDelete')->name('bulk-delete');
 });

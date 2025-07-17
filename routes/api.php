@@ -3,15 +3,17 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\API\CmsController;
 use App\Http\Controllers\API\UserController;
-use App\Http\Controllers\API\UserAuthController;
 use App\Http\Controllers\API\NewsletterController;
 use App\Http\Controllers\API\Home\ProductController;
 use App\Http\Controllers\API\Home\BookMarkController;
 use App\Http\Controllers\API\Home\CategoryController;
-use App\Http\Controllers\Web\Frontend\HomeController;
-use App\Http\Controllers\API\Seller\PaymentController;
+use App\Http\Controllers\API\SuspiciusController as Suspicious;
 use App\Http\Controllers\API\Message\MessageController;
+use App\Http\Controllers\API\Seller\PaymentController;
+use App\Http\Controllers\API\Home\BannerController;
+use App\Http\Controllers\API\UserAuthController;
 use App\Http\Controllers\Web\Frontend\AuctionController;
+use App\Http\Controllers\Web\Frontend\HomeController;
 use App\Http\Controllers\API\Home\SwitchAccountController;
 use App\Http\Controllers\API\Seller\StripeAccountController;
 
@@ -114,8 +116,9 @@ Route::controller(HomeController::class)->group(function () {
 
     // Public Routes
     Route::get('/auctions', [HomeController::class, 'auctions']);
-    Route::get('/auctions/popular', [HomeController::class, 'popularAuctions']); // implement separately if needed
+    Route::get('/auctions/popular', [HomeController::class, 'popularAuctions']);
     Route::get('/auctions/running', [HomeController::class, 'runningAuctions']);
+    Route::get('/auctions/completed', [HomeController::class, 'completedAuctions']);
 
     // Authenticated Routes
     Route::middleware('auth:api')->group(function () {
@@ -136,6 +139,15 @@ Route::controller(CategoryController::class)->group(function () {
     Route::get('/subcategories', 'SubCategory');
     Route::get('/subcategories/{category}', 'SubCategoryByCategory');
     Route::get('/categories/{category}/products', 'categoryByProducts');
+});
+
+// Banner Controller
+Route::controller(BannerController::class)->group(function () {
+    Route::get('/banners', 'index');
+    Route::post('/banner/create', 'store');
+    Route::get('/banner/{id}', 'show');
+    Route::post('/banner/{id}', 'update');
+    Route::delete('/banner/{id}', 'destroy');
 });
 
 // Products
@@ -162,4 +174,30 @@ Route::prefix('cms/about')->group(function () {
 
     Route::get('/section-four', [CmsController::class, 'getAboutSectionFour']);
     Route::post('/section-four', [CmsController::class, 'storeAboutSectionFour']);
+});
+
+
+
+
+
+
+
+
+
+Route::prefix('suspicious')->name('suspicious.')->group(function () {
+    // Get all suspicious items
+    Route::get('/', [Suspicious::class, 'index'])->name('index');
+
+    // Create new suspicious item
+    Route::post('/', [Suspicious::class, 'store'])->name('store');
+
+    // Get single suspicious item
+    Route::get('/{id}', [Suspicious::class, 'show'])->name('show');
+
+    // Update suspicious item
+    Route::post('/{id}', [Suspicious::class, 'update'])->name('update');
+
+    // Delete suspicious item
+    Route::delete('/{id}', [Suspicious::class, 'destroy'])->name('destroy');
+
 });

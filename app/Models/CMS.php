@@ -12,13 +12,4 @@ class CMS extends Model
 
     protected $guarded = [];
 
-    public function gallery()
-    {
-        return $this->hasMany(Gallery::class);
-    }
-
-    public function galleries()
-    {
-        return $this->hasMany(Gallery::class, 'c_m_s_id'); // Explicitly reference 'c_m_s_id'
-    }
 }

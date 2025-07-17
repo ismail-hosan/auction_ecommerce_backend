@@ -35,6 +35,7 @@ return new class extends Migration
 
             // For Seller (Stripe Account)
             $table->string('stripe_account_id')->nullable();
+            $table->boolean('onboard_complete')->default(0);
 
             $table->enum('status', ['active', 'inactive'])->default('active');
             $table->boolean('is_admin')->default(0);
