@@ -1,6 +1,7 @@
 <?php
 namespace App\Models;
 
+use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -29,5 +30,25 @@ class Category extends Model
     {
         return $this->hasMany(SubCategory::class);
     }
+
+    /**
+     * sccessor for avater attribute
+     * @param mixed $url
+     * @return string
+     */
+    public function getImageAttribute($url): string
+    {
+        if ($url) {
+            if (strpos($url, 'http://') === 0 || strpos($url, 'https://') === 0) {
+                return $url;
+            } else {
+                return asset($url);
+            }
+        } else {
+            return asset('backend/app-assets/images/avatars/1.png');
+        }
+    }
+
+
 
 }

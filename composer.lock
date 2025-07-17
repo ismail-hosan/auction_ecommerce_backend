@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b4d0deee3f6d1bc65f4ccd72f09399ed",
+    "content-hash": "0c5b3b5b89059df71836be91c432535c",
     "packages": [
         {
             "name": "brick/math",
@@ -2979,6 +2979,68 @@
                 }
             ],
             "time": "2025-03-24T10:02:05+00:00"
+        },
+        {
+            "name": "namu/wirechat",
+            "version": "v0.2.10",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/namumakwembo/wirechat.git",
+                "reference": "39f8009eea8804084e18ba2ed43a181b6d3603b1"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/namumakwembo/wirechat/zipball/39f8009eea8804084e18ba2ed43a181b6d3603b1",
+                "reference": "39f8009eea8804084e18ba2ed43a181b6d3603b1",
+                "shasum": ""
+            },
+            "require": {
+                "laravel/framework": "^10.0|^11.0|^12.0",
+                "livewire/livewire": "^3.2.3",
+                "php": "^8.1|^8.2|^8.3|^8.4"
+            },
+            "require-dev": {
+                "christophrumpel/missing-livewire-assertions": "^2.8",
+                "larastan/larastan": "^2.0|^3.0",
+                "laravel/pint": "^1.18",
+                "orchestra/testbench": "^8.24|^9.0|^10.0",
+                "pestphp/pest": "^2.34|^3.0.0",
+                "pestphp/pest-plugin-laravel": "^2.4|^3.0.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Namu\\WireChat\\WireChatServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Namu\\WireChat\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Namu Makwembo"
+                }
+            ],
+            "description": "A Laravel Livewire messaging app for teams with private chats and group conversations.",
+            "support": {
+                "issues": "https://github.com/namumakwembo/wirechat/issues",
+                "source": "https://github.com/namumakwembo/wirechat/tree/v0.2.10"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/namumakwembo",
+                    "type": "github"
+                }
+            ],
+            "time": "2025-05-22T14:45:31+00:00"
         },
         {
             "name": "nesbot/carbon",

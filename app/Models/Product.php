@@ -12,6 +12,7 @@ class Product extends Model
         'description',
         'user_id',
         'category_id',
+        'sub_category_id',
         'country',
         'city',
         'address',
@@ -32,6 +33,9 @@ class Product extends Model
      */
     protected $casts = [
         'images' => 'array',
+        'auction_end_at' => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     /**
@@ -67,7 +71,36 @@ class Product extends Model
      */
     public function bids()
     {
-        return $this->hasMany(ProductBid::class);
+        return $this->hasMany(ProductBid::class)->with('user');
+    }
+
+    // Define the accessor
+    public function getHighestBidAttribute()
+    {
+        return $this->hasOne(ProductBid::class)->max('amount');
+    }
+
+    /**
+     * Get First Image
+     * @return string
+     */
+    public function getFirstImageAttribute()
+    {
+        return $this->images[0];
+    }
+
+    /**
+     * Get Product Properties
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function properties()
+    {
+        return $this->hasMany(ProductProperty::class);
+    }
+
+    public function subcategory()
+    {
+        return $this->belongsTo(SubCategory::class, 'sub_category_id');
     }
 
 }

@@ -20,7 +20,7 @@ trait apiresponse
     public function error($data, $message = null, $code = 500)
     {
         return response()->json([
-            'status'  => false,
+            'success'  => false,
             'message' => $message,
             'data'    => $data,
             'code'    => $code,

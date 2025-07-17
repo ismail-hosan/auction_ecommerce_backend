@@ -2,8 +2,8 @@
 @push('style')
     <link rel="stylesheet" href="{{ asset('backend/assets/datatable/css/datatables.min.css') }}">
     <style>
-        .topMinusAndRight{
-        top: -12px;
+        .topMinusAndRight {
+            top: -12px;
             right: -8px;
         }
     </style>
@@ -52,7 +52,7 @@
     </div>
 
 
-    {{-- Subcategory Modal --}}
+    {{-- Subcategory Create Modal --}}
     <div class="modal fade show" id="subCreateCatModal" tabindex="-1" aria-modal="true" role="dialog"
         style="display: none;">
         <div class="modal-dialog" role="document">
@@ -68,8 +68,8 @@
                             <div class="col-md-12 col-12">
                                 <div class="form-group">
                                     <label for="title">Title <span class="text-danger">*</span></label>
-                                    <input type="text" id="title" class="form-control" value=""
-                                        placeholder="Category Title" name="title" autocomplete="off">
+                                    <input type="text" id="title" class="form-control" value="" placeholder="Category Title"
+                                        name="title" autocomplete="off">
                                 </div>
                                 <div class="form-group ps-2 d-flex justify-content-around">
                                     <div class="form-check form-check-primary mt-4">
@@ -102,6 +102,56 @@
         </div>
     </div>
 
+    <div class="modal fade show" id="subEditCatModal" tabindex="-1" aria-modal="true" role="dialog" style="display: none;">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="subEditCatModalLabel">Edit Sub Category</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="subEditCatForm" enctype="multipart/form-data">
+                    <div class="modal-body">
+                        <div class="row">
+                            <input type="hidden" name="category_id" id="edit_category_id">
+                            <div class="col-md-12 col-12">
+                                <div class="form-group">
+                                    <label for="edit_title">Title <span class="text-danger">*</span></label>
+                                    <input type="text" id="edit_title" class="form-control" placeholder="Sub Category Title"
+                                        name="title" autocomplete="off">
+                                </div>
+                                <div class="form-group ps-2 d-flex justify-content-around">
+                                    <div class="form-check form-check-primary mt-4">
+                                        <input class="form-check-input fs-5" type="checkbox" value="1" name="trending"
+                                            id="edit_trending">
+                                        <label class="form-check-label fs-5" for="edit_trending">Trending</label>
+                                    </div>
+                                    <div class="form-check form-check-primary mt-4">
+                                        <input class="form-check-input fs-5" type="checkbox" value="1" name="popular"
+                                            id="edit_popular">
+                                        <label class="form-check-label fs-5" for="edit_popular">Popular</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-12 col-12">
+                                <div class="form-group">
+                                    <label for="edit_image">Image</label>
+                                    <input type="file" name="image" id="edit_image" class="form-control">
+                                    <small class="text-muted">Leave empty to keep current image</small>
+                                </div>
+                                <div id="currentImageContainer" class="mt-2"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-label-secondary waves-effect"
+                            data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary waves-effect waves-light">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
 
     @push('script')
         <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
@@ -111,7 +161,7 @@
 
         <script>
             let table = document.getElementById("data-table");
-            $(document).ready(function() {
+            $(document).ready(function () {
                 var searchable = [];
                 var selectable = [];
                 $.ajaxSetup({
@@ -132,10 +182,10 @@
 
                         language: {
                             processing: `<div class="text-center">
-                                            <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
-                                            <span class="visually-hidden">Loading...</span>
-                                            </div>
-                                        </div>`,
+                                                                    <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+                                                                    <span class="visually-hidden">Loading...</span>
+                                                                    </div>
+                                                                </div>`,
                         },
 
                         scroller: {
@@ -149,59 +199,59 @@
                         },
 
                         columns: [{
-                                data: 'bulk_check',
-                                name: 'bulk_check',
-                                orderable: false,
-                                searchable: false
-                            },
-                            {
-                                data: 'title',
-                                name: 'title',
-                                orderable: false,
-                                searchable: false
-                            },
-                            {
-                                data: 'image',
-                                name: 'image',
-                                orderable: false,
-                                searchable: false
-                            },
-                            {
-                                data: 'trending',
-                                name: 'trending',
-                                orderable: false,
-                                searchable: false
-                            },
-                            {
-                                data: 'popular',
-                                name: 'popular',
-                                orderable: false,
-                                searchable: false
-                            },
-                            {
-                                data: 'subcategory',
-                                name: 'subcategory',
-                                orderable: false,
-                                searchable: false
-                            },
-                            {
-                                data: 'add_subcategory',
-                                name: 'add_subcategory',
-                                orderable: false,
-                                searchable: false
-                            },
-                            {
-                                data: 'status',
-                                name: 'status',
-                                orderable: false,
-                                searchable: false
-                            },
-                            {
-                                data: 'action',
-                                name: 'action',
-                                orderable: false,
-                                searchable: false
-                            },
+                            data: 'bulk_check',
+                            name: 'bulk_check',
+                            orderable: false,
+                            searchable: false
+                        },
+                        {
+                            data: 'title',
+                            name: 'title',
+                            orderable: false,
+                            searchable: false
+                        },
+                        {
+                            data: 'image',
+                            name: 'image',
+                            orderable: false,
+                            searchable: false
+                        },
+                        {
+                            data: 'trending',
+                            name: 'trending',
+                            orderable: false,
+                            searchable: false
+                        },
+                        {
+                            data: 'popular',
+                            name: 'popular',
+                            orderable: false,
+                            searchable: false
+                        },
+                        {
+                            data: 'subcategory',
+                            name: 'subcategory',
+                            orderable: false,
+                            searchable: false
+                        },
+                        {
+                            data: 'add_subcategory',
+                            name: 'add_subcategory',
+                            orderable: false,
+                            searchable: false
+                        },
+                        {
+                            data: 'status',
+                            name: 'status',
+                            orderable: false,
+                            searchable: false
+                        },
+                        {
+                            data: 'action',
+                            name: 'action',
+                            orderable: false,
+                            searchable: false
+                        },
                         ],
                     });
 
@@ -230,11 +280,11 @@
             function deleteArticle(id) {
                 let deleteUrl = '{{ route('admin.category.destroy', ':id') }}'.replace(':id', id);
                 fetch(deleteUrl, {
-                        method: 'DELETE',
-                        headers: {
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                        }
-                    })
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    }
+                })
                     .then(response => response.json())
                     .then(data => {
                         if (data.success) {
@@ -290,7 +340,7 @@
                 $.ajax({
                     type: "GET",
                     url: url.replace(':id', id),
-                    success: function(resp) {
+                    success: function (resp) {
                         console.log(resp);
                         // Reloade DataTable
                         $('#data-table').DataTable().ajax.reload();
@@ -303,7 +353,7 @@
                             toastr.error(resp.message);
                         }
                     },
-                    error: function(error) {
+                    error: function (error) {
                         // location.reload();
                     }
                 })
@@ -318,7 +368,7 @@
                 // Use the DataTable instance
                 let dTable = $('#data-table').DataTable();
 
-                $('.select_data:checked').each(function() {
+                $('.select_data:checked').each(function () {
                     ids.push($(this).val());
                     rows = dTable.rows($(this).parents('tr')); // Use DataTable rows() method
                 });
@@ -347,7 +397,7 @@
 
 
             // Create Sub Category
-            $('#subCreateCatForm').submit(function(e) {
+            $('#subCreateCatForm').submit(function (e) {
                 e.preventDefault();
 
                 let formData = new FormData(this);
@@ -358,7 +408,7 @@
                     data: formData,
                     processData: false,
                     contentType: false,
-                    success: function(response) {
+                    success: function (response) {
                         if (response.success) {
                             $('#subCreateCatModal').modal('hide');
                             $('#data-table').DataTable().ajax.reload();
@@ -367,11 +417,131 @@
                             toastr.error(response.message);
                         }
                     },
-                    error: function() {
+                    error: function () {
                         toastr.error('An error occurred.');
                     }
                 });
             });
+
+
+            // Delete Sub Category - Updated version
+            function deleteSubCategory(event, id) {
+                event.stopPropagation(); // Prevent event bubbling
+
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: "You won't be able to revert this!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Yes, delete it!',
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        let url = '{{ route('admin.subcategory.destroy', ':id') }}'.replace(':id', id);
+
+                        $.ajax({
+                            url: url,
+                            type: 'DELETE',
+                            headers: {
+                                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                            },
+                            success: function (response) {
+                                if (response.success) {
+                                    $('#data-table').DataTable().ajax.reload();
+                                    toastr.success(response.message);
+                                } else {
+                                    toastr.error(response.message);
+                                }
+                            },
+                            error: function (xhr) {
+                                toastr.error(xhr.responseJSON.message || 'An error occurred while deleting the subcategory.');
+                            }
+                        });
+                    }
+                });
+            }
+
+            // Edit Sub Category - Updated version
+            function editSubCategory(event, id) {
+                event.stopPropagation();
+
+                let url = '{{ route('admin.subcategory.edit', ':id') }}'.replace(':id', id);
+
+                $.ajax({
+                    url: url,
+                    type: 'GET',
+                    success: function (response) {
+                        if (response && response.data) {
+                            // Clear previous data first
+                            $('#subEditCatForm')[0].reset();
+
+                            // Populate form with response data
+                            $('#subEditCatForm input[name="title"]').val(response.data.title);
+                            $('#subEditCatForm input[name="trending"]').prop('checked', response.data.trending == 1);
+                            $('#subEditCatForm input[name="popular"]').prop('checked', response.data.popular == 1);
+                            $('#subEditCatForm input[name="category_id"]').val(response.data.category_id);
+
+                            // Show current image
+                            $('#currentImageContainer').html(
+                                response.data.image
+                                    ? `<p>Current Image:</p><img src="${response.data.image}" class="img-fluid" width="100">`
+                                    : '<p>No image uploaded</p>'
+                            );
+
+                            // Store ID for update
+                            $('#subEditCatForm').data('subcategory-id', id);
+
+                            $('#subEditCatModal').modal('show');
+                        } else {
+                            toastr.error('Invalid response format');
+                        }
+                    },
+                    error: function (xhr) {
+                        toastr.error(xhr.responseJSON?.message || 'Failed to load subcategory data');
+                    }
+                });
+            }
+
+            
+            // Update Sub Category - Updated version
+            $('#subEditCatForm').submit(function (e) {
+                e.preventDefault();
+
+                let id = $(this).data('subcategory-id');
+                let url = '{{ route('admin.subcategory.update', ':id') }}'.replace(':id', id);
+                let formData = new FormData(this);
+
+                $.ajax({
+                    url: url,
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            $('#subEditCatModal').modal('hide');
+                            $('#data-table').DataTable().ajax.reload();
+                            toastr.success(response.message);
+                        } else {
+                            toastr.error(response.message);
+                        }
+                    },
+                    error: function (xhr) {
+                        let errors = xhr.responseJSON.errors;
+                        if (errors) {
+                            $.each(errors, function (key, value) {
+                                toastr.error(value[0]);
+                            });
+                        } else {
+                            toastr.error(xhr.responseJSON.message || 'An error occurred while updating the subcategory.');
+                        }
+                    }
+                });
+            }); 
         </script>
     @endpush
 @endsection

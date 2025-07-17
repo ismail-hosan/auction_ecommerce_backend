@@ -32,6 +32,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'seller.api' => SellerMiddleware::class,
         ]);
     })
+    ->withBroadcasting(
+        __DIR__ . '/../routes/channels.php',
+        ['prefix' => 'api', 'middleware' => ['jwt.verify']],
+    )
     ->withExceptions(function (Exceptions $exceptions) {
         //
     })->create();

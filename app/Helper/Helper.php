@@ -2,15 +2,16 @@
 
 namespace App\Helper;
 
-use Illuminate\Support\Facades\Log;
+use Exception;
 use Illuminate\Support\Str;
 use Kreait\Firebase\Factory;
+use Illuminate\Support\Facades\Log;
 use Kreait\Firebase\Messaging\CloudMessage;
 use Kreait\Firebase\Messaging\Notification as FirebaseNotification;
 
 class Helper
 {
-    
+
     // Upload Image
     public static function fileUpload($file, $folder, $name)
     {
@@ -19,7 +20,7 @@ class Helper
         $path = 'uploads/' . $folder . '/' . $imageName;
         return $path;
     }
-//tableCheckbox
+    //tableCheckbox
     public static function tableCheckbox($row_id)
     {
         return '<div class="form-checkbox">
@@ -44,6 +45,21 @@ class Helper
         $file->move(public_path('uploads/' . $folder), $audioName);
         $path = 'uploads/' . $folder . '/' . $audioName;
         return $path;
+    }
+
+    // delete file
+    public static function deleteFile($path)
+    {
+        try {
+            if ($path && file_exists(public_path($path))) {
+                unlink(public_path($path));
+                return true;
+            }
+            return false;
+        } catch (Exception $e) {
+            Log::error('File deletion error: ' . $e->getMessage());
+            return false;
+        }
     }
 
 }
