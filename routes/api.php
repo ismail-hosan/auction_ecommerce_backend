@@ -103,8 +103,9 @@ Route::controller(HomeController::class)->group(function () {
 
     // Public Routes
     Route::get('/auctions', [HomeController::class, 'auctions']);
-    Route::get('/auctions/popular', [HomeController::class, 'popularAuctions']); // implement separately if needed
+    Route::get('/auctions/popular', [HomeController::class, 'popularAuctions']);
     Route::get('/auctions/running', [HomeController::class, 'runningAuctions']);
+    Route::get('/auctions/completed', [HomeController::class, 'completedAuctions']);
 
     // Authenticated Routes
     Route::middleware('auth:api')->group(function () {
