@@ -1,22 +1,37 @@
 {
+  "_pusher-CvdwjQKK.js": {
+    "file": "assets/pusher-CvdwjQKK.js",
+    "name": "pusher"
+  },
   "resources/css/app.css": {
     "file": "assets/app-BPWL2_O7.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
   "resources/js/app.js": {
+<<<<<<< HEAD
+    "file": "assets/app-BN8TBDwA.js",
+=======
     "file": "assets/app-Byxq3S6T.js",
+>>>>>>> a631dc49d56ba3b6d325bdb767922dc17bf01137
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "imports": [
-      "resources/js/echo.js"
+      "_pusher-CvdwjQKK.js"
     ]
   },
   "resources/js/echo.js": {
+<<<<<<< HEAD
+    "file": "assets/echo-BhqS887y.js",
+=======
     "file": "assets/echo-CCBsylsZ.js",
+>>>>>>> a631dc49d56ba3b6d325bdb767922dc17bf01137
     "name": "echo",
     "src": "resources/js/echo.js",
-    "isEntry": true
+    "isEntry": true,
+    "imports": [
+      "_pusher-CvdwjQKK.js"
+    ]
   }
 }

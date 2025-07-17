@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Events;
 
 use Illuminate\Broadcasting\InteractsWithSockets;
@@ -40,6 +41,5 @@ class MessageCustomEvent implements ShouldBroadcastNow
             'sendable_type'   => $this->message->sendable_type,
             'sendable'        => optional($this->message->sendable)->toArray() ?? ['name' => 'Unknown'],
         ];
-
     }
 }

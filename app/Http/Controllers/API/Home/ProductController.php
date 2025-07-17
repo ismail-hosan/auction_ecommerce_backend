@@ -45,9 +45,9 @@ class ProductController extends Controller
      * @praram $id
      * @return \Illuminate\Http\Response
      */
-    public function details($id)
+    public function details($slug)
     {
-        $product = Product::with(['bids', 'properties'])->whereHas('bids')->find($id);
+        $product = Product::with(['bids', 'properties'])->whereHas('bids')->where('slug', $slug)->first();
         return $this->success($product, 'Product Details', 200);
     }
 
