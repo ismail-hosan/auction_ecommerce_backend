@@ -208,6 +208,35 @@ class HomeController extends Controller
         return $this->success($running, 'Running Auctions', 200);
     }
 
+
+    // Completed Auctions (Only auctions that have ended)
+    public function completedAuctions()
+    {
+        $completed = Product::where('type', 'auction')
+            ->where('auction_end_at', '<=', now())
+            ->with([
+                'winner' => function ($query) {
+                    $query->select('id', 'name', 'email');
+                }
+            ])
+            ->get([
+                'id',
+                'title',
+                'slug',
+                'description',
+                'images',
+                'auction_end_at',
+                'winner_id',
+            ]);
+
+        // // Optionally add highest bid information to each product
+        // $completed->each(function ($product) {
+        //     $product->highest_bid = $product->bids()->max('amount');
+        // });
+
+        return $this->success($completed, 'Completed Auctions', 200);
+    }
+
     // Auth bids (Latest bids by authenticated user)
     public function authBids()
     {
