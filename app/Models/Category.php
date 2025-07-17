@@ -49,7 +49,7 @@ class Category extends Model
         }
     }
 
-public function banners()
+    public function banners()
     {
         return $this->hasMany(Banner::class);
     }

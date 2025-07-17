@@ -8,6 +8,7 @@ use App\Http\Controllers\API\SuspiciusController as Suspicious;
 use App\Http\Controllers\API\Message\MessageController;
 use App\Http\Controllers\API\NewsletterController;
 use App\Http\Controllers\API\Seller\PaymentController;
+use App\Http\Controllers\API\Home\BannerController;
 use App\Http\Controllers\API\UserAuthController;
 use App\Http\Controllers\API\UserController;
 use App\Http\Controllers\Web\Frontend\AuctionController;
@@ -128,6 +129,15 @@ Route::controller(CategoryController::class)->group(function () {
     Route::get('/categories/{category}/products', 'categoryByProducts');
 });
 
+// Banner Controller
+Route::controller(BannerController::class)->group(function () {
+    Route::get('/banners', 'index');
+    Route::post('/banner/create', 'store');
+    Route::get('/banner/{id}', 'show');
+    Route::post('/banner/{id}', 'update');
+    Route::delete('/banner/{id}', 'destroy');
+});
+
 // Products
 Route::controller(ProductController::class)->prefix('products/')->name('products.')->group(function () {
     Route::get('/', 'index');
@@ -165,17 +175,17 @@ Route::prefix('cms/about')->group(function () {
 Route::prefix('suspicious')->name('suspicious.')->group(function () {
     // Get all suspicious items
     Route::get('/', [Suspicious::class, 'index'])->name('index');
-    
+
     // Create new suspicious item
     Route::post('/', [Suspicious::class, 'store'])->name('store');
-    
+
     // Get single suspicious item
     Route::get('/{id}', [Suspicious::class, 'show'])->name('show');
-    
+
     // Update suspicious item
     Route::post('/{id}', [Suspicious::class, 'update'])->name('update');
-    
+
     // Delete suspicious item
     Route::delete('/{id}', [Suspicious::class, 'destroy'])->name('destroy');
-    
+
 });
