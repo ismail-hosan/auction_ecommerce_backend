@@ -110,6 +110,14 @@ class Product extends Model
     // }
 
     
+    /**
+     * Get Bookmart Attribuite
+     * @return bolean
+     */
+    public function getBookmarkedAttribute()
+    {
+        return $this->bookmarks()->where('user_id', auth()->id())->exists();
+    }
 
 
 }
