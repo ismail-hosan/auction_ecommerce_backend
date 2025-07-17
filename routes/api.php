@@ -104,6 +104,9 @@ Route::controller(HomeController::class)->group(function () {
 
     // Public Routes
     Route::get('/auctions', [HomeController::class, 'auctions']);
+    Route::get('/auctions/active', [HomeController::class, 'activeAuctions']);
+    Route::get('/sales', [HomeController::class, 'sales']);
+    Route::get('/sales/active', [HomeController::class, 'activeSales']);
     Route::get('/auctions/popular', [HomeController::class, 'popularAuctions']);
     Route::get('/auctions/running', [HomeController::class, 'runningAuctions']);
     Route::get('/auctions/completed', [HomeController::class, 'completedAuctions']);
