@@ -44,19 +44,11 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            const channel = window.Echo.private(`chat.1`);
+            const channel = window.Echo.private('chat.1');
             channel.subscribed(() => {
                 console.log('Subscribed to auction channel: Chat 1');
             }).listen('.App\\Events\\MessageCustomEvent', (event) => {
                 console.log("Message:", event);
-                const message = {
-                    id: event.id,
-                    conversation_id: event.conversation_id,
-                    content: event.content,
-                    sendable: event.sendable || {
-                        name: 'Unknown'
-                    }
-                };
                 console.log(message);
                 // Handle the message
             });

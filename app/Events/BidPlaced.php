@@ -1,11 +1,12 @@
 <?php
 namespace App\Events;
 
+use Illuminate\Support\Facades\Log;
 use Illuminate\Broadcasting\Channel;
+use Illuminate\Queue\SerializesModels;
+use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
-use Illuminate\Foundation\Events\Dispatchable;
-use Illuminate\Queue\SerializesModels;
 
 class BidPlaced implements ShouldBroadcast
 {
@@ -20,8 +21,14 @@ class BidPlaced implements ShouldBroadcast
         $this->topBids = $topBids;
     }
 
+    /**
+     * Get the channels the event should broadcast on.
+     *
+     * @return \Illuminate\Broadcasting\Channel|array
+     */
     public function broadcastOn(): array
     {
+        Log::info('BidPlaced broadcast channel', ['product_id' => $this->product->id]);
         return [
             new Channel('auction.' . $this->product->id . '.bids'),
         ];
@@ -33,9 +40,13 @@ class BidPlaced implements ShouldBroadcast
             'product_id' => $this->product->id,
             'top_bids'   => $this->topBids->map(function ($bid) {
                 return [
-                    'user'      => $bid->user->name,
+                    'product_id' => $bid->product_id,
+                    'user_id'      => $bid->user_id,
                     'amount'    => $bid->amount,
-                    'timestamp' => $bid->created_at->toDateTimeString(),
+                    'is_winner' => $bid->is_winner,
+                    'user'      => $bid->user,
+                    'created_at' => $bid->created_at,
+                    'updated_at' => $bid->updated_at,
                 ];
             })->toArray(),
         ];

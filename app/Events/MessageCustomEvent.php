@@ -2,14 +2,12 @@
 
 namespace App\Events;
 
-use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Broadcasting\PrivateChannel;
 
 class MessageCustomEvent implements ShouldBroadcastNow
 {
@@ -22,8 +20,8 @@ class MessageCustomEvent implements ShouldBroadcastNow
      */
     public function __construct($message)
     {
-        $this->message = $message;
-        Log::info('MessageCustomEvent created', ['message_id' => $this->message->id, 'conversation_id' => $message->conversation_id]);
+        $this->message = $message; 
+        Log::info('MessageCustomEvent created', ['message_id' => $message->id, 'conversation_id' => $message->conversation_id]);
     }
 
     public function broadcastOn(): array
@@ -38,8 +36,8 @@ class MessageCustomEvent implements ShouldBroadcastNow
         return [
             'id'              => $this->message->id,
             'conversation_id' => $this->message->conversation_id,
-            'content'         => $this->message->body,     // Include more data if needed
-            'sendable_id'     => $this->message->sendable_id, // Include to address the original error
+            'content'         => $this->message->body,  
+            'sendable_id'     => $this->message->sendable_id,
             'sendable_type'   => $this->message->sendable_type,
             'sendable'        => optional($this->message->sendable)->toArray() ?? ['name' => 'Unknown'],
         ];

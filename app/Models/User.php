@@ -36,6 +36,7 @@ class User extends Authenticatable implements JWTSubject
         'type',
         'status',
         'is_admin',
+        'last_bid_payment_intent',
     ];
 
     /**
@@ -57,6 +58,7 @@ class User extends Authenticatable implements JWTSubject
         'status',
         'created_at',
         'updated_at',
+        'last_bid_payment_intent',
     ];
 
     protected $appends = ['card_attributes'];
@@ -153,4 +155,10 @@ class User extends Authenticatable implements JWTSubject
             ->get();
     }
 
+
+    public function bids()
+    {
+        return $this->hasMany(ProductBid::class);
+    }
+    
 }

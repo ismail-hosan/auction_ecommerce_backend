@@ -1,17 +1,19 @@
 <?php
 
-use App\Http\Controllers\Web\backend\admin\FAQController;
-use App\Http\Controllers\Web\backend\CategoryController;
+use App\Http\Controllers\Web\backend\SuspiciousController;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Web\backend\RoleController;
+use App\Http\Controllers\Web\backend\UserController;
 use App\Http\Controllers\Web\backend\ProductController;
+use App\Http\Controllers\Web\backend\SettingController;
+use App\Http\Controllers\Web\backend\CategoryController;
+use App\Http\Controllers\Web\backend\admin\FAQController;
 use App\Http\Controllers\Web\backend\DashboardController;
 use App\Http\Controllers\Web\backend\PremissionController;
-use App\Http\Controllers\Web\backend\RoleController;
-use App\Http\Controllers\Web\backend\SettingController;
-use App\Http\Controllers\Web\backend\settings\DynamicPagesController;
-use App\Http\Controllers\Web\backend\settings\ProfileSettingController;
 use App\Http\Controllers\Web\backend\SubCategoryController;
-use App\Http\Controllers\Web\backend\UserController;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Web\backend\settings\DynamicPagesController;
+use App\Http\Controllers\Web\Backend\CMS\AboutPage\AboutPageController;
+use App\Http\Controllers\Web\backend\settings\ProfileSettingController;
 
 //Dashboard Routes
 Route::controller(DashboardController::class)->group(function () {
@@ -97,4 +99,38 @@ Route::prefix('product')->controller(ProductController::class)->as('admin.produc
     Route::delete('/destroy/{product}', 'destroy')->name('destroy');
     Route::get('/status/{id}', 'status')->name('status');
     Route::post('bulk-delete', 'bulkDelete')->name('bulk-delete');
+});
+
+
+// CMS Route
+Route::prefix('cms')->controller(AboutPageController::class)->as('admin.cms.')->group(function () {
+    // About Section one route
+    Route::get('/about-page/about-one', 'aboutOneSection')->name('about-page.about-one');
+    Route::patch('/about-page/about-one', 'storeAboutOneSection')->name('about-page.about-one.update');
+
+    // About Section two route
+    Route::get('/about-page/about-two', 'aboutTwoSection')->name('about-page.about-two');
+    Route::patch('/about-page/about-two', 'storeAboutTwoSection')->name('about-page.about-two.update');
+
+    // About Section three route
+    Route::get('/about-page/about-three', 'aboutThreeSection')->name('about-page.about-three');
+    Route::patch('/about-page/about-three', 'storeAboutThreeSection')->name('about-page.about-three.update');
+    
+    // About Section four route
+    Route::get('/about-page/about-four', 'aboutFourSection')->name('about-page.about-four');
+    Route::patch('/about-page/about-four', 'storeAboutFourSection')->name('about-page.about-four.update');
+});
+
+
+
+
+Route::prefix('suspicious')->controller(SuspiciousController::class)->name('admin.suspicious.')->group(function () {
+    Route::get('/list', 'list')->name('list');
+    Route::get('/create', 'create')->name('create');
+    Route::post('/store', 'store')->name('store');
+    Route::get('/edit/{id}', 'edit')->name('edit');
+    Route::post('/update/{id}', 'update')->name('update');
+    Route::delete('/destroy/{id}', 'destroy')->name('destroy');
+    Route::get('/status/{id}', 'status')->name('status');
+    Route::post('/bulk-delete', 'bulkDelete')->name('bulk-delete');
 });

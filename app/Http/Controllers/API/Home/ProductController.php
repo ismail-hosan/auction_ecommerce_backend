@@ -1,12 +1,11 @@
 <?php
 namespace App\Http\Controllers\API\Home;
 
+use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Models\ProductProperty;
 use App\Models\SubCategory;
 use App\Traits\apiresponse;
-use Illuminate\Http\Request;
-use App\Models\ProductProperty;
-use App\Http\Controllers\Controller;
 
 class ProductController extends Controller
 {
@@ -46,9 +45,9 @@ class ProductController extends Controller
      * @praram $id
      * @return \Illuminate\Http\Response
      */
-    public function details($id)
+    public function details($slug)
     {
-        $product = Product::with(['bids', 'properties'])->find($id);
+        $product = Product::with(['bids', 'properties'])->whereHas('bids')->where('slug', $slug)->first();
         return $this->success($product, 'Product Details', 200);
     }
 
@@ -98,8 +97,6 @@ class ProductController extends Controller
 
         return $this->success($products, 'Products List', 200);
     }
-
-
 
 //     public function search(Request $request)
 //     {

@@ -11,24 +11,12 @@ window.Echo = new Echo({
     enabledTransports: ["ws", "wss"],
 });
 
-// window.Echo.channel('auction.' + 4 + '.bids').listen(".App\\Events\\BidPlaced", (e) => {
-//     console.log("BidPlaced Event Data:", e);
-// });
-
 console.log(1);
-// window.Echo.private("chat.1").listen(
-//     ".App\\Events\\MessageCustomEvent",
-//     (e) => {
-//         console.log("Message:", e.message);
-//     }
-// );
-// Echo.channel(`chat.1`).listen("MessageCustomEvent", (e) => {
-//     console.log("Received:", e);
-// });
+window.Echo.channel('auction.' + 1 + '.bids').listen(".App\\Events\\BidPlaced", (e) => {
+    console.log("BidPlaced Event Data:", e);
+});
 
-// window.Echo.private(`conversation.1`).listen(
-//     ".Namu\\WireChat\\Events\\MessageCreated",
-//     (e) => {
-//         console.log("Message Body:", e.message);
-//     }
-// );
+console.log(2);
+window.Echo.private('chat.1').listen(".App\\Events\\MessageCustomEvent", (e) => {
+    console.log("Message:", e);
+});
