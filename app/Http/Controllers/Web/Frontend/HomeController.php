@@ -179,7 +179,57 @@ class HomeController extends Controller
                 return $auction;
             });
 
-        return $this->success($auctions, 'Auctions', 200);
+        return $this->success($auctions, 'All Auctions', 200);
+    }
+
+        // All Active Auctions
+    public function activeAuctions()
+    {
+        $auctions = Product::where('type', 'auction')
+        ->where('status', 'active')
+            ->get([
+                'id',
+                'title',
+                'slug',
+                'description',
+                'images',
+                'auction_end_at',
+            ]);
+
+        return $this->success($auctions, 'Active Auctions', 200);
+    }
+
+    // All Sales
+    public function sales()
+    {
+        $sales = Product::where('type', 'sale')
+            ->get([
+                'id',
+                'title',
+                'slug',
+                'description',
+                'images',
+                'auction_end_at',
+            ]);
+
+        return $this->success($sales, 'All Sales', 200);
+    }
+
+        // All Active Sales
+    public function activeSales()
+    {
+        $sales = Product::where('type', 'sale')
+        ->where('status', 'active')
+            ->get([
+                'id',
+                'title',
+                'slug',
+                'description',
+                'images',
+                'auction_end_at',
+            ]);
+
+        return $this->success($sales, 'Active Sales', 200);
     }
 
 
