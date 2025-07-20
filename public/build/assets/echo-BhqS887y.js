@@ -1,1 +1,0 @@
-import{E as o}from"./pusher-CvdwjQKK.js";window.Echo=new o({broadcaster:"reverb",key:"5bcus2pmxhiwlo28uzz3",wsHost:"wetindeh.com",wsPort:"8081",wssPort:"8081",forceTLS:!0,enabledTransports:["ws","wss"]});console.log(1);
