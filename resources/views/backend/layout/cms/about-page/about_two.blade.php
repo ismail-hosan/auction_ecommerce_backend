@@ -1,5 +1,6 @@
 @extends('backend.app')
 @push('style')
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/css/dropify.min.css" />
     <style>
         .ck-editor__editable_inline {
             min-height: 300px;
@@ -30,6 +31,17 @@
                                 @enderror
                             </div>
                         </div>
+
+                        <div class="col-md-12 col-12">
+                                <div class="form-group">
+                                    <label for="image">Image</label>
+                                    <input type="file" name="image" id="image" class="dropify" 
+                                           data-default-file="{{ isset($data->image) ? asset($data->image) : '' }}">
+                                    @error('image')
+                                        <div class="text-danger">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
                         
                         <div class="col-md-12 col-12">
                             <div class="form-group">
@@ -69,6 +81,7 @@
 
 @push('script')
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/js/dropify.min.js"></script>
     <script src="https://cdn.ckeditor.com/ckeditor5/23.0.0/classic/ckeditor.js"></script>
 
     <script>
@@ -84,6 +97,18 @@
                 .catch(error => {
                     console.error(error);
                 });
+        });
+
+        $(document).ready(function() {
+            // Initialize dropify
+            $('.dropify').dropify({
+                messages: {
+                    'default': 'Drag and drop a file here or click',
+                    'replace': 'Drag and drop or click to replace',
+                    'remove': 'Remove',
+                    'error': 'Ooops, something wrong happened.'
+                }
+            });
         });
     </script>
 @endpush

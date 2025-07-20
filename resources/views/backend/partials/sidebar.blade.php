@@ -98,6 +98,15 @@
                 </a>
             </li>
 
+            
+            <!-- Banners -->
+            <li class="nav-item {{ request()->routeIs('admin.banner.*') ? 'active' : '' }}">
+                <a class="d-flex align-items-center" href="{{ route('admin.banner.index') }}">
+                    <i data-feather="package"></i>
+                    <span class="menu-title text-truncate">Banners</span>
+                </a>
+            </li>
+
             <!-- Users -->
             <li class="nav-item {{ request()->routeIs('user.list') ? 'active' : '' }}">
                 <a class="d-flex align-items-center" href="{{ route('user.list') }}">

@@ -2,6 +2,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Namu\WireChat\Traits\Chatable;
@@ -105,7 +106,9 @@ class User extends Authenticatable implements JWTSubject
      * Get Book Marks
      * @return \Illuminate\Http\Response
      */
-    public function bookmarks()
+   
+
+    public function bookarks(): HasMany
     {
         return $this->hasMany(BookMark::class);
     }

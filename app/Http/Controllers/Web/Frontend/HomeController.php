@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Web\Frontend;
 
 use App\Http\Controllers\Controller;
@@ -10,6 +11,12 @@ use App\Models\ProductBid;
 use App\Models\SystemSetting;
 use App\Traits\apiresponse;
 use Auth;
+use Illuminate\Http\Request;
+use Laravel\Sanctum\PersonalAccessToken;
+use Tymon\JWTAuth\Exceptions\JWTException;
+use Tymon\JWTAuth\Facades\JWTAuth;
+
+use function React\Promise\all;
 
 class HomeController extends Controller
 {
@@ -146,14 +153,19 @@ class HomeController extends Controller
         return $this->success($popularCategories, 'Products for Popular Categories', 200);
     }
 
-
-
-
-
-    // All Auctions
-    public function auctions()
+    public function auctions(Request $request)
     {
-        $auctions = Product::where('type', 'auction')
+        $user = null;
+        if ($token = $request->bearerToken()) {
+            $user = JWTAuth::setToken($token)->authenticate();
+        }
+
+        // Get bookmarked product IDs if authenticated
+        $bookmarkedIds = $user ? $user->bookarks()->pluck('product_id')->toArray() : [];
+
+        // Fetch auctions
+        $auctions = Product::with('bids')
+            ->where('type', 'auction')
             ->get([
                 'id',
                 'title',
@@ -161,10 +173,15 @@ class HomeController extends Controller
                 'description',
                 'images',
                 'auction_end_at',
-            ]);
+            ])
+            ->map(function ($auction) use ($bookmarkedIds) {
+                $auction->is_bookmarked = in_array($auction->id, $bookmarkedIds);
+                return $auction;
+            });
 
         return $this->success($auctions, 'Auctions', 200);
     }
+
 
     // Seller End ----------------------
 
@@ -208,6 +225,35 @@ class HomeController extends Controller
         return $this->success($running, 'Running Auctions', 200);
     }
 
+
+    // Completed Auctions (Only auctions that have ended)
+    public function completedAuctions()
+    {
+        $completed = Product::where('type', 'auction')
+            ->where('auction_end_at', '<=', now())
+            ->with([
+                'winner' => function ($query) {
+                    $query->select('id', 'name', 'email');
+                }
+            ])
+            ->get([
+                'id',
+                'title',
+                'slug',
+                'description',
+                'images',
+                'auction_end_at',
+                'winner_id',
+            ]);
+
+        // // Optionally add highest bid information to each product
+        // $completed->each(function ($product) {
+        //     $product->highest_bid = $product->bids()->max('amount');
+        // });
+
+        return $this->success($completed, 'Completed Auctions', 200);
+    }
+
     // Auth bids (Latest bids by authenticated user)
     public function authBids()
     {
@@ -242,5 +288,4 @@ class HomeController extends Controller
 
         return $this->success($won, 'Won Bids', 200);
     }
-
 }

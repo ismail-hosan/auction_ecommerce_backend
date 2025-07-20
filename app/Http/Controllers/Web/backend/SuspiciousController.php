@@ -67,8 +67,9 @@ class SuspiciousController extends Controller
                 'status' => $request->status
             ]);
 
-            return redirect()->route('admin.suspicious.list')
-                ->with('success', 'Suspicious created successfully');
+            flash()->success('Suspicious created successfully!');
+            return redirect()->route('admin.suspicious.list');
+                
         } catch (\Exception $e) {
             return redirect()->back()
                 ->with('error', $e->getMessage())

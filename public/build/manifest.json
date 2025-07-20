@@ -9,11 +9,7 @@
     "isEntry": true
   },
   "resources/js/app.js": {
-<<<<<<< HEAD
-    "file": "assets/app-BN8TBDwA.js",
-=======
-    "file": "assets/app-Byxq3S6T.js",
->>>>>>> a631dc49d56ba3b6d325bdb767922dc17bf01137
+    "file": "assets/app-DnPpPC95.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -22,11 +18,7 @@
     ]
   },
   "resources/js/echo.js": {
-<<<<<<< HEAD
-    "file": "assets/echo-BhqS887y.js",
-=======
-    "file": "assets/echo-CCBsylsZ.js",
->>>>>>> a631dc49d56ba3b6d325bdb767922dc17bf01137
+    "file": "assets/echo-CXhuk5jU.js",
     "name": "echo",
     "src": "resources/js/echo.js",
     "isEntry": true,

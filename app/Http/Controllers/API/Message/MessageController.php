@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\API\Message;
 
 use App\Models\User;
@@ -108,7 +109,6 @@ class MessageController extends Controller
             DB::commit();
 
             return $this->success(['message' => $message], "Message sent successfully", 200);
-
         } catch (\Exception $e) {
             DB::rollBack();
             return $this->error([], $e->getMessage(), 500);
@@ -146,8 +146,10 @@ class MessageController extends Controller
                 'messages',
             ])
             ->select('wire_conversations.id')
-            ->firstOrFail();
-
+            ->first();
+        if (! $conversation) {
+            return $this->error([], "Conversation not found", 404);
+        }
         // Mark conversation as read
         $conversation->markAsRead();
 
@@ -269,5 +271,4 @@ class MessageController extends Controller
             'users' => $users->select('id', 'name', 'avatar'),
         ], "Users fetched successfully", 200);
     }
-
 }
