@@ -108,7 +108,7 @@ class User extends Authenticatable implements JWTSubject
      */
    
 
-    public function bookarks(): HasMany
+    public function bookmarks(): HasMany
     {
         return $this->hasMany(BookMark::class);
     }

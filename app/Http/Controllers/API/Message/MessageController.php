@@ -102,7 +102,7 @@ class MessageController extends Controller
             $message = $auth->sendMessageTo($recipient, $sendMessage);
 
             // Broadcast events after successful message creation
-            broadcast(new MessageCustomEvent($message))->toOthers();
+            broadcast(new MessageCustomEvent($message,auth()->id()))->toOthers();
             broadcast(new MessageCreated($message));
             broadcast(new NotifyParticipant($message->conversation->participant($recipient), $message));
 

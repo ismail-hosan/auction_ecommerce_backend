@@ -121,6 +121,7 @@ Route::controller(HomeController::class)->group(function () {
     Route::get('/auctions/popular', [HomeController::class, 'popularAuctions']);
     Route::get('/auctions/running', [HomeController::class, 'runningAuctions']);
     Route::get('/auctions/completed', [HomeController::class, 'completedAuctions']);
+    Route::post('/all/products/filter', [HomeController::class, 'filterProducts']);
 
     // Authenticated Routes
     Route::middleware('auth:api')->group(function () {

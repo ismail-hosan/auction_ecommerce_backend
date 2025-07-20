@@ -12,6 +12,7 @@ use App\Models\SystemSetting;
 use App\Traits\apiresponse;
 use Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\PersonalAccessToken;
 use Tymon\JWTAuth\Exceptions\JWTException;
 use Tymon\JWTAuth\Facades\JWTAuth;
@@ -31,10 +32,33 @@ class HomeController extends Controller
         $systemSetting = SystemSetting::first();
         return $this->success($systemSetting, "Settings fetched successfully", 200);
     }
-    /**
-     * Get Fags
-     * @return JsonResponse
-     */
+
+    public function filterProducts(Request $request)
+    {
+        $query = Product::query()->where('status', 'active');
+
+        if ($request->filled('values') && is_array($request->values)) {
+            $values = $request->input('values');
+
+            // Step 1: Get product_ids from product_properties table
+            $productIds = DB::table('product_properties')
+                ->whereIn('value', $values)
+                ->pluck('product_id')
+                ->unique()
+                ->toArray();
+
+            // Step 2: Filter main products table
+            $query->whereIn('id', $productIds);
+        }
+
+        // Step 3: Load properties and paginate
+        $products = $query->with('properties')->latest()->paginate(24);
+
+        return response()->json([
+            'products' => $products
+        ]);
+    }
+
     public function fags()
     {
         $faqs = FAQ::where('status', 'active')->get();
@@ -161,7 +185,7 @@ class HomeController extends Controller
         }
 
         // Get bookmarked product IDs if authenticated
-        $bookmarkedIds = $user ? $user->bookarks()->pluck('product_id')->toArray() : [];
+        $bookmarkedIds = $user ? $user->bookmarks()->pluck('product_id')->toArray() : [];
 
         // Fetch auctions
         $auctions = Product::with('bids')
@@ -182,11 +206,11 @@ class HomeController extends Controller
         return $this->success($auctions, 'All Auctions', 200);
     }
 
-        // All Active Auctions
+    // All Active Auctions
     public function activeAuctions()
     {
         $auctions = Product::where('type', 'auction')
-        ->where('status', 'active')
+            ->where('status', 'active')
             ->get([
                 'id',
                 'title',
@@ -215,11 +239,18 @@ class HomeController extends Controller
         return $this->success($sales, 'All Sales', 200);
     }
 
-        // All Active Sales
-    public function activeSales()
+    // All Active Sales
+    public function activeSales(Request $request)
     {
+        $user = null;
+        if ($token = $request->bearerToken()) {
+            $user = JWTAuth::setToken($token)->authenticate();
+        }
+        // Get bookmarked product IDs if authenticated
+        $bookmarkedIds = $user ? $user->bookmarks()->pluck('product_id')->toArray() : [];
+
         $sales = Product::where('type', 'sale')
-        ->where('status', 'active')
+            ->where('status', 'active')
             ->get([
                 'id',
                 'title',
@@ -227,7 +258,10 @@ class HomeController extends Controller
                 'description',
                 'images',
                 'auction_end_at',
-            ]);
+            ])->map(function ($sales) use ($bookmarkedIds) {
+                $sales->is_bookmarked = in_array($sales->id, $bookmarkedIds);
+                return $sales;
+            });
 
         return $this->success($sales, 'Active Sales', 200);
     }
