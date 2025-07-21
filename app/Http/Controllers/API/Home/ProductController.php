@@ -97,6 +97,12 @@ class ProductController extends Controller
                 'city',
             ]);
 
+        // Add Bookmark Column
+        $products->getCollection()->transform(function ($product) {
+            $product->bookmark = BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists();
+            return $product;
+        });
+
         $products->transform(function ($product) {
             $product->highest_bid = $product->highest_bid;
             $product->first_image = $product->images[0] ?? null;

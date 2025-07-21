@@ -274,9 +274,6 @@ class MessageController extends Controller
         }
 
         $otherUser = User::find($request->user_id);
-        if ($otherUser->type !== 'seller') {
-            return $this->error([], 'You can only create conversation with seller', 422);
-        }
         if (! $otherUser) {
             return $this->error([], 'User Not found!', 422);
         }
