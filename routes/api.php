@@ -1,21 +1,22 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\API\CmsController;
-use App\Http\Controllers\API\UserController;
-use App\Http\Controllers\API\NewsletterController;
-use App\Http\Controllers\API\Home\ProductController;
+use App\Http\Controllers\API\Home\BannerController;
 use App\Http\Controllers\API\Home\BookMarkController;
 use App\Http\Controllers\API\Home\CategoryController;
-use App\Http\Controllers\API\SuspiciusController as Suspicious;
+use App\Http\Controllers\API\Home\ProductController;
+use App\Http\Controllers\API\Home\SwitchAccountController;
 use App\Http\Controllers\API\Message\MessageController;
+use App\Http\Controllers\API\NewsletterController;
 use App\Http\Controllers\API\Seller\PaymentController;
-use App\Http\Controllers\API\Home\BannerController;
+use App\Http\Controllers\API\Seller\StripeAccountController;
+use App\Http\Controllers\API\SuspiciusController as Suspicious;
 use App\Http\Controllers\API\UserAuthController;
+use App\Http\Controllers\API\UserController;
 use App\Http\Controllers\Web\Frontend\AuctionController;
 use App\Http\Controllers\Web\Frontend\HomeController;
-use App\Http\Controllers\API\Home\SwitchAccountController;
-use App\Http\Controllers\API\Seller\StripeAccountController;
+use App\Http\Middleware\AuthWithoutRestrictionMiddleware;
+use Illuminate\Support\Facades\Route;
 
 Route::controller(UserAuthController::class)->group(function () {
     Route::post('login', 'login');
@@ -78,12 +79,8 @@ Route::group(['middleware' => ['jwt.verify']], function () {
         Route::post('/search', 'searchUsers');
     });
 
-
-
     // Connect Stripe Account into seller account
     Route::get('/stripe/connect', [StripeAccountController::class, 'createConnectedAccount']);
-
-
 
     // Switching User Account
     Route::post('/switch', SwitchAccountController::class);
@@ -141,6 +138,7 @@ Route::controller(CategoryController::class)->group(function () {
     Route::get('/subcategories', 'SubCategory');
     Route::get('/subcategories/{category}', 'SubCategoryByCategory');
     Route::get('/categories/{category}/products', 'categoryByProducts');
+    Route::get('/subcategories/{subCategory}/products', 'subCategoryByProducts')->middleware(AuthWithoutRestrictionMiddleware::class);
 });
 
 // Banner Controller
@@ -154,7 +152,7 @@ Route::controller(BannerController::class)->group(function () {
 
 // Products
 Route::controller(ProductController::class)->prefix('products/')->name('products.')->group(function () {
-    Route::get('/', 'index');
+    Route::get('/', 'index')->middleware(AuthWithoutRestrictionMiddleware::class);
     Route::get('/filter/items', 'filters');
     Route::get('/{slug}', 'details');
 
@@ -177,7 +175,6 @@ Route::prefix('cms/about')->group(function () {
     Route::get('/section-four', [CmsController::class, 'getAboutSectionFour']);
     Route::post('/section-four', [CmsController::class, 'storeAboutSectionFour']);
 });
-
 
 Route::prefix('suspicious')->name('suspicious.')->group(function () {
     // Get all suspicious items

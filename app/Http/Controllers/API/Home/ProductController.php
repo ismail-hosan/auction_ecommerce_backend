@@ -1,8 +1,8 @@
 <?php
-
 namespace App\Http\Controllers\API\Home;
 
 use App\Http\Controllers\Controller;
+use App\Models\BookMark;
 use App\Models\Product;
 use App\Models\ProductProperty;
 use App\Models\SubCategory;
@@ -18,7 +18,7 @@ class ProductController extends Controller
     public function index()
     {
         $products = Product::where('status', 'active')
-            ->with('bids')
+            ->with('bids', 'bookmarks')
             ->select([
                 'id',
                 'title',
@@ -28,13 +28,13 @@ class ProductController extends Controller
                 'bid',
                 'country',
                 'city',
-                'slug'
+                'slug',
             ])
             ->paginate(12);
 
         // Add Bookmark Column
         $products->getCollection()->transform(function ($product) {
-            $product->bookmark = false;
+            $product->bookmark = BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists();
             return $product;
         });
 
@@ -96,6 +96,12 @@ class ProductController extends Controller
                 'country',
                 'city',
             ]);
+
+        // Add Bookmark Column
+        $products->getCollection()->transform(function ($product) {
+            $product->bookmark = BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists();
+            return $product;
+        });
 
         $products->transform(function ($product) {
             $product->highest_bid = $product->highest_bid;

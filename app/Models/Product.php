@@ -110,6 +110,15 @@ class Product extends Model
     // }
 
     /**
+     * Get Product Bookmarks
+     * @return BelongsTo
+     */
+    public function bookmarks()
+    {
+        return $this->belongsTo(BookMark::class);
+    }
+
+    /**
      * Get Bookmart Attribuite
      * @return bolean
      */
