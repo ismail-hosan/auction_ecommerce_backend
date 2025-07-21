@@ -66,6 +66,7 @@ class CategoryController extends Controller
                     'created_at'      => $product->created_at,
                     'highest_bid'     => $product->highest_bid,
                     'first_image'     => $product->first_image,
+                    'bookmark'        => BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists(),
                 ];
             });
 
