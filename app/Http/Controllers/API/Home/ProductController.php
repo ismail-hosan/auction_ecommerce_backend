@@ -32,6 +32,12 @@ class ProductController extends Controller
             ])
             ->paginate(12);
 
+        // Add Bookmark Column
+        $products->getCollection()->transform(function ($product) {
+            $product->bookmark = false;
+            return $product;
+        });
+
         // Map the highest_bid attribute
         $products->getCollection()->transform(function ($product) {
             $product->highest_bid = $product->highest_bid;

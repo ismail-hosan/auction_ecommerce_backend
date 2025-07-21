@@ -177,94 +177,65 @@ class HomeController extends Controller
         return $this->success($popularCategories, 'Products for Popular Categories', 200);
     }
 
-    public function auctions(Request $request)
-    {
-        $user = null;
-        if ($token = $request->bearerToken()) {
-            $user = JWTAuth::setToken($token)->authenticate();
-        }
 
-        // Get bookmarked product IDs if authenticated
-        $bookmarkedIds = $user ? $user->bookmarks()->pluck('product_id')->toArray() : [];
 
-        // Fetch auctions
-        $auctions = Product::with('bids')
-            ->where('type', 'auction')
-            ->get([
-                'id',
-                'title',
-                'slug',
-                'description',
-                'images',
-                'auction_end_at',
-            ])
-            ->map(function ($auction) use ($bookmarkedIds) {
-                $auction->is_bookmarked = in_array($auction->id, $bookmarkedIds);
-                return $auction;
-            });
 
-        return $this->success($auctions, 'All Auctions', 200);
-    }
 
-    // All Active Auctions
-    public function activeAuctions()
-    {
-        $auctions = Product::where('type', 'auction')
-            ->where('status', 'active')
-            ->get([
-                'id',
-                'title',
-                'slug',
-                'description',
-                'images',
-                'auction_end_at',
-            ]);
+// All Auctions
+public function auctions()
+{
+    $auctions = Product::with(['bids', 'user', 'category', 'subcategory'])
+        ->where('type', 'auction')
+        ->withCount('bids')
+        ->orderBy('created_at', 'desc')
+        ->get()
+        ->map(function ($product) {
+            $product->highest_bid = $product->bids->max('amount') ?? $product->starting_price;
+            return $product;
+        });
 
-        return $this->success($auctions, 'Active Auctions', 200);
-    }
+    return $this->success($auctions, 'All Auctions', 200);
+}
 
-    // All Sales
-    public function sales()
-    {
-        $sales = Product::where('type', 'sale')
-            ->get([
-                'id',
-                'title',
-                'slug',
-                'description',
-                'images',
-                'auction_end_at',
-            ]);
+// All Active Auctions
+public function activeAuctions()
+{
+    $auctions = Product::with(['bids', 'user', 'category', 'subcategory'])
+        ->where('type', 'auction')
+        ->where('status', 'active')
+        ->withCount('bids')
+        ->orderBy('auction_end_at', 'asc')
+        ->get()
+        ->map(function ($product) {
+            $product->highest_bid = $product->bids->max('amount') ?? $product->starting_price;
+            return $product;
+        });
 
-        return $this->success($sales, 'All Sales', 200);
-    }
+    return $this->success($auctions, 'Active Auctions', 200);
+}
 
-    // All Active Sales
-    public function activeSales(Request $request)
-    {
-        $user = null;
-        if ($token = $request->bearerToken()) {
-            $user = JWTAuth::setToken($token)->authenticate();
-        }
-        // Get bookmarked product IDs if authenticated
-        $bookmarkedIds = $user ? $user->bookmarks()->pluck('product_id')->toArray() : [];
+// All Sales
+public function sales()
+{
+    $sales = Product::with(['user', 'category', 'subcategory'])
+        ->where('type', 'sale')
+        ->orderBy('created_at', 'desc')
+        ->get();
 
-        $sales = Product::where('type', 'sale')
-            ->where('status', 'active')
-            ->get([
-                'id',
-                'title',
-                'slug',
-                'description',
-                'images',
-                'auction_end_at',
-            ])->map(function ($sales) use ($bookmarkedIds) {
-                $sales->is_bookmarked = in_array($sales->id, $bookmarkedIds);
-                return $sales;
-            });
+    return $this->success($sales, 'All Sales', 200);
+}
 
-        return $this->success($sales, 'Active Sales', 200);
-    }
+// All Active Sales
+public function activeSales()
+{
+    $sales = Product::with(['user', 'category', 'subcategory'])
+        ->where('type', 'sale')
+        ->where('status', 'active')
+        ->orderBy('created_at', 'desc')
+        ->get();
+
+    return $this->success($sales, 'Active Sales', 200);
+}
 
 
     // Seller End ----------------------

@@ -32,10 +32,11 @@ class Product extends Model
      * @return array
      */
     protected $casts = [
-        'images' => 'array',
+        'images'         => 'array',
         'auction_end_at' => 'datetime',
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime',
+        'created_at'     => 'datetime',
+        'updated_at'     => 'datetime',
+        'bookmarked'     => 'boolean',
     ];
 
     /**
@@ -103,21 +104,18 @@ class Product extends Model
         return $this->belongsTo(SubCategory::class, 'sub_category_id');
     }
 
-
     // public function product()
     // {
     //     return $this->belongsTo(Product::class);
     // }
 
-    
     /**
      * Get Bookmart Attribuite
      * @return bolean
      */
-    public function getBookmarkedAttribute()
+    public function getBookmarkedAttribute(): bool
     {
         return $this->bookmarks()->where('user_id', auth()->id())->exists();
     }
-
 
 }
