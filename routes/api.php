@@ -16,6 +16,7 @@ use App\Http\Controllers\Web\Frontend\AuctionController;
 use App\Http\Controllers\Web\Frontend\HomeController;
 use App\Http\Controllers\API\Home\SwitchAccountController;
 use App\Http\Controllers\API\Seller\StripeAccountController;
+use App\Http\Middleware\AuthWithoutRestrictionMiddleware;
 
 Route::controller(UserAuthController::class)->group(function () {
     Route::post('login', 'login');
@@ -154,7 +155,7 @@ Route::controller(BannerController::class)->group(function () {
 
 // Products
 Route::controller(ProductController::class)->prefix('products/')->name('products.')->group(function () {
-    Route::get('/', 'index');
+    Route::get('/', 'index')->middleware(AuthWithoutRestrictionMiddleware::class);
     Route::get('/filter/items', 'filters');
     Route::get('/{slug}', 'details');
 
