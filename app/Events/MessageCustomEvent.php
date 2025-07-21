@@ -47,6 +47,7 @@ class MessageCustomEvent implements ShouldBroadcastNow
             'sendable_type'   => $this->message->sendable_type,
             'sendable'        => optional($this->message->sendable)->toArray() ?? ['name' => 'Unknown'],
             'isMe'            => $this->message->sendable_id == $this->authUserId,
+            'created_at'      => $this->message->created_at,
         ];
     }
 }
