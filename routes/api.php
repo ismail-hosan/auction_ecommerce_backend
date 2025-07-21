@@ -87,7 +87,6 @@ Route::group(['middleware' => ['jwt.verify']], function () {
 
     // Switching User Account
     Route::post('/switch', SwitchAccountController::class);
-
 });
 
 // Home Controller For additional Data
@@ -116,9 +115,13 @@ Route::controller(HomeController::class)->group(function () {
 
     // Public Routes
     Route::get('/auctions', [HomeController::class, 'auctions']);
+    Route::get('/auctions/active', [HomeController::class, 'activeAuctions']);
+    Route::get('/sales', [HomeController::class, 'sales']);
+    Route::get('/sales/active', [HomeController::class, 'activeSales']);
     Route::get('/auctions/popular', [HomeController::class, 'popularAuctions']);
     Route::get('/auctions/running', [HomeController::class, 'runningAuctions']);
     Route::get('/auctions/completed', [HomeController::class, 'completedAuctions']);
+    Route::post('/all/products/filter', [HomeController::class, 'filterProducts']);
 
     // Authenticated Routes
     Route::middleware('auth:api')->group(function () {
@@ -130,7 +133,6 @@ Route::controller(HomeController::class)->group(function () {
     // User-Based Routes (admin or open user profile)
     Route::get('/bids/user/{userId}', [HomeController::class, 'userBids']);
     Route::get('/bids/user/{userId}/won', [HomeController::class, 'userWonBids']);
-
 });
 
 // Category Controller
@@ -154,7 +156,7 @@ Route::controller(BannerController::class)->group(function () {
 Route::controller(ProductController::class)->prefix('products/')->name('products.')->group(function () {
     Route::get('/', 'index');
     Route::get('/filter/items', 'filters');
-    Route::get('/{id}', 'details');
+    Route::get('/{slug}', 'details');
 
     // SubCategory Wise Products
     Route::get('/subcategories/{subCategory}', 'subCategoryWiseProducts');
@@ -175,13 +177,6 @@ Route::prefix('cms/about')->group(function () {
     Route::get('/section-four', [CmsController::class, 'getAboutSectionFour']);
     Route::post('/section-four', [CmsController::class, 'storeAboutSectionFour']);
 });
-
-
-
-
-
-
-
 
 
 Route::prefix('suspicious')->name('suspicious.')->group(function () {

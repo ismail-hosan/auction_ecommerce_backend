@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Events;
 
 use Illuminate\Broadcasting\InteractsWithSockets;
@@ -13,14 +14,20 @@ class MessageCustomEvent implements ShouldBroadcastNow
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
     public $message;
+    protected $authUserId;
 
     /**
      * Create a new event instance.
      */
-    public function __construct($message)
+    public function __construct($message, $authUserId)
     {
-        $this->message = $message; 
-        Log::info('MessageCustomEvent created', ['message_id' => $message->id, 'conversation_id' => $message->conversation_id]);
+        $this->message = $message;
+        $this->authUserId = $authUserId;
+
+        Log::info('MessageCustomEvent created', [
+            'message_id' => $message->id,
+            'conversation_id' => $message->conversation_id,
+        ]);
     }
 
     public function broadcastOn(): array
@@ -35,11 +42,11 @@ class MessageCustomEvent implements ShouldBroadcastNow
         return [
             'id'              => $this->message->id,
             'conversation_id' => $this->message->conversation_id,
-            'content'         => $this->message->body,  
+            'content'         => $this->message->body,
             'sendable_id'     => $this->message->sendable_id,
             'sendable_type'   => $this->message->sendable_type,
             'sendable'        => optional($this->message->sendable)->toArray() ?? ['name' => 'Unknown'],
+            'isMe'            => $this->message->sendable_id == $this->authUserId,
         ];
-
     }
 }
