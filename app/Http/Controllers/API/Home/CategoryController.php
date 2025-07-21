@@ -50,7 +50,6 @@ class CategoryController extends Controller
             ->where('category_id', $category->id)
             ->with(['bids', 'category', 'subcategory'])
             ->orderBy('created_at', 'desc')
-            ->get()
             ->map(function ($product) {
                 return [
                     'id'              => $product->id,
@@ -66,8 +65,17 @@ class CategoryController extends Controller
                     'created_at'      => $product->created_at,
                     'highest_bid'     => $product->highest_bid,
                     'first_image'     => $product->first_image,
+                    'bookmark'        => BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists(),
                 ];
             });
+
+        if (request()->has('type') && request()->type == 'auction') {
+            $products->where('type', 'auction');
+        } else {
+            $products->where('type', 'sale');
+        }
+
+        $products = $products->get();
 
         return $this->success([
             'category' => [
