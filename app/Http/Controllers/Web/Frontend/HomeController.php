@@ -175,6 +175,7 @@ class HomeController extends Controller
                 ->map(function ($product) {
                     $product->highest_bid = $product->highest_bid;
                     $product->first_image = $product->first_image;
+                    $product->bookmark = BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists();
                     return $product;
                 });
         });

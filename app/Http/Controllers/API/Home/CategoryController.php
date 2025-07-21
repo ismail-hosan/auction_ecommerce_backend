@@ -7,7 +7,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\SubCategory;
 use App\Traits\apiresponse;
-use Clue\Redis\Protocol\Model\Request;
+use Illuminate\Support\Facades\Request;
 
 class CategoryController extends Controller
 {
@@ -107,9 +107,9 @@ class CategoryController extends Controller
             ])
             ->limit(10);
 
-        if($request->has('type') && $request->type == 'auction'){
+        if (request()->has('type') && request()->type == 'auction') {
             $products->where('type', 'auction');
-        }else{
+        } else {
             $products->where('type', 'sale');
         }
 
