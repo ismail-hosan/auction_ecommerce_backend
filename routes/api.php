@@ -130,6 +130,10 @@ Route::controller(HomeController::class)->group(function () {
     // User-Based Routes (admin or open user profile)
     Route::get('/bids/user/{userId}', [HomeController::class, 'userBids']);
     Route::get('/bids/user/{userId}/won', [HomeController::class, 'userWonBids']);
+    Route::get('/bids/recent/won', [HomeController::class, 'recentWonBids']);
+    Route::get('/bids/recent/won/with-category', [HomeController::class, 'recentWonBidsWithCategory']);
+    Route::get('/bids/leatest/won/today', [HomeController::class, 'userWonBidsToday']);
+    Route::get('/bids/leatest/won/yesterday', [HomeController::class, 'userWonBidsYesterday']);
 });
 
 // Category Controller
