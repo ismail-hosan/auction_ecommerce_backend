@@ -220,7 +220,7 @@
                                             <span class="timeline-point"></span>
                                             <div class="timeline-event">
                                                 <div class="d-flex justify-content-between align-items-center mb-1">
-                                                    <h6 class="mb-0">{{ $bid->user->name }}</h6>
+                                                    <h6 class="mb-0">{{ $bid->user->name ?? '' }}</h6>
                                                     <span class="text-muted">{{ $bid->created_at->diffForHumans() }}</span>
                                                 </div>
                                                 <p class="mb-0">
