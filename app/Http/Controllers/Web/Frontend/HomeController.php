@@ -8,6 +8,7 @@ use App\Models\FAQ;
 use App\Models\Product;
 use App\Models\ProductBid;
 use App\Models\SystemSetting;
+use App\Models\BookMark;
 use App\Traits\apiresponse;
 use Auth;
 
@@ -24,12 +25,7 @@ class HomeController extends Controller
         $systemSetting = SystemSetting::first();
         return $this->success($systemSetting, "Settings fetched successfully", 200);
     }
-<<<<<<< HEAD
-    /**
-     * Get Fags
-     * @return JsonResponse
-     */
-=======
+
 
     public function filterProducts(Request $request)
     {
@@ -84,7 +80,7 @@ class HomeController extends Controller
         return $this->success($products, 'Filtered Products', 200);
     }
 
->>>>>>> recovery-branch
+
     public function fags()
     {
         $faqs = FAQ::where('status', 'active')->get();
@@ -149,12 +145,8 @@ class HomeController extends Controller
         return $this->success($popularCategories, 'Popular Categories', 200);
     }
 
-<<<<<<< HEAD
 
-
-=======
     // Popular Auctions
->>>>>>> recovery-branch
     public function popularAuctions()
     {
         $popularAuctions = Product::where('status', 'active')
@@ -168,10 +160,6 @@ class HomeController extends Controller
                 'sub_category_id',
                 'title',
                 'images',
-<<<<<<< HEAD
-                'auction_end_at',
-            ]);
-=======
                 'price',
                 'type',
                 'bid',
@@ -197,7 +185,6 @@ class HomeController extends Controller
             return $product;
         });
 
->>>>>>> recovery-branch
         return $this->success($popularAuctions, 'Popular Auctions', 200);
     }
 
@@ -233,13 +220,7 @@ class HomeController extends Controller
         return $this->success($popularCategories, 'Products for Popular Categories', 200);
     }
 
-<<<<<<< HEAD
 
-
-
-
-=======
->>>>>>> recovery-branch
     // All Auctions
     public function auctions()
     {
