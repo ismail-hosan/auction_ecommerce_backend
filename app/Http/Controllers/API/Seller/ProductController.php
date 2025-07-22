@@ -1,7 +1,9 @@
 <?php
+
 namespace App\Http\Controllers\API\Seller;
 
 use App\Models\Product;
+use App\Models\ProductProperty;
 use App\Traits\apiresponse;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
@@ -73,5 +75,22 @@ class ProductController extends Controller
         }
 
         return $this->success($product, 'Product updated successfully');
+    }
+
+    public function propertys()
+    {
+        $propertys = ProductProperty::select(['id', 'title'])
+            ->get()
+            ->unique('title') 
+            ->values(); 
+
+        return $this->success($propertys, 'Product Properties', 200);
+    }
+
+    public function titlePropertys($id)
+    {
+        $propertys = ProductProperty::select(['value'])->find($id); 
+
+        return $this->success($propertys, 'Product Properties', 200);
     }
 }
