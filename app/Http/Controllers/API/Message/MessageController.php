@@ -1,19 +1,20 @@
 <?php
-
 namespace App\Http\Controllers\API\Message;
 
-use App\Models\User;
-use App\Helper\Helper;
-use App\Models\BlockUser;
-use App\Traits\apiresponse;
-use Illuminate\Support\Str;
-use Illuminate\Http\Request;
-use App\Traits\blockusercheck;
 use App\Events\MessageCustomEvent;
-use Illuminate\Support\Facades\DB;
+use App\Helper\Helper;
 use App\Http\Controllers\Controller;
-use Namu\WireChat\Events\MessageCreated;
+use App\Models\BlockUser;
+use App\Models\User;
+use App\Traits\apiresponse;
+use App\Traits\blockusercheck;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use Namu\WireChat\Enums\MessageType;
+use Namu\WireChat\Events\MessageCreated;
 use Namu\WireChat\Events\NotifyParticipant;
 
 class MessageController extends Controller
@@ -60,14 +61,26 @@ class MessageController extends Controller
      */
     public function sendMessage(Request $request)
     {
+        $mediaMimes    = config('wirechat.attachments.media_mimes', []);
+        $fileMimes     = config('wirechat.attachments.file_mimes', []);
+        $maxUploadSize = max(
+            config('wirechat.attachments.media_max_upload_size', 1024),
+            config('wirechat.attachments.file_max_upload_size', 1024)
+        );
+
         $validation = Validator::make($request->all(), [
-            'to_user_id' => 'required|exists:users,id',
-            'message'    => 'required_without:file|string',
-            'file'       => 'required_without:message|file|mimes:png,jpg,jpeg,webp|max:2048',
+            'to_user_id' => ['required', 'exists:users,id'],
+            'message'    => ['required_without:file', 'string'],
+            'file'       => [
+                'required_without:message',
+                'file',
+                'mimes:' . implode(',', array_merge($mediaMimes, $fileMimes)),
+                'max:' . $maxUploadSize,
+            ],
         ]);
 
         if ($validation->fails()) {
-            return $this->error([], $validation->errors(), 422); // Use 422 for validation errors
+            return $this->error([], $validation->errors(), 422);
         }
 
         DB::beginTransaction();
@@ -79,36 +92,68 @@ class MessageController extends Controller
                 return $this->error([], "This user has blocked you.", 403);
             }
 
-            $auth      = auth()->user();
-            $recipient = User::where('id', $request->to_user_id)
-                ->where('id', '!=', $auth->id) // Prevent sending messages to self
-                ->where('status', 'active')    // Ensure user is active
+            $formUser = auth()->user();
+            $toUser   = User::find($request->to_user_id);
+            if (! $toUser || $formUser->id === $toUser->id) {
+                return $this->error([], "Invalid recipient", 404);
+            }
+
+            $conversation = null;
+
+            $conversation = $formUser->conversations()
+                ->whereHas('participants', function ($query) use ($toUser) {
+                    $query->where('participantable_id', $toUser->id);
+                })
                 ->first();
 
-            if (! $recipient) {
-                return $this->error([], 'Recipient not found', 404);
-            }
-            // if ($recipient->type !== 'seller') {
-            //     return $this->error([], 'You can only create conversation with seller', 422);
-            // }
-
-            $sendMessage = $request->message;
-            if ($request->hasFile('file') && $request->file('file')->isValid() && $request->message == null) {
-                $rand        = Str::random(6);
-                $sendMessage = Helper::fileUpload($request->file('file'), 'message', "User-" . $auth->user . "-" . $rand . "-" . time());
+            if (! $conversation) {
+                $conversation = $formUser->createConversationWith($toUser);
             }
 
-            // Use the sendMessageTo method from the Chatable trait
-            $message = $auth->sendMessageTo($recipient, $sendMessage);
+            if (! $conversation->participants->contains('participantable_id', $toUser->id)) {
+                $conversation->addParticipant($toUser);
+            }
+
+            // Handle file or text message
+            if ($request->hasFile('file') && $request->file('file')->isValid()) {
+                $file      = $request->file('file');
+                $extension = $file->getClientOriginalExtension();
+                $size      = $file->getSize();
+                $path      = Helper::fileUpload($file, 'chat/files', auth()->user()->name . time() . $extension);
+
+                $chat = $conversation->messages()->create([
+                    'sendable_type' => get_class($formUser),
+                    'sendable_id'   => $formUser->id,
+                    'type'          => MessageType::ATTACHMENT,
+                ]);
+
+                $chat->attachment()->create([
+                    'file_path'     => $path,
+                    'file_name'     => basename($path),
+                    'original_name' => $file->getClientOriginalName(),
+                    'mime_type'     => $file->getClientMimeType(),
+                    'url'           => Storage::url($path),
+                    'type'          => $extension,
+                    'size'          => $size,
+                ]);
+            } else {
+                $chat = $conversation->messages()->create([
+                    'body'          => $request->message,
+                    'sendable_type' => get_class($formUser),
+                    'sendable_id'   => $formUser->id,
+                    'type'          => MessageType::TEXT,
+                ]);
+            }
 
             // Broadcast events after successful message creation
-            broadcast(new MessageCustomEvent($message,auth()->id()))->toOthers();
-            broadcast(new MessageCreated($message));
-            broadcast(new NotifyParticipant($message->conversation->participant($recipient), $message));
+            broadcast(new MessageCustomEvent($chat, auth()->id()))->toOthers();
+            broadcast(new MessageCreated($chat));
+            $participant = $chat->conversation->participant($toUser);
+            broadcast(new NotifyParticipant($participant, $chat));
 
             DB::commit();
 
-            return $this->success(['message' => $message], "Message sent successfully", 200);
+            return $this->success(['message' => $chat], "Message sent successfully", 200);
         } catch (\Exception $e) {
             DB::rollBack();
             return $this->error([], $e->getMessage(), 500);
@@ -143,7 +188,9 @@ class MessageController extends Controller
                         ->select('participantable_type', 'participantable_id', 'conversation_id')
                         ->with('participantable:id,name,avatar');
                 },
-                'messages',
+                'messages' => function ($query) {
+                    $query->with('attachment');
+                }
             ])
             ->select('wire_conversations.id')
             ->first();
@@ -227,9 +274,6 @@ class MessageController extends Controller
         }
 
         $otherUser = User::find($request->user_id);
-        if ($otherUser->type !== 'seller') {
-            return $this->error([], 'You can only create conversation with seller', 422);
-        }
         if (! $otherUser) {
             return $this->error([], 'User Not found!', 422);
         }
