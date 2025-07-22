@@ -98,13 +98,14 @@ class ProductController extends Controller
         return $this->success($products, 'Products List', 200);
     }
 
-//     public function search(Request $request)
-//     {
-//         $request->validate([
-//             'search' => 'nullable|string|max:255',
-//             'category_id' => 'nullable|exists:categories,id',
-//             'sub_category_id' => 'nullable|exists:sub_categories,id'
-//         ]);
+   
+    //     public function search(Request $request)
+    //     {
+    //         $request->validate([
+    //             'search' => 'nullable|string|max:255',
+    //             'category_id' => 'nullable|exists:categories,id',
+    //             'sub_category_id' => 'nullable|exists:sub_categories,id'
+    //         ]);
 
 //         $query = Product::where('status', 'active')
 //             ->with('bids')
