@@ -9,8 +9,6 @@ use App\Models\Product;
 use App\Models\ProductBid;
 use App\Models\SystemSetting;
 use App\Traits\apiresponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Auth;
 
 class HomeController extends Controller
@@ -26,51 +24,15 @@ class HomeController extends Controller
         $systemSetting = SystemSetting::first();
         return $this->success($systemSetting, "Settings fetched successfully", 200);
     }
-
-         public function filterProducts(Request $request)
-    {
-        $query = Product::query()->where('status', 'active');
-
-        // Check for 'values' query parameter
-        if ($request->has('values') && !empty($request->input('values'))) {
-            $values = explode(',', $request->input('values')); // Split comma-separated values
-
-            // Step 1: Get product_ids from product_properties table
-            $productIds = DB::table('product_properties')
-                ->whereIn('value', $values)
-                ->pluck('product_id')
-                ->unique()
-                ->toArray();
-
-            // Step 2: Filter main products table
-            $query->whereIn('id', $productIds);
-        }
-
-        // Step 3: Load properties and paginate with bookmarks
-        $products = $query->with('properties', 'bookmarks')->latest()->paginate(24);
-
-        // Add bookmark status directly
-        foreach ($products as $product) {
-            $product->bookmark = $product->bookmarks;
-        }
-
-        return response()->json([
-            'products' => $products,
-        ]);
-    }
-
-
     /**
      * Get Fags
      * @return JsonResponse
      */
-   public function fags()
+    public function fags()
     {
         $faqs = FAQ::where('status', 'active')->get();
         return $this->success($faqs, 'Faqs Retrieved Successfully');
     }
-
-
     /**
      * Dynamic Pages
      * @return \Illuminate\Http\Response
@@ -88,7 +50,6 @@ class HomeController extends Controller
             return $this->success($pages, "Pages fetched successfully", 200);
         }
     }
-
     /**
      * Dynamic Pages
      * @return \Illuminate\Http\Response
@@ -116,9 +77,8 @@ class HomeController extends Controller
         ]);
         return $this->success($trendingCategories, 'Trending Categories', 200);
     }
-
     /**
-     * Get popular Categories
+     * Get trending Categories
      * @return \Illuminate\Http\Response
      */
     public function popularCategories()
@@ -132,6 +92,8 @@ class HomeController extends Controller
         return $this->success($popularCategories, 'Popular Categories', 200);
     }
 
+
+
     public function popularAuctions()
     {
         $popularAuctions = Product::where('status', 'active')
@@ -140,7 +102,6 @@ class HomeController extends Controller
             ->whereHas('bids', function ($query) {
                 $query->orderByDesc('amount');
             })
-            ->with('bookmarks')
             ->take(4)
             ->get([
                 'id',
@@ -150,42 +111,37 @@ class HomeController extends Controller
                 'images',
                 'auction_end_at',
             ]);
-
-        // Add bookmark status directly
-        foreach ($popularAuctions as $product) {
-            $product->bookmark = $product->bookmarks;
-        }
-
         return $this->success($popularAuctions, 'Popular Auctions', 200);
     }
 
-     public function popularCategoriesProducts()
+    public function popularCategoriesProducts()
     {
         $popularCategories = Category::where('popular', '1')
             ->where('status', 'active')
-            ->with(['products' => function ($query) {
-                $query->where('status', 'active')
-                    ->with('bids', 'bookmarks')
-                    ->select([
-                        'id',
-                        'title',
-                        'images',
-                        'price',
-                        'type',
-                        'bid',
-                        'country',
-                        'city',
-                    ])
-                    ->limit(5);
-            }])
             ->get(['id', 'title', 'slug', 'image']);
 
-        // Add bookmark status directly
-        foreach ($popularCategories as $category) {
-            foreach ($category->products as $product) {
-                $product->bookmark = $product->bookmarks;
-            }
-        }
+        $popularCategories->each(function ($category) {
+            $category->products = Product::where('status', 'active')
+                ->where('category_id', $category->id)
+                ->with('bids')
+                ->select([
+                    'id',
+                    'title',
+                    'images',
+                    'price',
+                    'type',
+                    'bid',
+                    'country',
+                    'city',
+                ])
+                ->limit(5)
+                ->get()
+                ->map(function ($product) {
+                    $product->highest_bid = $product->highest_bid;
+                    $product->first_image = $product->first_image;
+                    return $product;
+                });
+        });
 
         return $this->success($popularCategories, 'Products for Popular Categories', 200);
     }
@@ -194,73 +150,61 @@ class HomeController extends Controller
 
 
 
+    // All Auctions
     public function auctions()
     {
-        $auctions = Product::with(['bids', 'user', 'category', 'subcategory', 'bookmarks'])
+        $auctions = Product::with(['bids', 'user', 'category', 'subcategory'])
             ->where('type', 'auction')
             ->withCount('bids')
             ->orderBy('created_at', 'desc')
-            ->get();
-
-        // Add bookmark status directly
-        foreach ($auctions as $product) {
-            $product->highest_bid = $product->bids->max('amount') ?? $product->starting_price;
-            $product->bookmark = $product->bookmarks;
-        }
+            ->get()
+            ->map(function ($product) {
+                $product->highest_bid = $product->bids->max('amount') ?? $product->starting_price;
+                return $product;
+            });
 
         return $this->success($auctions, 'All Auctions', 200);
     }
 
+    // All Active Auctions
     public function activeAuctions()
     {
-        $auctions = Product::with(['bids', 'user', 'category', 'subcategory', 'bookmarks'])
+        $auctions = Product::with(['bids', 'user', 'category', 'subcategory'])
             ->where('type', 'auction')
             ->where('status', 'active')
             ->withCount('bids')
             ->orderBy('auction_end_at', 'asc')
-            ->get();
-
-        // Add bookmark status directly
-        foreach ($auctions as $product) {
-            $product->highest_bid = $product->bids->max('amount') ?? $product->starting_price;
-            $product->bookmark = $product->bookmarks;
-        }
+            ->get()
+            ->map(function ($product) {
+                $product->highest_bid = $product->bids->max('amount') ?? $product->starting_price;
+                return $product;
+            });
 
         return $this->success($auctions, 'Active Auctions', 200);
     }
 
-
+    // All Sales
     public function sales()
     {
-        $sales = Product::with(['user', 'category', 'subcategory', 'bookmarks'])
+        $sales = Product::with(['user', 'category', 'subcategory'])
             ->where('type', 'sale')
             ->orderBy('created_at', 'desc')
             ->get();
 
-        // Add bookmark status directly
-        foreach ($sales as $product) {
-            $product->bookmark = $product->bookmarks;
-        }
-
         return $this->success($sales, 'All Sales', 200);
     }
 
+    // All Active Sales
     public function activeSales()
     {
-        $sales = Product::with(['user', 'category', 'subcategory', 'bookmarks'])
+        $sales = Product::with(['user', 'category', 'subcategory'])
             ->where('type', 'sale')
             ->where('status', 'active')
             ->orderBy('created_at', 'desc')
             ->get();
 
-        // Add bookmark status directly
-        foreach ($sales as $product) {
-            $product->bookmark = $product->bookmarks;
-        }
-
         return $this->success($sales, 'Active Sales', 200);
     }
-
 
     // Seller End ----------------------
 
@@ -270,32 +214,19 @@ class HomeController extends Controller
         $userId = Auth::id();
         $won = ProductBid::where('is_winner', true)
             ->where('user_id', $userId)
-            ->with(['user', 'product' => function ($query) {
-                $query->with('bookmarks');
-            }])
+            ->with(['user', 'product'])
             ->get();
-
-        // Add bookmark status directly
-        foreach ($won as $bid) {
-            $bid->product->bookmark = $bid->product->bookmarks->where('user_id', Auth::id())->isNotEmpty();
-        }
 
         return $this->success($won, 'Auth Won Bids', 200);
     }
 
+    // Auth Auction Bid All List (All auctions where the authenticated user placed any bids)
     public function authAuctionBids()
     {
         $userId = Auth::id();
         $bids = ProductBid::where('user_id', $userId)
-            ->with(['product' => function ($query) {
-                $query->with('bookmarks');
-            }])
+            ->with(['product'])
             ->get();
-
-        // Add bookmark status directly
-        foreach ($bids as $bid) {
-            $bid->product->bookmark = $bid->product->bookmarks->where('user_id', Auth::id())->isNotEmpty();
-        }
 
         return $this->success($bids, 'Auth Auction Bids', 200);
     }
@@ -303,8 +234,7 @@ class HomeController extends Controller
     // Running Auctions (Only auctions that have not ended yet)
     public function runningAuctions()
     {
-        $running = Product::with('bookmarks')
-            ->where('type', 'auction')
+        $running = Product::where('type', 'auction')
             ->where('auction_end_at', '>', now())
             ->get([
                 'id',
@@ -315,23 +245,19 @@ class HomeController extends Controller
                 'auction_end_at',
             ]);
 
-        // Add bookmark status directly
-        foreach ($running as $product) {
-            $product->bookmark = $product->bookmarks;
-        }
-
         return $this->success($running, 'Running Auctions', 200);
     }
 
+
+    // Completed Auctions (Only auctions that have ended)
     public function completedAuctions()
     {
-        $completed = Product::with('bookmarks')
-            ->where('type', 'auction')
+        $completed = Product::where('type', 'auction')
             ->where('auction_end_at', '<=', now())
             ->with([
                 'winner' => function ($query) {
                     $query->select('id', 'name', 'email');
-                },
+                }
             ])
             ->get([
                 'id',
@@ -343,10 +269,10 @@ class HomeController extends Controller
                 'winner_id',
             ]);
 
-        // Add bookmark status directly
-        foreach ($completed as $product) {
-            $product->bookmark = $product->bookmarks;
-        }
+        // // Optionally add highest bid information to each product
+        // $completed->each(function ($product) {
+        //     $product->highest_bid = $product->bids()->max('amount');
+        // });
 
         return $this->success($completed, 'Completed Auctions', 200);
     }
@@ -356,50 +282,32 @@ class HomeController extends Controller
     {
         $userId = Auth::id();
         $bids = ProductBid::where('user_id', $userId)
-            ->with(['product' => function ($query) {
-                $query->with('bookmarks');
-            }])
+            ->with(['product'])
             ->orderBy('created_at', 'desc')
             ->get();
-
-        // Add bookmark status directly
-        foreach ($bids as $bid) {
-            $bid->product->bookmark = $bid->product->bookmarks->where('user_id', Auth::id())->isNotEmpty();
-        }
 
         return $this->success($bids, 'My Bids', 200);
     }
 
+    // User End ----------------------
+
+    // user id match with my all bid list
     public function userBids($userId)
     {
         $bids = ProductBid::where('user_id', $userId)
-            ->with(['product' => function ($query) {
-                $query->with('bookmarks');
-            }])
+            ->with(['product'])
             ->orderBy('created_at', 'desc')
             ->get();
-
-        // Add bookmark status directly
-        foreach ($bids as $bid) {
-            $bid->product->bookmark = $bid->product->bookmarks->where('user_id', Auth::id())->isNotEmpty();
-        }
 
         return $this->success($bids, 'User Bids', 200);
     }
 
     // user id match with my all won bid list
-   public function userWonBids()
+    public function userWonBids()
     {
         $won = ProductBid::where('is_winner', true)
-            ->with(['user', 'product' => function ($query) {
-                $query->with('bookmarks');
-            }])
+            ->with(['user', 'product'])
             ->get();
-
-        // Add bookmark status directly
-        foreach ($won as $bid) {
-            $bid->product->bookmark = $bid->product->bookmarks->where('user_id', Auth::id())->isNotEmpty();
-        }
 
         return $this->success($won, 'Won Bids', 200);
     }

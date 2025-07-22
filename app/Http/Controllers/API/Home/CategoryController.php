@@ -2,17 +2,16 @@
 namespace App\Http\Controllers\API\Home;
 
 use App\Http\Controllers\Controller;
+use App\Models\BookMark;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\SubCategory;
 use App\Traits\apiresponse;
 use Illuminate\Support\Facades\Request;
-use Auth;
 
 class CategoryController extends Controller
 {
     use apiresponse;
-
     /**
      * Get All Active Category
      * @return \Illuminate\Http\Response
@@ -44,48 +43,49 @@ class CategoryController extends Controller
         return $this->success($subCat, $category->title . ' Sub Categories Retrieved Successfully');
     }
 
+    // Category By Product
     public function CategoryByProducts(Category $category)
     {
         $products = Product::where('status', 'active')
             ->where('category_id', $category->id)
-            ->with(['bids', 'category', 'subcategory', 'bookmarks'])
+            ->with(['bids', 'category', 'subcategory'])
             ->orderBy('created_at', 'desc')
-            ->get([
-                'id',
-                'title',
-                'images',
-                'price',
-                'type',
-                'bid',
-                'country',
-                'city',
-                'category_id',
-                'sub_category_id',
-                'created_at',
-            ]);
-
-        // Add bookmark status directly
-        foreach ($products as $product) {
-            $product->highest_bid = $product->highest_bid;
-            $product->first_image = $product->first_image;
-            $product->bookmark = $product->bookmarks->where('user_id', Auth::id())->isNotEmpty();
-        }
+            ->map(function ($product) {
+                return [
+                    'id'              => $product->id,
+                    'title'           => $product->title,
+                    'images'          => $product->images,
+                    'price'           => $product->price,
+                    'type'            => $product->type,
+                    'bid'             => $product->bid,
+                    'country'         => $product->country,
+                    'city'            => $product->city,
+                    'category_id'     => $product->category_id,
+                    'sub_category_id' => $product->sub_category_id,
+                    'created_at'      => $product->created_at,
+                    'highest_bid'     => $product->highest_bid,
+                    'first_image'     => $product->first_image,
+                    'bookmark'        => BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists(),
+                ];
+            });
 
         if (request()->has('type') && request()->type == 'auction') {
-            $products = $products->where('type', 'auction');
+            $products->where('type', 'auction');
         } else {
-            $products = $products->where('type', 'sale');
+            $products->where('type', 'sale');
         }
+
+        $products = $products->get();
 
         return $this->success([
             'category' => [
-                'id' => $category->id,
-                'title' => $category->title,
-                'slug' => $category->slug,
-                'image' => $category->image,
+                'id'            => $category->id,
+                'title'         => $category->title,
+                'slug'          => $category->slug,
+                'image'         => $category->image,
                 'subcategories' => $category->subcategories()->select(['id', 'title', 'slug'])->get(),
             ],
-            'products' => $products->values(),
+            'products' => $products,
         ], $category->title . ' Products Retrieved Successfully');
     }
 
@@ -122,15 +122,16 @@ class CategoryController extends Controller
         }
 
         $products = $products->get();
-
-        // Add bookmark status directly
-        foreach ($products as $product) {
-            $product->bookmark = $product->bookmarks->where('user_id', Auth::id())->isNotEmpty();
+        // Add Bookmark Column
+        $products->each(function ($product) {
+            $product->bookmark    = BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists();
             $product->highest_bid = $product->highest_bid;
-        }
+            return $product;
+        });
 
         return $this->success([
             'products' => $products,
         ], $subCategory->title . ' Products Retrieved Successfully');
     }
+
 }
