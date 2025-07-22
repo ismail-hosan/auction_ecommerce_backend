@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Web\Frontend;
 
 use App\Events\BidPlaced;
@@ -42,9 +43,9 @@ class AuctionController extends Controller
 
         // Check Balance
         $balanceCk = $this->balanceCheck($request->amount, $product);
-        if (! $balanceCk || ($balanceCk && $balanceCk['success'] == false)) {
-            return response()->json(['message' => $balanceCk ? $balanceCk->message : 'Insufficient balance'], 400);
-        }
+        // if (! $balanceCk || ($balanceCk && $balanceCk['success'] == false)) {
+        //     return response()->json(['message' => $balanceCk ? $balanceCk->message : 'Insufficient balance'], 400);
+        // }
 
         $bid = $product->bids()->create([
             'user_id' => auth()->id(),
@@ -122,14 +123,48 @@ class AuctionController extends Controller
                     'message' => 'Payment failed.',
                 ];
             }
-
         } catch (\Stripe\Exception\ApiErrorException $e) {
             return [
                 'success' => false,
                 'message' => $e->getMessage(),
             ];
         }
-
     }
 
+
+    /**
+     * Close an auction and assign a winner.
+     *
+     * @param int $auctionId The ID of the auction to close.
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function closeAuction($auctionId)
+    {
+        $auction = Product::findOrFail($auctionId);
+
+        // Check if the auction is still open
+        if ($auction->status === 'closed') {
+            return response()->json(['message' => 'Auction already closed.'], 400);
+        }
+
+        // Find the winning bid
+        $winningBid = ProductBid::where('auction_id', $auctionId)
+            ->orderByDesc('amount')
+            ->first();
+
+        // Set auction status to closed
+        $auction->status = 'closed';
+        $auction->winner_user_id = $winningBid->user_id; // Set winner
+        $auction->save();
+
+        // Create a payment record for the winner
+        Payment::create([
+            'auction_id' => $auction->id,
+            'user_id' => $winningBid->user_id,
+            'amount' => $winningBid->amount,
+            'status' => 'pending', // Payment is pending
+        ]);
+
+        return response()->json(['message' => 'Auction closed, winner assigned.'], 200);
+    }
 }

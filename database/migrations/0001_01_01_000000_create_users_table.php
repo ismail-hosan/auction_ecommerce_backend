@@ -33,6 +33,10 @@ return new class extends Migration
             $table->string('address', 250)->nullable();
             $table->string('phone', 15)->nullable();
 
+            // For Seller (Stripe Account)
+            $table->string('stripe_account_id')->nullable();
+            $table->boolean('onboard_complete')->default(0);
+
             $table->enum('status', ['active', 'inactive'])->default('active');
             $table->boolean('is_admin')->default(0);
             $table->enum('type', ['buyer', 'seller'])->default('buyer');
