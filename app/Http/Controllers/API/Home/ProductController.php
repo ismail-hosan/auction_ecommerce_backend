@@ -44,6 +44,7 @@ class ProductController extends Controller
      * Product Details
      * @praram $id
      * @return \Illuminate\Http\Response
+     *
      */
     public function details($id)
     {

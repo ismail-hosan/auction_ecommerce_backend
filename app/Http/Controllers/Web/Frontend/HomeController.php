@@ -150,61 +150,61 @@ class HomeController extends Controller
 
 
 
-// All Auctions
-public function auctions()
-{
-    $auctions = Product::with(['bids', 'user', 'category', 'subcategory'])
-        ->where('type', 'auction')
-        ->withCount('bids')
-        ->orderBy('created_at', 'desc')
-        ->get()
-        ->map(function ($product) {
-            $product->highest_bid = $product->bids->max('amount') ?? $product->starting_price;
-            return $product;
-        });
+    // All Auctions
+    public function auctions()
+    {
+        $auctions = Product::with(['bids', 'user', 'category', 'subcategory'])
+            ->where('type', 'auction')
+            ->withCount('bids')
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->map(function ($product) {
+                $product->highest_bid = $product->bids->max('amount') ?? $product->starting_price;
+                return $product;
+            });
 
-    return $this->success($auctions, 'All Auctions', 200);
-}
+        return $this->success($auctions, 'All Auctions', 200);
+    }
 
-// All Active Auctions
-public function activeAuctions()
-{
-    $auctions = Product::with(['bids', 'user', 'category', 'subcategory'])
-        ->where('type', 'auction')
-        ->where('status', 'active')
-        ->withCount('bids')
-        ->orderBy('auction_end_at', 'asc')
-        ->get()
-        ->map(function ($product) {
-            $product->highest_bid = $product->bids->max('amount') ?? $product->starting_price;
-            return $product;
-        });
+    // All Active Auctions
+    public function activeAuctions()
+    {
+        $auctions = Product::with(['bids', 'user', 'category', 'subcategory'])
+            ->where('type', 'auction')
+            ->where('status', 'active')
+            ->withCount('bids')
+            ->orderBy('auction_end_at', 'asc')
+            ->get()
+            ->map(function ($product) {
+                $product->highest_bid = $product->bids->max('amount') ?? $product->starting_price;
+                return $product;
+            });
 
-    return $this->success($auctions, 'Active Auctions', 200);
-}
+        return $this->success($auctions, 'Active Auctions', 200);
+    }
 
-// All Sales
-public function sales()
-{
-    $sales = Product::with(['user', 'category', 'subcategory'])
-        ->where('type', 'sale')
-        ->orderBy('created_at', 'desc')
-        ->get();
+    // All Sales
+    public function sales()
+    {
+        $sales = Product::with(['user', 'category', 'subcategory'])
+            ->where('type', 'sale')
+            ->orderBy('created_at', 'desc')
+            ->get();
 
-    return $this->success($sales, 'All Sales', 200);
-}
+        return $this->success($sales, 'All Sales', 200);
+    }
 
-// All Active Sales
-public function activeSales()
-{
-    $sales = Product::with(['user', 'category', 'subcategory'])
-        ->where('type', 'sale')
-        ->where('status', 'active')
-        ->orderBy('created_at', 'desc')
-        ->get();
+    // All Active Sales
+    public function activeSales()
+    {
+        $sales = Product::with(['user', 'category', 'subcategory'])
+            ->where('type', 'sale')
+            ->where('status', 'active')
+            ->orderBy('created_at', 'desc')
+            ->get();
 
-    return $this->success($sales, 'Active Sales', 200);
-}
+        return $this->success($sales, 'Active Sales', 200);
+    }
 
     // Seller End ----------------------
 
