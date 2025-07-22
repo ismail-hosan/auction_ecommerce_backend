@@ -2,7 +2,6 @@
 namespace App\Http\Controllers\Web\Frontend;
 
 use App\Http\Controllers\Controller;
-use App\Models\BookMark;
 use App\Models\Category;
 use App\Models\DynamicPage;
 use App\Models\FAQ;
@@ -11,8 +10,6 @@ use App\Models\ProductBid;
 use App\Models\SystemSetting;
 use App\Traits\apiresponse;
 use Auth;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class HomeController extends Controller
 {
@@ -27,39 +24,10 @@ class HomeController extends Controller
         $systemSetting = SystemSetting::first();
         return $this->success($systemSetting, "Settings fetched successfully", 200);
     }
-
-    public function filterProducts(Request $request)
-    {
-        $query = Product::query()->where('status', 'active');
-
-        if ($request->filled('values') && is_array($request->values)) {
-            $values = $request->input('values');
-
-            // Step 1: Get product_ids from product_properties table
-            $productIds = DB::table('product_properties')
-                ->whereIn('value', $values)
-                ->pluck('product_id')
-                ->unique()
-                ->toArray();
-
-            // Step 2: Filter main products table
-            $query->whereIn('id', $productIds);
-        }
-
-        // Step 3: Load properties and paginate
-        $products = $query->with('properties')->latest()->paginate(24);
-
-        // Add Bookmark Column
-        $products->getCollection()->transform(function ($product) {
-            $product->bookmark = BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists();
-            return $product;
-        });
-
-        return response()->json([
-            'products' => $products,
-        ]);
-    }
-
+    /**
+     * Get Fags
+     * @return JsonResponse
+     */
     public function fags()
     {
         $faqs = FAQ::where('status', 'active')->get();
@@ -124,6 +92,8 @@ class HomeController extends Controller
         return $this->success($popularCategories, 'Popular Categories', 200);
     }
 
+
+
     public function popularAuctions()
     {
         $popularAuctions = Product::where('status', 'active')
@@ -141,12 +111,6 @@ class HomeController extends Controller
                 'images',
                 'auction_end_at',
             ]);
-        // Add Bookmark Column
-        $popularAuctions->getCollection()->transform(function ($product) {
-            $product->bookmark = BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists();
-            return $product;
-        });
-
         return $this->success($popularAuctions, 'Popular Auctions', 200);
     }
 
@@ -175,7 +139,6 @@ class HomeController extends Controller
                 ->map(function ($product) {
                     $product->highest_bid = $product->highest_bid;
                     $product->first_image = $product->first_image;
-                    $product->bookmark = BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists();
                     return $product;
                 });
         });
@@ -183,7 +146,11 @@ class HomeController extends Controller
         return $this->success($popularCategories, 'Products for Popular Categories', 200);
     }
 
-// All Auctions
+
+
+
+
+    // All Auctions
     public function auctions()
     {
         $auctions = Product::with(['bids', 'user', 'category', 'subcategory'])
@@ -199,7 +166,7 @@ class HomeController extends Controller
         return $this->success($auctions, 'All Auctions', 200);
     }
 
-// All Active Auctions
+    // All Active Auctions
     public function activeAuctions()
     {
         $auctions = Product::with(['bids', 'user', 'category', 'subcategory'])
@@ -216,7 +183,7 @@ class HomeController extends Controller
         return $this->success($auctions, 'Active Auctions', 200);
     }
 
-// All Sales
+    // All Sales
     public function sales()
     {
         $sales = Product::with(['user', 'category', 'subcategory'])
@@ -227,7 +194,7 @@ class HomeController extends Controller
         return $this->success($sales, 'All Sales', 200);
     }
 
-// All Active Sales
+    // All Active Sales
     public function activeSales()
     {
         $sales = Product::with(['user', 'category', 'subcategory'])
@@ -245,7 +212,7 @@ class HomeController extends Controller
     public function authWonBids()
     {
         $userId = Auth::id();
-        $won    = ProductBid::where('is_winner', true)
+        $won = ProductBid::where('is_winner', true)
             ->where('user_id', $userId)
             ->with(['user', 'product'])
             ->get();
@@ -257,7 +224,7 @@ class HomeController extends Controller
     public function authAuctionBids()
     {
         $userId = Auth::id();
-        $bids   = ProductBid::where('user_id', $userId)
+        $bids = ProductBid::where('user_id', $userId)
             ->with(['product'])
             ->get();
 
@@ -281,6 +248,7 @@ class HomeController extends Controller
         return $this->success($running, 'Running Auctions', 200);
     }
 
+
     // Completed Auctions (Only auctions that have ended)
     public function completedAuctions()
     {
@@ -289,7 +257,7 @@ class HomeController extends Controller
             ->with([
                 'winner' => function ($query) {
                     $query->select('id', 'name', 'email');
-                },
+                }
             ])
             ->get([
                 'id',
@@ -313,7 +281,7 @@ class HomeController extends Controller
     public function authBids()
     {
         $userId = Auth::id();
-        $bids   = ProductBid::where('user_id', $userId)
+        $bids = ProductBid::where('user_id', $userId)
             ->with(['product'])
             ->orderBy('created_at', 'desc')
             ->get();
@@ -343,4 +311,5 @@ class HomeController extends Controller
 
         return $this->success($won, 'Won Bids', 200);
     }
+
 }
