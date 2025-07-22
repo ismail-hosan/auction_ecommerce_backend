@@ -100,6 +100,7 @@ class ProductController extends Controller
         return $this->success($products, 'Products List', 200);
     }
 
+   
     //     public function search(Request $request)
     //     {
     //         $request->validate([

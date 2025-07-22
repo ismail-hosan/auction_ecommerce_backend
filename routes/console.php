@@ -15,10 +15,5 @@ Artisan::command('auction:close', function () {
     
     $auctions = Product::where('type', 'auction')->where('auction_end_at', '<', now())->where('status', 'active')->get();
     Log::info("Auctions to close: " . $auctions);
-
-    
-    
     
 })->purpose('Close Auction')->hourly();
-
-

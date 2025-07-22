@@ -8,6 +8,8 @@ Route::controller(ProductController::class)->prefix('product/')->name('product.'
     Route::get('/', 'index');
     Route::post('/', 'store');
     Route::post('/{id}', 'update');
+    Route::get('/all/propertys', 'propertys');
+    Route::get('/propertys/{id}', 'titlePropertys');
 });
 
 

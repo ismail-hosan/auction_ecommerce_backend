@@ -194,5 +194,4 @@ Route::prefix('suspicious')->name('suspicious.')->group(function () {
 
     // Delete suspicious item
     Route::delete('/{id}', [Suspicious::class, 'destroy'])->name('destroy');
-
 });
