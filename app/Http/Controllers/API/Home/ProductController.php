@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\ProductProperty;
 use App\Models\SubCategory;
 use App\Traits\apiresponse;
+use Auth;
 
 class ProductController extends Controller
 {
@@ -47,18 +48,24 @@ class ProductController extends Controller
 
         return $this->success($products, 'Products List', 200);
     }
+/**
+ * Product Details
+ * @param $slug
+ * @return \Illuminate\Http\Response
+ */
+public function details($slug)
+{
+    $product = Product::with(['bids', 'properties', 'bookmarks'])
+        ->where('slug', $slug)
+        ->firstOrFail();
 
-    /**
-     * Product Details
-     * @praram $id
-     * @return \Illuminate\Http\Response
-     *
-     */
-    public function details($slug)
-    {
-        $product = Product::with(['bids', 'properties'])->where('slug', $slug)->first();
-        return $this->success($product, 'Product Details', 200);
-    }
+    // Add Bookmark Column
+    $product->bookmark = BookMark::where('product_id', $product->id)
+        ->where('user_id', auth()->id())
+        ->exists();
+
+    return $this->success($product, 'Product Details', 200);
+}
 
     /**
      * Get Filter Item
@@ -98,8 +105,10 @@ class ProductController extends Controller
                 'city',
             ]);
 
+            
+
         // Add Bookmark Column
-        $products->getCollection()->transform(function ($product) {
+        $products->transform(function ($product) {
             $product->bookmark = BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists();
             return $product;
         });
