@@ -1,18 +1,18 @@
 <?php
 namespace App\Http\Controllers\Web\Frontend;
 
-use App\Http\Controllers\Controller;
-use App\Models\BookMark;
-use App\Models\Category;
-use App\Models\DynamicPage;
+use Auth;
 use App\Models\FAQ;
 use App\Models\Product;
+use App\Models\BookMark;
+use App\Models\Category;
 use App\Models\ProductBid;
-use App\Models\SystemSetting;
+use App\Models\DynamicPage;
 use App\Traits\apiresponse;
-use Auth;
+use App\Models\SystemSetting;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Request;
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Validator;
 
 class HomeController extends Controller
@@ -206,9 +206,6 @@ class HomeController extends Controller
                 ->exists();
             $product->highest_bid = $product->bids->max('amount') ?? ($product->type === 'auction' ? $product->starting_price : null);
             $product->first_image = $product->images[0] ?? null;
-            // unset($product->bids); // Remove bids relationship
-            // Optionally unset properties if not needed in response
-            // unset($product->properties);
             return $product;
         });
 
