@@ -120,6 +120,11 @@ class MessageController extends Controller
             if (! $conversation->participants->contains('participantable_id', $toUser->id)) {
                 $conversation->addParticipant($toUser);
             }
+            $chat = $conversation->messages()->create([
+                'sendable_type' => get_class($formUser),
+                'sendable_id'   => $formUser->id,
+                'type'          => MessageType::ATTACHMENT,
+            ]);
 
             // Handle file or text message
             if ($request->hasFile('files') && count($request->file('files')) > 0) {
@@ -127,12 +132,6 @@ class MessageController extends Controller
                     $extension = $file->getClientOriginalExtension();
                     $size      = $file->getSize();
                     $path      = Helper::fileUpload($file, 'chat/files', auth()->user()->name . time() . $extension);
-
-                    $chat = $conversation->messages()->create([
-                        'sendable_type' => get_class($formUser),
-                        'sendable_id'   => $formUser->id,
-                        'type'          => MessageType::ATTACHMENT,
-                    ]);
 
                     $chat->attachment()->create([
                         'file_path'     => $path,
