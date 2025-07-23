@@ -562,64 +562,83 @@ class HomeController extends Controller
      *
      * @return JsonResponse
      */
-    public function recentWonBidsWithCategory()
-    {
-        $wonBids = ProductBid::where('is_winner', true)
-            ->where('user_id', Auth::id())
-            ->where('created_at', '>=', now()->subDays(7))
-            ->with([
-                'user' => fn($query) => $query->select('id', 'name'),
-                'product' => fn($query) => $query->select('id', 'title', 'images', 'price', 'slug', 'category_id')
-                    ->with(['category' => fn($query) => $query->select('id', 'title')])
-            ])
-            ->orderBy('created_at', 'desc')
-            ->paginate(12);
-
-        $wonBids->getCollection()->transform(function ($bid) {
-            $categoryId = $bid->product->category_id;
-            $otherProducts = Product::where('category_id', $categoryId)
-                ->where('id', '!=', $bid->product_id)
-                ->select('id', 'title', 'images', 'price', 'slug')
-                ->with(['bids' => fn($query) => $query->select('product_id', 'amount')->orderBy('amount', 'desc')->first()])
-                ->take(5)
-                ->get()
-                ->map(function ($product) {
-                    return [
-                        'id' => $product->id,
-                        'title' => $product->title,
-                        'first_image' => $product->first_image,
-                        'price' => $product->price,
-                        'slug' => $product->slug,
-                        'bookmark' => $product->bookmarked,
-                        'highest_bid' => $product->bids->isEmpty() ? null : $product->bids->first()->amount
-                    ];
-                });
-
-            return [
-                'bid_id' => $bid->id,
-                'user' => [
-                    'id' => $bid->user->id,
-                    'name' => $bid->user->name
-                ],
-                'product' => [
-                    'id' => $bid->product->id,
-                    'title' => $bid->product->title,
-                    'first_image' => $bid->product->first_image,
-                    'price' => $bid->product->price,
-                    'slug' => $bid->product->slug,
-                    'bookmark' => $bid->product->bookmarked,
-                    'highest_bid' => $bid->amount
-                ],
-                'category' => [
-                    'id' => $bid->product->category->id,
-                    'title' => $bid->product->category->title
-                ],
-                'other_products' => $otherProducts
-            ];
-        });
-
-        return $this->success($wonBids, 'Recent Won Bids with Category and Other Products', 200);
+public function recentWonBidsWithCategory()
+{
+    // Ensure user is authenticated
+    if (!Auth::check()) {
+        return $this->error('User not authenticated', 401);
     }
+
+    $wonBids = ProductBid::where('is_winner', true)
+        ->where('user_id', Auth::id())
+        ->where('created_at', '>=', now()->subDays(7))
+        ->with([
+            'user' => fn($query) => $query->select('id', 'name'),
+            'product' => fn($query) => $query->select('id', 'title', 'images', 'price', 'slug', 'category_id')
+                ->with(['category' => fn($query) => $query->select('id', 'title')])
+        ])
+        ->orderBy('created_at', 'desc')
+        ->paginate(12);
+
+    if ($wonBids->isEmpty()) {
+        return $this->success($wonBids, 'No recent won bids found', 200);
+    }
+
+    $transformedBids = [];
+    foreach ($wonBids->getCollection() as $bid) {
+        // Skip if product or category is missing
+        if (!$bid->product || !$bid->product->category) {
+            continue;
+        }
+
+        $otherProducts = [];
+        $relatedProducts = Product::where('category_id', $bid->product->category_id)
+            ->where('id', '!=', $bid->product_id)
+            ->select('id', 'title', 'images', 'price', 'slug')
+            ->with(['bids' => fn($query) => $query->select('product_id', 'amount')->orderBy('amount', 'desc')->take(1)])
+            ->take(5)
+            ->get();
+
+        foreach ($relatedProducts as $product) {
+            $otherProducts[] = [
+                'id' => $product->id,
+                'title' => $product->title,
+                'first_image' => is_array($product->images) && !empty($product->images) ? $product->images[0] : null,
+                'price' => $product->price,
+                'slug' => $product->slug,
+                'bookmark' => auth()->check() && $product->bookmarked,
+                'highest_bid' => $product->bids->isEmpty() ? null : $product->bids->first()->amount
+            ];
+        }
+
+        $transformedBids[] = [
+            'bid_id' => $bid->id,
+            'user' => [
+                'id' => $bid->user->id,
+                'name' => $bid->user->name
+            ],
+            'product' => [
+                'id' => $bid->product->id,
+                'title' => $bid->product->title,
+                'first_image' => is_array($bid->product->images) && !empty($bid->product->images) ? $bid->product->images[0] : null,
+                'price' => $bid->product->price,
+                'slug' => $bid->product->slug,
+                'bookmark' => auth()->check() && $bid->product->bookmarked,
+                'highest_bid' => $bid->amount
+            ],
+            'category' => [
+                'id' => $bid->product->category->id,
+                'title' => $bid->product->category->title
+            ],
+            'other_products' => $otherProducts
+        ];
+    }
+
+    // Replace the collection with transformed data
+    $wonBids->setCollection(collect($transformedBids));
+
+    return $this->success($wonBids, 'Recent Won Bids with Category and Other Products', 200);
+}
 
     /**
      * Get bids won by users today.
