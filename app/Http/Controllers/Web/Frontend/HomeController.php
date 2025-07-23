@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Web\Frontend;
 
 use App\Http\Controllers\Controller;
@@ -11,6 +12,7 @@ use App\Models\SystemSetting;
 use App\Models\BookMark;
 use App\Traits\apiresponse;
 use Auth;
+use Illuminate\Support\Facades\DB;
 
 class HomeController extends Controller
 {
@@ -29,54 +31,69 @@ class HomeController extends Controller
 
     public function filterProducts(Request $request)
     {
-        $query = Product::query()->where('status', 'active')
-            ->select([
-                'id',
-                'category_id',
-                'sub_category_id',
-                'title',
-                'images',
-                'price',
-                'type',
-                'bid',
-                'country',
-                'city',
-                'slug',
-                'ship_within',
-                'country',
-                'city',
-                'address',
-            ])
-            ->with(['bids', 'properties']);
+        // Validate Request 
+        $validate = Validator::make($request->all(), [
+            'values'    => 'nullable|array',
+            'subcat_id' => 'nullable|array',
+            'min'       => 'nullable|numeric',
+            'max'       => 'nullable|numeric',
+        ]);
 
         if ($validate->fails()) {
             return $this->error($validate->errors(), "Validation Error", 400);
         }
 
-        // Get product_ids from product_properties table
-        $productIds = DB::table('product_properties')
-            ->whereIn('value', $request->values)
-            ->pluck('product_id')
-            ->unique()
-            ->toArray();
-        // Filter main products table
-        $query->whereIn('id', $productIds);
+        // Build Base Query
+        $query = Product::with('properties')
+            ->where('status', 'active');
 
-        // Load products with pagination
+        // Filter by Product Properties
+        if (! empty($request->values)) {
+            $productIds = DB::table('product_properties')
+                ->whereIn('value', $request->values)
+                ->pluck('product_id')
+                ->unique()
+                ->toArray();
+
+            if (count($productIds) === 0) {
+                // No matching product_ids, short-circuit with empty response
+                return $this->error([], 'product not found');
+            }
+
+            $query->whereIn('id', $productIds);
+        }
+
+        //  Filter by Subcategory
+        if (! empty($request->subcat_id)) {
+            $query->whereIn('sub_category_id', $request->subcat_id);
+        }
+
+        // Filter by Min and Max (on both price and starting_price)
+        if ($request->filled('min') && $request->filled('max')) {
+            $min = $request->min;
+            $max = $request->max;
+
+            $query->where(function ($q) use ($min, $max) {
+                $q->whereBetween('price', [$min, $max])
+                    ->orWhereBetween('starting_price', [$min, $max]);
+            });
+        }
+
+        // Paginate and Fetch
         $products = $query->latest()->paginate(12);
 
-        $products->getCollection()->transform(function ($product) {
-            $product->bookmark = BookMark::where('product_id', $product->id)
-                ->exists();
-            $product->highest_bid = $product->bids->max('amount') ?? ($product->type === 'auction' ? $product->starting_price : null);
-            $product->first_image = $product->images[0] ?? null;
-            // unset($product->bids); // Remove bids relationship
-            // Optionally unset properties if not needed in response
-            // unset($product->properties);
+        // Add Bookmark Status Efficiently
+        $bookmarkedIds = BookMark::where('user_id', auth()->id())
+            ->whereIn('product_id', $products->pluck('id'))
+            ->pluck('product_id')
+            ->toArray();
+
+        $products->getCollection()->transform(function ($product) use ($bookmarkedIds) {
+            $product->bookmark = in_array($product->id, $bookmarkedIds);
             return $product;
         });
 
-        return $this->success($products, 'Filtered Products', 200);
+        return $this->success($products, "Products fetched successfully", 200);
     }
 
     /**
@@ -547,7 +564,7 @@ class HomeController extends Controller
         return $this->success($won, 'Recent Won Bids', 200);
     }
 
-/**
+    /**
      * Get recently won bids for the authenticated user with product category and other products in the same category.
      *
      * @return JsonResponse
@@ -640,5 +657,4 @@ class HomeController extends Controller
 
         return $this->success($won, 'Won Bids Yesterday', 200);
     }
-
 }

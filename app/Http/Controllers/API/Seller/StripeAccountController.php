@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\API\Seller;
 
 use App\Helper\Helper;
@@ -52,6 +53,11 @@ class StripeAccountController extends Controller
                 $account = \Stripe\Account::retrieve($auth->stripe_account_id);
             }
 
+            // Check if account is fully connected
+            if ($account->charges_enabled && $account->payouts_enabled) {
+                $loginLink = \Stripe\Account::createLoginLink($account->id);
+                return $this->success(['dashboard_url'=> $loginLink->url], 'Stripe account is fully connected.', 200);
+            }
             $accountLink = \Stripe\AccountLink::create([
                 'account'     => $account->id,
                 'refresh_url' => route('stripe.refresh', ['userId' => $auth->id]),
@@ -65,7 +71,6 @@ class StripeAccountController extends Controller
                 'onboarding_url'    => $accountLink->url,
             ];
             return $this->success($data, 'Stripe account created successfully', 200);
-
         } catch (ApiErrorException $e) {
             return $this->error([], 'Stripe API Error: ' . $e->getMessage(), 500);
         } catch (\Exception $e) {
@@ -139,7 +144,6 @@ class StripeAccountController extends Controller
 
             // Redirect the doctor to the Stripe Express Dashboard
             return $this->success($data, 'Stripe account dashboard.');
-
         } catch (\Exception $e) {
             return $this->error([], $e->getMessage(), 500);
         }
@@ -267,7 +271,6 @@ class StripeAccountController extends Controller
 
             // Send the total balance for the current month
             return $this->sendResponse($data, 'Monthly earnings retrieved successfully.');
-
         } catch (\Exception $e) {
             return $this->sendError('Error fetching payouts: ' . $e->getMessage(), [], 500);
         }

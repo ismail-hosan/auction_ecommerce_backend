@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\API\CheckoutController;
 use App\Http\Controllers\API\CmsController;
 use App\Http\Controllers\API\Home\BannerController;
 use App\Http\Controllers\API\Home\BookMarkController;
@@ -13,10 +14,12 @@ use App\Http\Controllers\API\Seller\StripeAccountController;
 use App\Http\Controllers\API\SuspiciusController as Suspicious;
 use App\Http\Controllers\API\UserAuthController;
 use App\Http\Controllers\API\UserController;
+use App\Http\Controllers\API\WebhookController;
 use App\Http\Controllers\Web\Frontend\AuctionController;
 use App\Http\Controllers\Web\Frontend\HomeController;
 use App\Http\Middleware\AuthWithoutRestrictionMiddleware;
 use Illuminate\Support\Facades\Route;
+use Pusher\Webhook;
 
 Route::controller(UserAuthController::class)->group(function () {
     Route::post('login', 'login');
@@ -33,6 +36,11 @@ Route::controller(UserAuthController::class)->group(function () {
     // Google Login
     Route::post('google/login', 'googleLogin');
 });
+
+Route::get('onboading/payment/success', [CheckoutController::class, 'success1'])->name('onboading.payment.success');
+Route::get('onboading/payment/error', [CheckoutController::class, 'error1'])->name('onboading.payment.error');
+
+Route::post('stripewebhooks',[WebhookController::class,'handle']);
 
 Route::group(['middleware' => ['jwt.verify']], function () {
     Route::post('logout', [UserAuthController::class, 'logout']);
@@ -53,6 +61,11 @@ Route::group(['middleware' => ['jwt.verify']], function () {
     Route::post('stripe/card/add', [PaymentController::class, 'addMethodToCustomer']);
     Route::get('/stripe/payment/methods', [PaymentController::class, 'getCustomerPaymentMethods']);
     Route::delete('/stripe/payment/methods/{paymentMethodID}', [PaymentController::class, 'removeCustomerPaymentMethod']);
+
+
+    // Stripe Payment onboading
+    Route::post('stripe/onboading', [CheckoutController::class, 'store']);
+
 
     // Bookmark
     Route::controller(BookMarkController::class)->prefix('bookmark/')->name('bookmark.')->group(function () {
@@ -118,7 +131,7 @@ Route::controller(HomeController::class)->group(function () {
     Route::get('/auctions/popular',  'popularAuctions');
     Route::get('/auctions/running', 'runningAuctions');
     Route::get('/auctions/completed', 'completedAuctions');
-    Route::get('/all/products/filter', 'filterProducts'); // all/products/filter?values=red,small
+    Route::post('/all/products/filter', 'filterProducts'); // all/products/filter?values=red,small
 
     // Searching Api
     Route::post('/products/search', [HomeController::class, 'searchProducts']);
