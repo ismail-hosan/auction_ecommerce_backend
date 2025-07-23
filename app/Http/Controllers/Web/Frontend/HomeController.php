@@ -79,6 +79,15 @@ class HomeController extends Controller
         return $this->success($products, 'Filtered Products', 200);
     }
 
+    /**
+     * Get Country From Productaa
+     * @return \Illuminate\Http\Response
+     */
+    public function getCountryFromProduct()
+    {
+        $product = Product::where('status', 'active')->get()->pluck('country')->unique()->toArray();
+        return $this->success($product, "Country fetched successfully", 200);
+    }
 
     public function fags()
     {
@@ -143,13 +152,7 @@ class HomeController extends Controller
                 'sub_category_id',
                 'title',
                 'images',
-<<<<<<< HEAD
                 'auction_end_at',
-            ]);
-        // Add Bookmark Column
-        $popularAuctions->each(function ($product) {
-            $product->bookmark = BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists();
-=======
                 'price',
                 'type',
                 'bid',
@@ -172,7 +175,6 @@ class HomeController extends Controller
             $product->highest_bid = $product->bids->max('amount') ?? $product->starting_price;
             $product->first_image = $product->first_image;
             // unset($product->bids); // Remove bids relationship
->>>>>>> 7ca30553707b5178e10454327f04657b3798016a
             return $product;
         });
 
@@ -204,10 +206,7 @@ class HomeController extends Controller
                 ->map(function ($product) {
                     $product->highest_bid = $product->highest_bid;
                     $product->first_image = $product->first_image;
-<<<<<<< HEAD
                     $product->bookmark    = BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists();
-=======
->>>>>>> 7ca30553707b5178e10454327f04657b3798016a
                     return $product;
                 });
         });
