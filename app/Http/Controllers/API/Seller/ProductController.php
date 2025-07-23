@@ -87,9 +87,9 @@ class ProductController extends Controller
         return $this->success($propertys, 'Product Properties', 200);
     }
 
-    public function titlePropertys($id)
+    public function titlePropertys($title)
     {
-        $propertys = ProductProperty::select(['value'])->find($id); 
+        $propertys = ProductProperty::select(['value'])->where('title', $title)->get()->unique('value')->values(); 
 
         return $this->success($propertys, 'Product Properties', 200);
     }

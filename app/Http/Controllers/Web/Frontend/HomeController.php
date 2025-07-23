@@ -69,23 +69,7 @@ class HomeController extends Controller
      * Dynamic Pages
      * @return \Illuminate\Http\Response
      */
-    public function dynamicPages()
-    {
-        $pages = DynamicPage::get([
-            'id',
-            'page_title',
-            'page_slug',
-        ]);
-        if (empty($pages)) {
-            return $this->error(null, "Pages not found", 404);
-        } else {
-            return $this->success($pages, "Pages fetched successfully", 200);
-        }
-    }
-    /**
-     * Dynamic Pages
-     * @return \Illuminate\Http\Response
-     */
+
     public function dynamicPage($slug)
     {
         $page = DynamicPage::where('page_slug', $slug)->first();
