@@ -120,6 +120,8 @@ Route::controller(HomeController::class)->group(function () {
     Route::get('/auctions/completed', [HomeController::class, 'completedAuctions']);
     Route::post('/all/products/filter', [HomeController::class, 'filterProducts']);
 
+    Route::post('/all/products/auction/filter', [HomeController::class, 'filterProductsForAuction']);
+
     // Searching Api
     Route::post('/products/search', [HomeController::class, 'searchProducts']);
 

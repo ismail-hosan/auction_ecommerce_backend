@@ -96,6 +96,74 @@ class HomeController extends Controller
         return response()->json(['products' => $products]);
     }
 
+    public function filterProductsForAuction(Request $request)
+    {
+        // Step 1: Validate Request
+        $validate = Validator::make($request->all(), [
+            'values'    => 'required|array',
+            'subcat_id' => 'nullable|array',
+            'min'       => 'nullable|numeric',
+            'max'       => 'nullable|numeric',
+        ]);
+
+        if ($validate->fails()) {
+            return $this->error($validate->errors(), "Validation Error", 400);
+        }
+
+        // Step 2: Build Base Query
+        $query = Product::with('properties')
+            ->where('status', 'active')
+            ->where('type', 'auction');
+
+        // Step 3: Filter by Product Properties
+        if (! empty($request->values)) {
+            $productIds = DB::table('product_properties')
+                ->whereIn('value', $request->values)
+                ->pluck('product_id')
+                ->unique()
+                ->toArray();
+
+            if (count($productIds) === 0) {
+                // No matching product_ids, short-circuit with empty response
+                return response()->json(['products' => []]);
+            }
+
+            $query->whereIn('id', $productIds);
+        }
+
+        // Step 4: Filter by Subcategory
+        if (! empty($request->subcat_id)) {
+            $query->whereIn('sub_category_id', $request->subcat_id);
+        }
+
+        // Step 5: Filter by Min and Max (on both price and starting_price)
+        if ($request->filled('min') && $request->filled('max')) {
+            $min = $request->min;
+            $max = $request->max;
+
+            $query->where(function ($q) use ($min, $max) {
+                $q->whereBetween('price', [$min, $max])
+                    ->orWhereBetween('starting_price', [$min, $max]);
+            });
+        }
+
+        // Step 6: Paginate and Fetch
+        $products = $query->latest()->paginate(24);
+
+        // Step 7: Add Bookmark Status Efficiently
+        $bookmarkedIds = BookMark::where('user_id', auth()->id())
+            ->whereIn('product_id', $products->pluck('id'))
+            ->pluck('product_id')
+            ->toArray();
+
+        $products->getCollection()->transform(function ($product) use ($bookmarkedIds) {
+            $product->bookmark = in_array($product->id, $bookmarkedIds);
+            return $product;
+        });
+
+        return response()->json(['products' => $products]);
+    }
+
     /**
      * Searching Products
      * @return \Illuminate\Http\Response
