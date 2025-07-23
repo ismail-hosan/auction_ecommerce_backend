@@ -1,16 +1,20 @@
 <?php
 namespace App\Http\Controllers\Web\Frontend;
 
-use App\Http\Controllers\Controller;
-use App\Models\Category;
-use App\Models\DynamicPage;
 use App\Models\FAQ;
 use App\Models\Product;
-use App\Models\ProductBid;
-use App\Models\SystemSetting;
 use App\Models\BookMark;
+use App\Models\Category;
+use App\Models\ProductBid;
+use App\Models\DynamicPage;
 use App\Traits\apiresponse;
-use Auth;
+use Illuminate\Http\Request;
+use App\Models\SystemSetting;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Auth;
+
 
 class HomeController extends Controller
 {
@@ -28,57 +32,71 @@ class HomeController extends Controller
 
 
     public function filterProducts(Request $request)
-    {
-        $query = Product::query()->where('status', 'active')
-            ->select([
-                'id',
-                'category_id',
-                'sub_category_id',
-                'title',
-                'images',
-                'price',
-                'type',
-                'bid',
-                'country',
-                'city',
-                'slug',
-                'ship_within',
-                'country',
-                'city',
-                'address',
-            ])
-            ->with(['bids', 'properties']);
+{
+    // Step 1: Validate Request
+    $validate = Validator::make($request->all(), [
+        'values'     => 'required|array',
+        'subcat_id'  => 'nullable|array',
+        'min'        => 'nullable|numeric',
+        'max'        => 'nullable|numeric',
+    ]);
 
-        if ($request->filled('values') && is_array($request->values)) {
-            $values = $request->input('values');
+    if ($validate->fails()) {
+        return $this->error($validate->errors(), "Validation Error", 400);
+    }
 
-            // Get product_ids from product_properties table
-            $productIds = DB::table('product_properties')
-                ->whereIn('value', $values)
-                ->pluck('product_id')
-                ->unique()
-                ->toArray();
+    // Step 2: Build Base Query
+    $query = Product::with('properties')
+        ->where('status', 'active');
 
-            // Filter main products table
-            $query->whereIn('id', $productIds);
+    // Step 3: Filter by Product Properties
+    if (!empty($request->values)) {
+        $productIds = DB::table('product_properties')
+            ->whereIn('value', $request->values)
+            ->pluck('product_id')
+            ->unique()
+            ->toArray();
+
+        if (count($productIds) === 0) {
+            // No matching product_ids, short-circuit with empty response
+            return response()->json(['products' => []]);
         }
 
-        // Load products with pagination
-        $products = $query->latest()->paginate(12);
-
-        $products->getCollection()->transform(function ($product) {
-            $product->bookmark = BookMark::where('product_id', $product->id)
-                ->exists();
-            $product->highest_bid = $product->bids->max('amount') ?? ($product->type === 'auction' ? $product->starting_price : null);
-            $product->first_image = $product->images[0] ?? null;
-            // unset($product->bids); // Remove bids relationship
-            // Optionally unset properties if not needed in response
-            // unset($product->properties);
-            return $product;
-        });
-
-        return $this->success($products, 'Filtered Products', 200);
+        $query->whereIn('id', $productIds);
     }
+
+    // Step 4: Filter by Subcategory
+    if (!empty($request->subcat_id)) {
+        $query->whereIn('sub_category_id', $request->subcat_id);
+    }
+
+    // Step 5: Filter by Min and Max (on both price and starting_price)
+    if ($request->filled('min') && $request->filled('max')) {
+        $min = $request->min;
+        $max = $request->max;
+
+        $query->where(function ($q) use ($min, $max) {
+            $q->whereBetween('price', [$min, $max])
+              ->orWhereBetween('starting_price', [$min, $max]);
+        });
+    }
+
+    // Step 6: Paginate and Fetch
+    $products = $query->latest()->paginate(24);
+
+    // Step 7: Add Bookmark Status Efficiently
+    $bookmarkedIds = BookMark::where('user_id', auth()->id())
+        ->whereIn('product_id', $products->pluck('id'))
+        ->pluck('product_id')
+        ->toArray();
+
+    $products->getCollection()->transform(function ($product) use ($bookmarkedIds) {
+        $product->bookmark = in_array($product->id, $bookmarkedIds);
+        return $product;
+    });
+
+    return response()->json(['products' => $products]);
+}
 
 
     public function fags()
@@ -90,23 +108,7 @@ class HomeController extends Controller
      * Dynamic Pages
      * @return \Illuminate\Http\Response
      */
-    public function dynamicPages()
-    {
-        $pages = DynamicPage::get([
-            'id',
-            'page_title',
-            'page_slug',
-        ]);
-        if (empty($pages)) {
-            return $this->error(null, "Pages not found", 404);
-        } else {
-            return $this->success($pages, "Pages fetched successfully", 200);
-        }
-    }
-    /**
-     * Dynamic Pages
-     * @return \Illuminate\Http\Response
-     */
+
     public function dynamicPage($slug)
     {
         $page = DynamicPage::where('page_slug', $slug)->first();
@@ -160,28 +162,11 @@ class HomeController extends Controller
                 'sub_category_id',
                 'title',
                 'images',
-                'price',
-                'type',
-                'bid',
-                'country',
-                'city',
-                'slug',
-                'ship_within',
-                'country',
-                'city',
-                'address',
-            ])
-            ->orderByDesc('bids_count') // Order by bid count for popularity
-            ->withCount('bids')
-            ->take(4)
-            ->get();
-
-        $popularAuctions->transform(function ($product) {
-            $product->bookmark = BookMark::where('product_id', $product->id)
-                ->exists();
-            $product->highest_bid = $product->bids->max('amount') ?? $product->starting_price;
-            $product->first_image = $product->first_image;
-            // unset($product->bids); // Remove bids relationship
+                'auction_end_at',
+            ]);
+        // Add Bookmark Column
+        $popularAuctions->each(function ($product) {
+            $product->bookmark = BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists();
             return $product;
         });
 
@@ -213,6 +198,7 @@ class HomeController extends Controller
                 ->map(function ($product) {
                     $product->highest_bid = $product->highest_bid;
                     $product->first_image = $product->first_image;
+                    $product->bookmark    = BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists();
                     return $product;
                 });
         });
@@ -384,91 +370,121 @@ class HomeController extends Controller
         return $this->success($bids, 'Auth Auction Bids', 200);
     }
 
-    // Running Auctions (Only auctions that have not ended yet)
-    public function runningAuctions()
-    {
-        $running = Product::where('type', 'auction')
-            ->where('status', 'active')
-            ->where('auction_end_at', '>', now())
-            ->with('bids')
-            ->select([
-                'id',
-                'category_id',
-                'sub_category_id',
-                'title',
-                'images',
-                'price',
-                'type',
-                'bid',
-                'country',
-                'city',
-                'slug',
-                'ship_within',
-                'country',
-                'city',
-                'address',
-                'auction_end_at',
-            ])
-            ->orderBy('auction_end_at', 'asc') // Order by end date
-            ->paginate(12);
 
-        $running->getCollection()->transform(function ($product) {
-            $product->bookmark = BookMark::where('product_id', $product->id)
-                ->exists();
-            $product->highest_bid = $product->bids->max('amount') ?? $product->starting_price;
-            $product->first_image = $product->first_image;
-            // unset($product->bids); // Remove bids relationship
-            return $product;
-        });
+// Running Auctions (Only auctions that have not ended yet, for authenticated user)
+public function runningAuctions()
+{
+    $user = Auth::user();
 
-        return $this->success($running, 'Running Auctions', 200);
+    if (!$user) {
+        return $this->error('Unauthorized', 401);
     }
 
+    $running = Product::where('type', 'auction')
+        ->where('status', 'active')
+        ->where('auction_end_at', '>', now())
+        ->where(function ($query) use ($user) {
+            $query->where('user_id', $user->id) // Auctions created by the user
+                  ->orWhereHas('bids', function ($query) use ($user) {
+                      $query->where('user_id', $user->id); // Auctions the user bid on
+                  });
+        })
+        ->with('bids')
+        ->select([
+            'id',
+            'category_id',
+            'sub_category_id',
+            'title',
+            'images',
+            'price',
+            'type',
+            'bid',
+            'country',
+            'city',
+            'slug',
+            'ship_within',
+            'country',
+            'city',
+            'address',
+            'auction_end_at',
+            'starting_price',
+        ])
+        ->orderBy('auction_end_at', 'asc')
+        ->paginate(12);
 
-    // Completed Auctions (Only auctions that have ended)
-    public function completedAuctions()
-    {
-        $completed = Product::where('type', 'auction')
-            ->where('auction_end_at', '<=', now())
-            ->with([
-                'bids',
-                'winner' => function ($query) {
-                    $query->select('id', 'name', 'email');
-                }
-            ])
-            ->select([
-                'id',
-                'category_id',
-                'sub_category_id',
-                'title',
-                'images',
-                'price',
-                'type',
-                'bid',
-                'country',
-                'city',
-                'slug',
-                'winner_id',
-                'ship_within',
-                'country',
-                'city',
-                'address',
-                'auction_end_at',
-            ])
-            ->orderBy('auction_end_at', 'desc') // Order by end date
-            ->paginate(12);
+    $running->getCollection()->transform(function ($product) {
+        $product->bookmark = BookMark::where('product_id', $product->id)
+            ->where('user_id', Auth::id())
+            ->exists();
+        $product->highest_bid = $product->bids->max('amount') ?? $product->starting_price;
+        $product->first_image = $product->first_image;
+        // unset($product->bids); // Remove bids relationship
+        return $product;
+    });
 
-        $completed->getCollection()->transform(function ($product) {
-            $product->bookmark = BookMark::where('product_id', $product->id)
-                ->exists();
-            $product->highest_bid = $product->bids->max('amount') ?? $product->starting_price;
-            $product->first_image = $product->first_image;
-            // unset($product->bids); // Remove bids relationship
-            return $product;
-        });
+    return $this->success($running, 'Running Auctions', 200);
+}
 
-        return $this->success($completed, 'Completed Auctions', 200);
+// Completed Auctions (Only auctions that have ended, for authenticated user)
+public function completedAuctions()
+{
+    $user = Auth::user();
+
+    if (!$user) {
+        return $this->error('Unauthorized', 401);
     }
+
+    $completed = Product::where('type', 'auction')
+        ->where('auction_end_at', '<=', now())
+        ->where(function ($query) use ($user) {
+            $query->where('user_id', $user->id) // Auctions created by the user
+                  ->orWhereHas('bids', function ($query) use ($user) {
+                      $query->where('user_id', $user->id); // Auctions the user bid on
+                  })
+                  ->orWhere('winner_id', $user->id); // Auctions the user won
+        })
+        ->with([
+            'bids',
+            'winner' => function ($query) {
+                $query->select('id', 'name', 'email');
+            }
+        ])
+        ->select([
+            'id',
+            'category_id',
+            'sub_category_id',
+            'title',
+            'images',
+            'price',
+            'type',
+            'bid',
+            'country',
+            'city',
+            'slug',
+            'winner_id',
+            'ship_within',
+            'country',
+            'city',
+            'address',
+            'auction_end_at',
+            'starting_price',
+
+        ])
+        ->orderBy('auction_end_at', 'desc')
+        ->paginate(12);
+
+    $completed->getCollection()->transform(function ($product) {
+        $product->bookmark = BookMark::where('product_id', $product->id)
+            ->where('user_id', Auth::id())
+            ->exists();
+        $product->highest_bid = $product->bids->max('amount') ?? $product->starting_price;
+        $product->first_image = $product->first_image;
+        // unset($product->bids); // Remove bids relationship
+        return $product;
+    });
+
+    return $this->success($completed, 'Completed Auctions', 200);
+}
 
     // Auth bids (Latest bids by authenticated user)
     public function authBids()

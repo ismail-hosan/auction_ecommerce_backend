@@ -109,11 +109,15 @@ class ProductService
         ];
 
         if ($request->type == 'auction') {
+            $vali['price'] = 0;
+            $vali['care_guide'] = '';
             $vali['starting_price'] = $request->starting_price;
             $vali['auction_end_at'] = $request->auction_end_at;
         } else {
             $vali['price'] = $request->price;
             $vali['care_guide'] = $request->care_guide;
+            $vali['starting_price'] = 0;
+            $vali['auction_end_at'] = '';
         }
 
         return $vali;
