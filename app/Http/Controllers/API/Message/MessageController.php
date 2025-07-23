@@ -70,10 +70,17 @@ class MessageController extends Controller
 
         $validation = Validator::make($request->all(), [
             'to_user_id' => ['required', 'exists:users,id'],
-            'message'    => ['required_without:file', 'string'],
-            'file'       => [
+            'message'    => ['required_without:files', 'string'],
+            'files'      => [
                 'required_without:message',
+                'nullable',
+                'array',
+                'max:10',
+            ],
+
+            'files.*'    => [
                 'file',
+                'required_without:message',
                 'mimes:' . implode(',', array_merge($mediaMimes, $fileMimes)),
                 'max:' . $maxUploadSize,
             ],
@@ -115,27 +122,28 @@ class MessageController extends Controller
             }
 
             // Handle file or text message
-            if ($request->hasFile('file') && $request->file('file')->isValid()) {
-                $file      = $request->file('file');
-                $extension = $file->getClientOriginalExtension();
-                $size      = $file->getSize();
-                $path      = Helper::fileUpload($file, 'chat/files', auth()->user()->name . time() . $extension);
+            if ($request->hasFile('files') && count($request->file('files')) > 0) {
+                foreach ($request->file('files') as $file) {
+                    $extension = $file->getClientOriginalExtension();
+                    $size      = $file->getSize();
+                    $path      = Helper::fileUpload($file, 'chat/files', auth()->user()->name . time() . $extension);
 
-                $chat = $conversation->messages()->create([
-                    'sendable_type' => get_class($formUser),
-                    'sendable_id'   => $formUser->id,
-                    'type'          => MessageType::ATTACHMENT,
-                ]);
+                    $chat = $conversation->messages()->create([
+                        'sendable_type' => get_class($formUser),
+                        'sendable_id'   => $formUser->id,
+                        'type'          => MessageType::ATTACHMENT,
+                    ]);
 
-                $chat->attachment()->create([
-                    'file_path'     => $path,
-                    'file_name'     => basename($path),
-                    'original_name' => $file->getClientOriginalName(),
-                    'mime_type'     => $file->getClientMimeType(),
-                    'url'           => Storage::url($path),
-                    'type'          => $extension,
-                    'size'          => $size,
-                ]);
+                    $chat->attachment()->create([
+                        'file_path'     => $path,
+                        'file_name'     => basename($path),
+                        'original_name' => $file->getClientOriginalName(),
+                        'mime_type'     => $file->getClientMimeType(),
+                        'url'           => Storage::url($path),
+                        'type'          => $extension,
+                        'size'          => $size,
+                    ]);
+                }
             } else {
                 $chat = $conversation->messages()->create([
                     'body'          => $request->message,
