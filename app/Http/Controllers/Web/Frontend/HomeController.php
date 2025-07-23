@@ -172,7 +172,7 @@ class HomeController extends Controller
     public function searchProducts(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'q'       => 'required|string',
+            'q'       => 'nullable|string',
             'cat'     => 'nullable|string',
             'country' => 'nullable|string',
         ]);
