@@ -1,18 +1,18 @@
 <?php
 namespace App\Http\Controllers\Web\Frontend;
 
-use Auth;
-use App\Models\FAQ;
-use App\Models\Product;
+use App\Http\Controllers\Controller;
 use App\Models\BookMark;
 use App\Models\Category;
-use App\Models\ProductBid;
 use App\Models\DynamicPage;
-use App\Traits\apiresponse;
-use Illuminate\Http\Request;
+use App\Models\FAQ;
+use App\Models\Product;
+use App\Models\ProductBid;
 use App\Models\SystemSetting;
+use App\Traits\apiresponse;
+use Auth;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Validator;
 
 class HomeController extends Controller
@@ -30,72 +30,115 @@ class HomeController extends Controller
     }
 
     public function filterProducts(Request $request)
-{
-    // Step 1: Validate Request
-    $validate = Validator::make($request->all(), [
-        'values'     => 'required|array',
-        'subcat_id'  => 'nullable|array',
-        'min'        => 'nullable|numeric',
-        'max'        => 'nullable|numeric',
-    ]);
+    {
+        // Step 1: Validate Request
+        $validate = Validator::make($request->all(), [
+            'values'    => 'required|array',
+            'subcat_id' => 'nullable|array',
+            'min'       => 'nullable|numeric',
+            'max'       => 'nullable|numeric',
+        ]);
 
-    if ($validate->fails()) {
-        return $this->error($validate->errors(), "Validation Error", 400);
-    }
-
-    // Step 2: Build Base Query
-    $query = Product::with('properties')
-        ->where('status', 'active');
-
-    // Step 3: Filter by Product Properties
-    if (!empty($request->values)) {
-        $productIds = DB::table('product_properties')
-            ->whereIn('value', $request->values)
-            ->pluck('product_id')
-            ->unique()
-            ->toArray();
-
-        if (count($productIds) === 0) {
-            // No matching product_ids, short-circuit with empty response
-            return response()->json(['products' => []]);
+        if ($validate->fails()) {
+            return $this->error($validate->errors(), "Validation Error", 400);
         }
 
-        $query->whereIn('id', $productIds);
-    }
+        // Step 2: Build Base Query
+        $query = Product::with('properties')
+            ->where('status', 'active');
 
-    // Step 4: Filter by Subcategory
-    if (!empty($request->subcat_id)) {
-        $query->whereIn('sub_category_id', $request->subcat_id);
-    }
+        // Step 3: Filter by Product Properties
+        if (! empty($request->values)) {
+            $productIds = DB::table('product_properties')
+                ->whereIn('value', $request->values)
+                ->pluck('product_id')
+                ->unique()
+                ->toArray();
 
-    // Step 5: Filter by Min and Max (on both price and starting_price)
-    if ($request->filled('min') && $request->filled('max')) {
-        $min = $request->min;
-        $max = $request->max;
+            if (count($productIds) === 0) {
+                // No matching product_ids, short-circuit with empty response
+                return response()->json(['products' => []]);
+            }
 
-        $query->where(function ($q) use ($min, $max) {
-            $q->whereBetween('price', [$min, $max])
-              ->orWhereBetween('starting_price', [$min, $max]);
+            $query->whereIn('id', $productIds);
+        }
+
+        // Step 4: Filter by Subcategory
+        if (! empty($request->subcat_id)) {
+            $query->whereIn('sub_category_id', $request->subcat_id);
+        }
+
+        // Step 5: Filter by Min and Max (on both price and starting_price)
+        if ($request->filled('min') && $request->filled('max')) {
+            $min = $request->min;
+            $max = $request->max;
+
+            $query->where(function ($q) use ($min, $max) {
+                $q->whereBetween('price', [$min, $max])
+                    ->orWhereBetween('starting_price', [$min, $max]);
+            });
+        }
+
+        // Step 6: Paginate and Fetch
+        $products = $query->latest()->paginate(24);
+
+        // Step 7: Add Bookmark Status Efficiently
+        $bookmarkedIds = BookMark::where('user_id', auth()->id())
+            ->whereIn('product_id', $products->pluck('id'))
+            ->pluck('product_id')
+            ->toArray();
+
+        $products->getCollection()->transform(function ($product) use ($bookmarkedIds) {
+            $product->bookmark = in_array($product->id, $bookmarkedIds);
+            return $product;
         });
+
+        return response()->json(['products' => $products]);
     }
 
-    // Step 6: Paginate and Fetch
-    $products = $query->latest()->paginate(24);
+    /**
+     * Searching Products
+     * @return \Illuminate\Http\Response
+     */
+    public function searchProducts(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'q'   => 'required|string',
+            'cat' => 'nullable|string',
+        ]);
 
-    // Step 7: Add Bookmark Status Efficiently
-    $bookmarkedIds = BookMark::where('user_id', auth()->id())
-        ->whereIn('product_id', $products->pluck('id'))
-        ->pluck('product_id')
-        ->toArray();
+        if ($validator->fails()) {
+            return $this->error($validator->errors(), "Validation Error", 400);
+        }
 
-    $products->getCollection()->transform(function ($product) use ($bookmarkedIds) {
-        $product->bookmark = in_array($product->id, $bookmarkedIds);
-        return $product;
-    });
+        $products = Product::query()
+            ->where('status', 'active');
 
-    return response()->json(['products' => $products]);
-}
+        if ($request->filled('cat')) {
+            $products->where('category_id', $request->cat)
+                ->orWhere('sub_category_id', $request->cat);
+        }
 
+        $products = $products->where(function ($query) use ($request) {
+            $query->where('title', 'like', '%' . $request->q . '%')
+                ->orWhere('description', 'like', '%' . $request->q . '%');
+        });
+
+        $products = $products->latest()->paginate(24);
+
+        // Add Bookmark Column
+        $products->getCollection()->transform(function ($product) {
+            $product->bookmark = BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists();
+            return $product;
+        });
+
+        if ($products->isEmpty()) {
+            return $this->error(null, "No products found", 404);
+        } else {
+            return $this->success($products, "Products fetched successfully", 200);
+        }
+
+    }
 
     public function fags()
     {

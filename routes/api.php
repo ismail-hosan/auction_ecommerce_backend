@@ -120,6 +120,9 @@ Route::controller(HomeController::class)->group(function () {
     Route::get('/auctions/completed', [HomeController::class, 'completedAuctions']);
     Route::post('/all/products/filter', [HomeController::class, 'filterProducts']);
 
+    // Searching Api
+    Route::post('/products/search', [HomeController::class, 'searchProducts']);
+
     // Authenticated Routes
     Route::middleware('auth:api')->group(function () {
         Route::get('/bids/auth/won', [HomeController::class, 'authWonBids']);
