@@ -105,6 +105,7 @@ class HomeController extends Controller
         $validator = Validator::make($request->all(), [
             'q'   => 'required|string',
             'cat' => 'nullable|string',
+            'country' => 'nullable|string',
         ]);
 
         if ($validator->fails()) {
@@ -117,6 +118,10 @@ class HomeController extends Controller
         if ($request->filled('cat')) {
             $products->where('category_id', $request->cat)
                 ->orWhere('sub_category_id', $request->cat);
+        }
+
+        if ($request->filled('country')) {
+            $products->where('country', $request->country);
         }
 
         $products = $products->where(function ($query) use ($request) {
