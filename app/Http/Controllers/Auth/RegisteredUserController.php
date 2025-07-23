@@ -22,11 +22,11 @@ class RegisteredUserController extends Controller
     public function create(): View | RedirectResponse
     {
         $setting = SystemSetting::first();
-        if($setting?->registration === 'off'){
+        if ($setting?->registration === 'off') {
             return view('backend.layout.error.notfound');
-        }elseif($setting?->registration === 'on'){
+        } elseif ($setting?->registration === 'on') {
             return view('auth.register');
-        }else{
+        } else {
             return redirect()->back()->with('t-error', 'Registration is disabled');
         }
     }
@@ -44,17 +44,28 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        $user = User::create([
-            'name'     => $request->name,
-            'email'    => $request->email,
-            'phone'    => '01' . rand(3, 9) . rand(10000000, 99999999),
-            'password' => Hash::make($request->password),
-        ]);
+        // Check if the email belongs to a banned user
+        if (User::where('email', $request->email)->where('is_banned', true)->exists()) {
+            return redirect()->back()->with('t-error', 'This email is associated with a banned account.')->withInput();
+        }
 
-        event(new Registered($user));
+        try {
+            $user = User::create([
+                'name'     => $request->name,
+                'email'    => $request->email,
+                'phone'    => '01' . rand(3, 9) . rand(10000000, 99999999),
+                'password' => Hash::make($request->password),
+                'status'   => 'active',
+                'is_banned' => false,
+            ]);
 
-        Auth::login($user);
+            event(new Registered($user));
 
-        return redirect(route('dashboard', absolute: false));
+            Auth::login($user);
+
+            return redirect(route('dashboard', absolute: false))->with('success', 'Registration successful!');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('t-error', 'Registration failed: ' . $e->getMessage())->withInput();
+        }
     }
 }
