@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\API\Home;
 
 use App\Http\Controllers\Controller;
@@ -32,16 +33,19 @@ class ProductController extends Controller
             ])
             ->paginate(12);
 
-        // Add Bookmark Column
-        $products->getCollection()->transform(function ($product) {
-            $product->bookmark = BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists();
-            return $product;
-        });
+        $userId = auth()->id();
 
-        // Map the highest_bid attribute
-        $products->getCollection()->transform(function ($product) {
+        $products->getCollection()->transform(function ($product) use ($userId) {
+            $product->bookmark = BookMark::where('product_id', $product->id)
+                ->where('user_id', $userId)
+                ->exists();
+
+            // Optional: only if you need these custom attributes
             $product->highest_bid = $product->highest_bid;
             $product->first_image = $product->first_image;
+            // Remove relationship if present (extra safety)
+            unset($product->bookmarks);
+
             return $product;
         });
 
@@ -111,6 +115,7 @@ class ProductController extends Controller
 
         return $this->success($products, 'Products List', 200);
     }
+
 
     //     public function search(Request $request)
     //     {
