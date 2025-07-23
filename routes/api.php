@@ -123,6 +123,9 @@ Route::controller(HomeController::class)->group(function () {
     // Searching Api
     Route::post('/products/search', [HomeController::class, 'searchProducts']);
 
+    // Get All Country from Product
+    Route::get('/countries', [HomeController::class, 'getCountryFromProduct']);
+
     // Authenticated Routes
     Route::middleware('auth:api')->group(function () {
         Route::get('/bids/auth/won', [HomeController::class, 'authWonBids']);
