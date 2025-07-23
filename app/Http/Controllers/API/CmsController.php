@@ -266,6 +266,7 @@ class CmsController extends Controller
         return $this->success([
             'title' => $data->title,
             'sub_title' => $data->sub_title,
+            'image' => $data->image ? url($data->image) : null,
             'description' => $data->description ? strip_tags($data->description) : null,
             'button_text' => $data->button_text,
         ], 'About Section Two Data Retrieved Successfully!', 200);
@@ -287,6 +288,7 @@ class CmsController extends Controller
         return $this->success([
             'title' => $data->title,
             'sub_title' => $data->sub_title,
+            'image' => $data->image ? url($data->image) : null,
             'description' => $data->description ? strip_tags($data->description) : null,
             'button_text' => $data->button_text,
         ], 'About Section Three Data Retrieved Successfully!', 200);
@@ -308,6 +310,7 @@ class CmsController extends Controller
         return $this->success([
             'title' => $data->title,
             'sub_title' => $data->sub_title,
+            'image' => $data->image ? url($data->image) : null,
             'description' => $data->description ? strip_tags($data->description) : null,
             'button_text' => $data->button_text,
         ], 'About Section Four Data Retrieved Successfully!', 200);

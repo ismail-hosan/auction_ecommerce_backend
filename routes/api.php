@@ -111,14 +111,14 @@ Route::controller(HomeController::class)->group(function () {
     Route::get('/categories/popular/products', 'popularCategoriesProducts');
 
     // Public Routes
-    Route::get('/auctions', [HomeController::class, 'auctions']);
-    Route::get('/auctions/active', [HomeController::class, 'activeAuctions']);
-    Route::get('/sales', [HomeController::class, 'sales']);
-    Route::get('/sales/active', [HomeController::class, 'activeSales']);
-    Route::get('/auctions/popular', [HomeController::class, 'popularAuctions']);
-    Route::get('/auctions/running', [HomeController::class, 'runningAuctions']);
-    Route::get('/auctions/completed', [HomeController::class, 'completedAuctions']);
-    Route::post('/all/products/filter', [HomeController::class, 'filterProducts']);
+    Route::get('/auctions', 'auctions');
+    Route::get('/auctions/active', 'activeAuctions');
+    Route::get('/sales', 'sales');
+    Route::get('/sales/active', 'activeSales');
+    Route::get('/auctions/popular',  'popularAuctions');
+    Route::get('/auctions/running', 'runningAuctions');
+    Route::get('/auctions/completed', 'completedAuctions');
+    Route::get('/all/products/filter', 'filterProducts'); // all/products/filter?values=red,small
 
     // Searching Api
     Route::post('/products/search', [HomeController::class, 'searchProducts']);
@@ -136,6 +136,10 @@ Route::controller(HomeController::class)->group(function () {
     // User-Based Routes (admin or open user profile)
     Route::get('/bids/user/{userId}', [HomeController::class, 'userBids']);
     Route::get('/bids/user/{userId}/won', [HomeController::class, 'userWonBids']);
+    Route::get('/bids/recent/won', [HomeController::class, 'recentWonBids']);
+    Route::get('/bids/recent/won/with-category', [HomeController::class, 'recentWonBidsWithCategory']);
+    Route::get('/bids/leatest/won/today', [HomeController::class, 'userWonBidsToday']);
+    Route::get('/bids/leatest/won/yesterday', [HomeController::class, 'userWonBidsYesterday']);
 });
 
 // Category Controller
@@ -159,8 +163,8 @@ Route::controller(BannerController::class)->group(function () {
 // Products
 Route::controller(ProductController::class)->prefix('products/')->name('products.')->group(function () {
     Route::get('/', 'index')->middleware(AuthWithoutRestrictionMiddleware::class);
-    Route::get('/filter/items', 'filters');
     Route::get('/{slug}', 'details');
+    Route::get('/filter/items', 'filters');
 
     // SubCategory Wise Products
     Route::get('/subcategories/{subCategory}', 'subCategoryWiseProducts');
