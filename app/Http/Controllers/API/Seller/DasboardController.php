@@ -62,8 +62,7 @@ class DasboardController extends Controller
             ->orderByDesc('max_bid')
             ->with('user') // assuming ProductBid has `user()` relationship
             ->limit(5)
-            ->get()
-            ->pluck('user');
+            ->get();
 
         
         // Earning Performance
