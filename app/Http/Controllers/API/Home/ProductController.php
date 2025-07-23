@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API\Home;
 use App\Http\Controllers\Controller;
 use App\Models\BookMark;
 use App\Models\Product;
+use App\Models\BookMark;
 use App\Models\ProductProperty;
 use App\Models\SubCategory;
 use App\Traits\apiresponse;
@@ -29,6 +30,7 @@ class ProductController extends Controller
                 'bid',
                 'country',
                 'city',
+                'auction_end_at',
             ])
             ->paginate(12);
 
@@ -78,6 +80,7 @@ public function details($slug)
                 'country',
                 'city',
                 'slug',
+                'auction_end_at',
             ])
             ->firstOrFail();
 
@@ -126,6 +129,7 @@ public function details($slug)
                 'country',
                 'city',
                 'slug',
+                'auction_end_at'
             ])
             ->paginate(12);
 
