@@ -102,7 +102,7 @@ class HomeController extends Controller
     {
         // Step 1: Validate Request
         $validate = Validator::make($request->all(), [
-            'values'    => 'required|array',
+            'values'    => 'nullable|array',
             'subcat_id' => 'nullable|array',
             'min'       => 'nullable|numeric',
             'max'       => 'nullable|numeric',
@@ -173,7 +173,7 @@ class HomeController extends Controller
     public function searchProducts(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'q'       => 'required|string',
+            'q'       => 'nullable|string',
             'cat'     => 'nullable|string',
             'country' => 'nullable|string',
         ]);

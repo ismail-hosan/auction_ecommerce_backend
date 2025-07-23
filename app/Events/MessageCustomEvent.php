@@ -7,6 +7,7 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
+use Namu\WireChat\Models\Attachment;
 
 class MessageCustomEvent implements ShouldBroadcastNow
 {
@@ -47,6 +48,7 @@ class MessageCustomEvent implements ShouldBroadcastNow
             'sendable'        => optional($this->message->sendable)->toArray() ?? ['name' => 'Unknown'],
             'isMe'            => $this->message->sendable_id == $this->authUserId,
             'created_at'      => $this->message->created_at,
+            'attachment'      => Attachment::where('attachable_id', $this->message->id)->get(),
         ];
     }
 }

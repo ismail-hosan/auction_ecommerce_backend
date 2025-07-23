@@ -227,17 +227,17 @@ class StripeAccountController extends Controller
         $auth = auth()->user();
 
         if (! $auth || ! $auth->stripe_account_id) {
-            return $this->sendResponse(['total_earnings' => 0], 'Your Account is not connected.');
+            return $this->success(['total_earnings' => 0], 'Your Account is not connected.');
         }
 
         if ($auth->role !== 'driver') {
-            return $this->sendError('You are not authorized to Withdrawal.', [], 403);
+            return $this->error('You are not authorized to Withdrawal.', [], 403);
         }
 
         // Check if the Stripe account is valid
         $account = \Stripe\Account::retrieve($auth->stripe_account_id);
         if (! $account) {
-            return $this->sendResponse(['total_earnings' => 0], 'The Stripe account is invalid or does not exist.');
+            return $this->success(['total_earnings' => 0], 'The Stripe account is invalid or does not exist.');
         }
 
         // Get the current date and calculate the start and end of the current month
@@ -270,9 +270,9 @@ class StripeAccountController extends Controller
             ];
 
             // Send the total balance for the current month
-            return $this->sendResponse($data, 'Monthly earnings retrieved successfully.');
+            return $this->success($data, 'Monthly earnings retrieved successfully.');
         } catch (\Exception $e) {
-            return $this->sendError('Error fetching payouts: ' . $e->getMessage(), [], 500);
+            return $this->error('Error fetching payouts: ' . $e->getMessage(), [], 500);
         }
     }
 }

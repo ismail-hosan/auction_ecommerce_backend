@@ -131,7 +131,7 @@ Route::controller(HomeController::class)->group(function () {
     Route::get('/auctions/popular', 'popularAuctions');
     Route::get('/auctions/running', 'runningAuctions');
     Route::get('/auctions/completed', 'completedAuctions');
-    Route::post('/all/products/filter', 'filterProducts'); // all/products/filter?values=red,small
+    Route::post('/all/products/filter', 'filterProducts');
 
     Route::post('/all/products/auction/filter', [HomeController::class, 'filterProductsForAuction']);
 
