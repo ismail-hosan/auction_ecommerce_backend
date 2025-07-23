@@ -48,26 +48,23 @@ class CategoryController extends Controller
     {
         $products = Product::where('status', 'active')
             ->where('category_id', $category->id)
-            ->with(['bids', 'category', 'subcategory'])
+            ->with(['bids', 'category', 'subcategory', 'bookmarks'])
             ->orderBy('created_at', 'desc')
-            ->map(function ($product) {
-                return [
-                    'id'              => $product->id,
-                    'title'           => $product->title,
-                    'images'          => $product->images,
-                    'price'           => $product->price,
-                    'type'            => $product->type,
-                    'bid'             => $product->bid,
-                    'country'         => $product->country,
-                    'city'            => $product->city,
-                    'category_id'     => $product->category_id,
-                    'sub_category_id' => $product->sub_category_id,
-                    'created_at'      => $product->created_at,
-                    'highest_bid'     => $product->highest_bid,
-                    'first_image'     => $product->first_image,
-                    'bookmark'        => BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists(),
-                ];
-            });
+            ->select([
+                'id',
+                'title',
+                'slug',
+                'images',
+                'price',
+                'type',
+                'bid',
+                'country',
+                'city',
+                'category_id',
+                'sub_category_id',
+                'created_at',
+            ])
+            ->limit(10);
 
         if (request()->has('type') && request()->type == 'auction') {
             $products->where('type', 'auction');
@@ -76,6 +73,13 @@ class CategoryController extends Controller
         }
 
         $products = $products->get();
+
+        // Add Bookmark Column
+        $products->each(function ($product) {
+            $product->bookmark    = BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists();
+            $product->highest_bid = $product->highest_bid;
+            return $product;
+        });
 
         return $this->success([
             'category' => [
@@ -103,6 +107,7 @@ class CategoryController extends Controller
             ->select([
                 'id',
                 'title',
+                'slug',
                 'images',
                 'price',
                 'type',

@@ -1,18 +1,19 @@
 <?php
 namespace App\Http\Controllers\Web\Frontend;
 
-use App\Http\Controllers\Controller;
-use App\Models\BookMark;
-use App\Models\Category;
-use App\Models\DynamicPage;
+use Auth;
 use App\Models\FAQ;
 use App\Models\Product;
+use App\Models\BookMark;
+use App\Models\Category;
 use App\Models\ProductBid;
-use App\Models\SystemSetting;
+use App\Models\DynamicPage;
 use App\Traits\apiresponse;
-use Auth;
 use Illuminate\Http\Request;
+use App\Models\SystemSetting;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Validator;
 
 class HomeController extends Controller
 {
@@ -29,36 +30,72 @@ class HomeController extends Controller
     }
 
     public function filterProducts(Request $request)
-    {
-        $query = Product::query()->where('status', 'active');
+{
+    // Step 1: Validate Request
+    $validate = Validator::make($request->all(), [
+        'values'     => 'required|array',
+        'subcat_id'  => 'nullable|array',
+        'min'        => 'nullable|numeric',
+        'max'        => 'nullable|numeric',
+    ]);
 
-        if ($request->filled('values') && is_array($request->values)) {
-            $values = $request->input('values');
+    if ($validate->fails()) {
+        return $this->error($validate->errors(), "Validation Error", 400);
+    }
 
-            // Step 1: Get product_ids from product_properties table
-            $productIds = DB::table('product_properties')
-                ->whereIn('value', $values)
-                ->pluck('product_id')
-                ->unique()
-                ->toArray();
+    // Step 2: Build Base Query
+    $query = Product::with('properties')
+        ->where('status', 'active');
 
-            // Step 2: Filter main products table
-            $query->whereIn('id', $productIds);
+    // Step 3: Filter by Product Properties
+    if (!empty($request->values)) {
+        $productIds = DB::table('product_properties')
+            ->whereIn('value', $request->values)
+            ->pluck('product_id')
+            ->unique()
+            ->toArray();
+
+        if (count($productIds) === 0) {
+            // No matching product_ids, short-circuit with empty response
+            return response()->json(['products' => []]);
         }
 
-        // Step 3: Load properties and paginate
-        $products = $query->with('properties')->latest()->paginate(24);
-
-        // Add Bookmark Column
-        $products->getCollection()->transform(function ($product) {
-            $product->bookmark = BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists();
-            return $product;
-        });
-
-        return response()->json([
-            'products' => $products,
-        ]);
+        $query->whereIn('id', $productIds);
     }
+
+    // Step 4: Filter by Subcategory
+    if (!empty($request->subcat_id)) {
+        $query->whereIn('sub_category_id', $request->subcat_id);
+    }
+
+    // Step 5: Filter by Min and Max (on both price and starting_price)
+    if ($request->filled('min') && $request->filled('max')) {
+        $min = $request->min;
+        $max = $request->max;
+
+        $query->where(function ($q) use ($min, $max) {
+            $q->whereBetween('price', [$min, $max])
+              ->orWhereBetween('starting_price', [$min, $max]);
+        });
+    }
+
+    // Step 6: Paginate and Fetch
+    $products = $query->latest()->paginate(24);
+
+    // Step 7: Add Bookmark Status Efficiently
+    $bookmarkedIds = BookMark::where('user_id', auth()->id())
+        ->whereIn('product_id', $products->pluck('id'))
+        ->pluck('product_id')
+        ->toArray();
+
+    $products->getCollection()->transform(function ($product) use ($bookmarkedIds) {
+        $product->bookmark = in_array($product->id, $bookmarkedIds);
+        return $product;
+    });
+
+    return response()->json(['products' => $products]);
+}
+
 
     public function fags()
     {
@@ -126,7 +163,7 @@ class HomeController extends Controller
                 'auction_end_at',
             ]);
         // Add Bookmark Column
-        $popularAuctions->getCollection()->transform(function ($product) {
+        $popularAuctions->each(function ($product) {
             $product->bookmark = BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists();
             return $product;
         });
@@ -159,7 +196,7 @@ class HomeController extends Controller
                 ->map(function ($product) {
                     $product->highest_bid = $product->highest_bid;
                     $product->first_image = $product->first_image;
-                    $product->bookmark = BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists();
+                    $product->bookmark    = BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists();
                     return $product;
                 });
         });
