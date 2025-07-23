@@ -188,9 +188,9 @@ class MessageController extends Controller
                         ->select('participantable_type', 'participantable_id', 'conversation_id')
                         ->with('participantable:id,name,avatar');
                 },
-                'messages' => function ($query) {
+                'messages'     => function ($query) {
                     $query->with('attachment');
-                }
+                },
             ])
             ->select('wire_conversations.id')
             ->first();

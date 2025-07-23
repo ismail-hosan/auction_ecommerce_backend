@@ -1,15 +1,15 @@
 <?php
-namespace App\Http\Controllers\Web\Backend\CMS\AboutPage;
+namespace App\Http\Controllers\Web\backend\CMS\AboutPage;
 
 use App\Enums\Page;
+use App\Models\CMS;
 use App\Enums\Section;
 use App\Helper\Helper;
-use App\Http\Controllers\Controller;
-use App\Models\CMS;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
 use App\Traits\apiresponse;
-use Validator;
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Validator;
 
 class AboutPageController extends Controller
 {

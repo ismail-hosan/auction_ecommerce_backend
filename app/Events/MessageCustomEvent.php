@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Events;
 
 use Illuminate\Broadcasting\InteractsWithSockets;
@@ -21,11 +20,11 @@ class MessageCustomEvent implements ShouldBroadcastNow
      */
     public function __construct($message, $authUserId)
     {
-        $this->message = $message;
+        $this->message    = $message;
         $this->authUserId = $authUserId;
 
         Log::info('MessageCustomEvent created', [
-            'message_id' => $message->id,
+            'message_id'      => $message->id,
             'conversation_id' => $message->conversation_id,
         ]);
     }
