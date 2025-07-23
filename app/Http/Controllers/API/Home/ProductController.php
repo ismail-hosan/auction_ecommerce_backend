@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers\API\Home;
 
-use App\Http\Controllers\Controller;
 use App\Models\Product;
-use App\Models\ProductProperty;
+use App\Models\BookMark;
 use App\Models\SubCategory;
 use App\Traits\apiresponse;
+use App\Models\ProductProperty;
+use App\Http\Controllers\Controller;
 
 class ProductController extends Controller
 {
@@ -22,6 +23,7 @@ class ProductController extends Controller
             ->select([
                 'id',
                 'title',
+                'slug',
                 'images',
                 'price',
                 'type',
