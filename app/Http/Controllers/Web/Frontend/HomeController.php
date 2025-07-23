@@ -242,6 +242,7 @@ class HomeController extends Controller
                 'country',
                 'city',
                 'address',
+                'auction_end_at',
             ])
             ->orderBy('created_at', 'desc')
             ->paginate(12);
@@ -277,6 +278,7 @@ class HomeController extends Controller
                 'city',
                 'slug',
                 'ship_within',
+                'auction_end_at',
                 'country',
                 'city',
                 'address',
@@ -405,6 +407,7 @@ class HomeController extends Controller
                 'country',
                 'city',
                 'address',
+                'auction_end_at',
             ])
             ->orderBy('auction_end_at', 'asc') // Order by end date
             ->paginate(12);
@@ -450,6 +453,7 @@ class HomeController extends Controller
                 'country',
                 'city',
                 'address',
+                'auction_end_at',
             ])
             ->orderBy('auction_end_at', 'desc') // Order by end date
             ->paginate(12);
