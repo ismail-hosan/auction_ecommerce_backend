@@ -1,6 +1,6 @@
 <?php
 
-public function sendMessage(Request $request)
+    public function sendMessage(Request $request)
     {
         $mediaMimes = config('wirechat.attachments.media_mimes', []);
         $fileMimes = config('wirechat.attachments.file_mimes', []);

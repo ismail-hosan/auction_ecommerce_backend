@@ -5,7 +5,6 @@ namespace App\Http\Controllers\API\Home;
 use App\Http\Controllers\Controller;
 use App\Models\BookMark;
 use App\Models\Product;
-use App\Models\BookMark;
 use App\Models\ProductProperty;
 use App\Models\SubCategory;
 use App\Traits\apiresponse;
