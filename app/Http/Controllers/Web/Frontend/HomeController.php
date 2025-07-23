@@ -145,6 +145,16 @@ class HomeController extends Controller
 
     }
 
+    /**
+     * Get Country From Productaa
+     * @return \Illuminate\Http\Response
+     */
+    public function getCountryFromProduct()
+    {
+        $product = Product::where('status', 'active')->get()->pluck('country')->unique()->toArray();
+        return $this->success($product, "Country fetched successfully", 200);
+    }
+
     public function fags()
     {
         $faqs = FAQ::where('status', 'active')->get();
