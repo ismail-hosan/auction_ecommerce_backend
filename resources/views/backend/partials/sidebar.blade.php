@@ -131,6 +131,14 @@
                 </a>
             </li>
 
+            <!-- Suspicious Activity Monitor Words -->
+            <li class="nav-item {{ request()->routeIs('suspicious_activity_monitor.*') ? 'active' : '' }}">
+                <a class="d-flex align-items-center" href="{{ route('admin.suspicious_activity_monitor.list') }}">
+                    <i data-feather="help-circle"></i>
+                    <span class="menu-title text-truncate">Suspicious Activity Monitor</span>
+                </a>
+            </li>
+
             <!-- Settings Header -->
             <li class="navigation-header">
                 <span>Settings</span>

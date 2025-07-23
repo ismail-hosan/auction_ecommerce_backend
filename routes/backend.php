@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Web\backend\SuspiciousController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Web\backend\RoleController;
 use App\Http\Controllers\Web\backend\UserController;
@@ -15,6 +14,8 @@ use App\Http\Controllers\Web\backend\SubCategoryController;
 use App\Http\Controllers\Web\backend\settings\DynamicPagesController;
 use App\Http\Controllers\Web\Backend\CMS\AboutPage\AboutPageController;
 use App\Http\Controllers\Web\backend\settings\ProfileSettingController;
+use App\Http\Controllers\Web\backend\SuspiciousController;
+use App\Http\Controllers\Web\backend\SuspiciousActivityMonitorController;
 
 //Dashboard Routes
 Route::controller(DashboardController::class)->group(function () {
@@ -147,3 +148,16 @@ Route::prefix('suspicious')->controller(SuspiciousController::class)->name('admi
     Route::get('/status/{id}', 'status')->name('status');
     Route::post('/bulk-delete', 'bulkDelete')->name('bulk-delete');
 });
+
+
+Route::prefix('suspicious_activity_monitor')->controller(SuspiciousActivityMonitorController::class)->name('admin.suspicious_activity_monitor.')->group(function () {
+    Route::get('/list', 'list')->name('list');
+    Route::get('/view/{id}', 'view')->name('view');
+    Route::post('/ban/{id}', 'banUser')->name('ban');
+});
+
+
+
+
+
+

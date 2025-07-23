@@ -79,6 +79,7 @@ public function details($slug)
                 'country',
                 'city',
                 'slug',
+                'starting_price',
                 'auction_end_at',
             ])
             ->firstOrFail();
