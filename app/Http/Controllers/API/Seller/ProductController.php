@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\API\Seller;
 
+use App\Models\BookMark;
+use App\Models\ProductBid;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Product;
 use App\Models\ProductProperty;
