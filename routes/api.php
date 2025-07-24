@@ -38,10 +38,13 @@ Route::controller(UserAuthController::class)->group(function () {
     // Google Login
     Route::post('google/login', 'googleLogin');
 });
+
 Route::group(['middleware' => ['jwt.verify']], function () {
     Route::apiResource('carts', CartController::class)->only(['index']);
     Route::post('carts/items', [CartController::class, 'addItem']);
+    Route::delete('carts/items/{cartItem}', [CartController::class, 'removeItem']);
     Route::apiResource('orders', OrderController::class)->only(['index', 'show', 'store']);
+    Route::post('payments', [PaymentController::class, 'store']);
 });
 
 Route::group(['middleware' => ['jwt.verify']], function () {

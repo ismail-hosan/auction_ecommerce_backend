@@ -9,11 +9,13 @@ class Payment extends Model
     protected $fillable = [
         'product_bid_id',
         'user_id',
+        'order_id',
         'amount',
         'payment_method',
         'transaction_id',
         'status',
     ];
+
 
     protected $casts = [
         'amount' => 'decimal:2',

@@ -13,15 +13,21 @@ class CartController extends Controller
 {
     public function index(Request $request)
     {
+        if (!Auth::check()) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
         $cart = Cart::where('user_id', Auth::id())
-                    ->where('is_active', true)
-                    ->with('cartItems.product')
-                    ->firstOrCreate(['user_id' => Auth::id()]);
+            ->where('is_active', true)
+            ->with('cartItems.product')
+            ->firstOrCreate(['user_id' => Auth::id()]);
         return response()->json($cart);
     }
 
     public function addItem(Request $request)
     {
+        if (!Auth::check()) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
         $request->validate([
             'product_id' => 'required|exists:products,id',
             'quantity' => 'required|integer|min:1',
@@ -29,8 +35,8 @@ class CartController extends Controller
         ]);
 
         $cart = Cart::where('user_id', Auth::id())
-                    ->where('is_active', true)
-                    ->firstOrCreate(['user_id' => Auth::id()]);
+            ->where('is_active', true)
+            ->firstOrCreate(['user_id' => Auth::id()]);
 
         $product = Product::findOrFail($request->product_id);
         if ($product->type === 'auction') {
@@ -49,5 +55,16 @@ class CartController extends Controller
         $cart->update(['total_amount' => $cart->cartItems()->sum('subtotal')]);
 
         return response()->json($cart->load('cartItems.product'), 201);
+    }
+
+    public function removeItem(CartItem $cartItem)
+    {
+        if ($cartItem->cart->user_id !== Auth::id()) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
+        $cartItem->delete();
+        $cart = $cartItem->cart;
+        $cart->update(['total_amount' => $cart->cartItems()->sum('subtotal')]);
+        return response()->json($cart->load('cartItems.product'));
     }
 }

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
+use Stripe\Exception\CardException;
+use Stripe\Exception\InvalidRequestException;
 use App\Models\Payment;
 use App\Models\ProductBid;
 use Illuminate\Http\Request;
@@ -15,16 +17,20 @@ class PaymentController extends Controller
     {
         $request->validate([
             'product_bid_id' => 'nullable|exists:product_bids,id',
+            'order_id' => 'nullable|exists:orders,id',
             'amount' => 'required|numeric|min:0.01',
-            'payment_method' => 'required|string', // e.g., stripe, paypal
+            'payment_method' => 'required|string',
             'stripe_token' => 'required_if:payment_method,stripe|string',
         ]);
 
+        if (!$request->product_bid_id && !$request->order_id) {
+            return response()->json(['error' => 'Either product_bid_id or order_id is required'], 422);
+        }
         Stripe::setApiKey(env('STRIPE_SECRET'));
 
         try {
             $charge = Charge::create([
-                'amount' => $request->amount * 100, // Stripe expects cents
+                'amount' => $request->amount * 100,
                 'currency' => 'usd',
                 'source' => $request->stripe_token,
                 'description' => 'Payment for bid or order',
@@ -33,22 +39,31 @@ class PaymentController extends Controller
             $payment = Payment::create([
                 'user_id' => auth()->id(),
                 'product_bid_id' => $request->product_bid_id,
+                'order_id' => $request->order_id,
                 'amount' => $request->amount,
                 'payment_method' => $request->payment_method,
                 'transaction_id' => $charge->id,
                 'status' => 'completed',
             ]);
 
-            // Update ProductBid or create Order if needed
             if ($request->product_bid_id) {
                 $bid = ProductBid::findOrFail($request->product_bid_id);
                 $bid->update(['status' => 'accepted']);
                 $bid->product->update(['winner_id' => auth()->id()]);
             }
 
+            if ($request->order_id) {
+                $order = Order::findOrFail($request->order_id);
+                $order->update(['payment_id' => $payment->id, 'status' => 'processing']);
+            }
+
             return response()->json($payment, 201);
+        } catch (CardException $e) {
+            return response()->json(['error' => 'Card error: ' . $e->getMessage()], 422);
+        } catch (InvalidRequestException $e) {
+            return response()->json(['error' => 'Invalid request: ' . $e->getMessage()], 422);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 422);
+            return response()->json(['error' => 'Payment failed: ' . $e->getMessage()], 422);
         }
     }
 }
