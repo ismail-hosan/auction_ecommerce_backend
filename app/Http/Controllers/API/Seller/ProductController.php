@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\API\Seller;
 
-use Auth;
+use Illuminate\Support\Facades\Auth;
 use App\Models\Product;
 use App\Models\ProductProperty;
 use App\Traits\apiresponse;

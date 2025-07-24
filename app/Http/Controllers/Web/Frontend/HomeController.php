@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Web\Frontend;
 
-use Auth;
+use Illuminate\Support\Facades\Auth;
 use App\Models\FAQ;
 use App\Models\Product;
 use App\Models\BookMark;
@@ -15,10 +15,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Validator;
-<<<<<<< HEAD
-=======
-
->>>>>>> 10498cfb3cf9ebee3d2c649b3d348387ecc0449b
 
 class HomeController extends Controller
 {
@@ -35,17 +31,6 @@ class HomeController extends Controller
     }
 
     public function filterProducts(Request $request)
-<<<<<<< HEAD
-=======
-{
-    // Step 1: Validate Request
-    $validate = Validator::make($request->all(), [
-        'values'     => 'required|array',
-        'subcat_id'  => 'nullable|array',
-        'min'        => 'nullable|numeric',
-        'max'        => 'nullable|numeric',
-    ]);
->>>>>>> 10498cfb3cf9ebee3d2c649b3d348387ecc0449b
     {
         // Validate Request
         $validate = Validator::make($request->all(), [
@@ -307,7 +292,6 @@ class HomeController extends Controller
                 'title',
                 'images',
                 'auction_end_at',
-<<<<<<< HEAD
                 'price',
                 'type',
                 'bid',
@@ -330,12 +314,6 @@ class HomeController extends Controller
             $product->highest_bid = $product->bids->max('amount') ?? $product->starting_price;
             $product->first_image = $product->first_image;
             // unset($product->bids); // Remove bids relationship
-=======
-            ]);
-        // Add Bookmark Column
-        $popularAuctions->each(function ($product) {
-            $product->bookmark = BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists();
->>>>>>> 10498cfb3cf9ebee3d2c649b3d348387ecc0449b
             return $product;
         });
 
