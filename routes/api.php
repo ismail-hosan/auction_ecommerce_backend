@@ -47,7 +47,7 @@ Route::group(['middleware' => ['jwt.verify']], function () {
     Route::delete('/delete/user', [UserController::class, 'deleteUser']);
 
     Route::post('password/change', [UserController::class, 'changePassword']);
-    Route::post('user-update', [UserController::class, 'updateUserInfo']);
+    Route::post('update/user', [UserController::class, 'updateUserInfo']);
 
     // Get Notifications
     Route::get('/my-notifications', [UserController::class, 'getMyNotifications']);
