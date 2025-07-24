@@ -14,6 +14,8 @@ use App\Http\Controllers\API\Seller\StripeAccountController;
 use App\Http\Controllers\API\SuspiciusController as Suspicious;
 use App\Http\Controllers\API\UserAuthController;
 use App\Http\Controllers\API\UserController;
+use App\Http\Controllers\API\CartController;
+use App\Http\Controllers\API\OrderController;
 use App\Http\Controllers\Web\backend\DashboardController;
 use App\Http\Controllers\Web\Frontend\AuctionController;
 use App\Http\Controllers\Web\Frontend\HomeController;
@@ -35,6 +37,11 @@ Route::controller(UserAuthController::class)->group(function () {
 
     // Google Login
     Route::post('google/login', 'googleLogin');
+});
+Route::group(['middleware' => ['jwt.verify']], function () {
+    Route::apiResource('carts', CartController::class)->only(['index']);
+    Route::post('carts/items', [CartController::class, 'addItem']);
+    Route::apiResource('orders', OrderController::class)->only(['index', 'show', 'store']);
 });
 
 Route::group(['middleware' => ['jwt.verify']], function () {
