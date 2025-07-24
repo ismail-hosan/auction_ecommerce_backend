@@ -166,9 +166,6 @@ class HomeController extends Controller
             return $product;
         });
 
-    return response()->json(['products' => $products]);
-}
-
         return $this->success($products, "Products fetched successfully", 200);
     }
 
