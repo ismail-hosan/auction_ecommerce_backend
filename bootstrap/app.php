@@ -5,6 +5,7 @@
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\JWTMiddleware;
 use App\Http\Middleware\SellerMiddleware;
+use App\Http\Middleware\DetectSuspiciousSearch;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -24,12 +25,15 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->prefix('api/seller')
                 ->name('api.seller.')
                 ->group(base_path('routes/seller-api.php'));
-
         }
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Add DetectSuspiciousSearch to the global middleware stack
+        $middleware->append(DetectSuspiciousSearch::class);
+
+        // Register middleware aliases
         $middleware->alias([
-            'admin'      => AdminMiddleware::class,
+            'admin' => AdminMiddleware::class,
             'jwt.verify' => JWTMiddleware::class,
             'seller.api' => SellerMiddleware::class,
         ]);

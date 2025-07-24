@@ -102,19 +102,23 @@ class ProductService
             'ship_within' => $request->ship_within,
             'product_prop_title' => $request->product_prop_title,
             'product_prop_value' => $request->product_prop_value,
-            'starting_price' => $request->starting_price ?? 0,
-            'auction_end_at' => $request->auction_end_at ?? '',
-            'price' => $request->price ?? 0,
-            'care_guide' => $request->care_guide ?? '',
+            // 'starting_price' => $request->starting_price ?? 0,
+            // 'auction_end_at' => $request->auction_end_at ?? '',
+            // 'price' => $request->price ?? 0,
+            // 'care_guide' => $request->care_guide ?? '',
         ];
 
-        // if ($request->type == 'auction') {
-        //     $vali['starting_price'] = $request->starting_price;
-        //     $vali['auction_end_at'] = $request->auction_end_at;
-        // } else {
-        //     $vali['price'] = $request->price;
-        //     $vali['care_guide'] = $request->care_guide;
-        // }
+        if ($request->type == 'auction') {
+            $vali['price'] = 0;
+            $vali['care_guide'] = '';
+            $vali['starting_price'] = $request->starting_price;
+            $vali['auction_end_at'] = $request->auction_end_at;
+        } else {
+            $vali['price'] = $request->price;
+            $vali['care_guide'] = $request->care_guide;
+            $vali['starting_price'] = 0;
+            $vali['auction_end_at'] = '';
+        }
 
         return $vali;
     }
