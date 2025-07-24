@@ -82,6 +82,7 @@ public function details($slug)
                 'slug',
                 'starting_price',
                 'auction_end_at',
+                'user_id'
             ])
             ->firstOrFail();
 
