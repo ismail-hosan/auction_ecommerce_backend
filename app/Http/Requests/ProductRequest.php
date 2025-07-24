@@ -22,7 +22,7 @@ class ProductRequest extends FormRequest
             'country' => ['required', 'string'],
             'city' => ['required', 'string'],
             'address' => ['required', 'string'],
-            // 'stock' => ['required', 'integer', 'min:0'],
+            'stock' => ['nullable', 'integer', 'min:0'],
             'type' => ['required', 'in:auction,sale'],
             'bid' => ['nullable', 'numeric', 'min:0'],
             'ship_within' => ['required', 'numeric', 'min:1'],
