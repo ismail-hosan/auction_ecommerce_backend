@@ -130,9 +130,15 @@ Route::controller(HomeController::class)->group(function () {
     Route::get('/sales', 'sales');
     Route::get('/sales/active', 'activeSales');
     Route::get('/auctions/popular', 'popularAuctions');
+<<<<<<< HEAD
 
     // All Products
     Route::post('/all/products/filter', 'filterProducts');
+=======
+    Route::get('/auctions/running', 'runningAuctions');
+    Route::get('/auctions/completed', 'completedAuctions');
+    Route::get('/all/products/filter', 'filterProducts'); // all/products/filter?values=red,small
+>>>>>>> 10498cfb3cf9ebee3d2c649b3d348387ecc0449b
 
     Route::post('/all/products/auction/filter', [HomeController::class, 'filterProductsForAuction']);
 
@@ -141,6 +147,8 @@ Route::controller(HomeController::class)->group(function () {
 
     // Get All Country from Product
     Route::get('/countries', [HomeController::class, 'getCountryFromProduct']);
+    Route::get('/auctions/popular', 'popularAuctions');
+    Route::get('/all/products/filter', 'filterProducts');
 
     // Authenticated Routes
     Route::middleware('auth:api')->controller(SellerProductController::class)->group(function () {
