@@ -5,6 +5,7 @@ use App\Http\Controllers\API\Home\BannerController;
 use App\Http\Controllers\API\Home\BookMarkController;
 use App\Http\Controllers\API\Home\CategoryController;
 use App\Http\Controllers\API\Home\ProductController;
+use App\Http\Controllers\API\Seller\ProductController as SellerProductController;
 use App\Http\Controllers\API\Home\SwitchAccountController;
 use App\Http\Controllers\API\Message\MessageController;
 use App\Http\Controllers\API\NewsletterController;
@@ -13,10 +14,12 @@ use App\Http\Controllers\API\Seller\StripeAccountController;
 use App\Http\Controllers\API\SuspiciusController as Suspicious;
 use App\Http\Controllers\API\UserAuthController;
 use App\Http\Controllers\API\UserController;
+use App\Http\Controllers\Web\backend\DashboardController;
 use App\Http\Controllers\Web\Frontend\AuctionController;
 use App\Http\Controllers\Web\Frontend\HomeController;
 use App\Http\Middleware\AuthWithoutRestrictionMiddleware;
 use Illuminate\Support\Facades\Route;
+use SebastianBergmann\CodeCoverage\Report\Html\Dashboard;
 
 Route::controller(UserAuthController::class)->group(function () {
     Route::post('login', 'login');
@@ -115,16 +118,16 @@ Route::controller(HomeController::class)->group(function () {
     Route::get('/auctions/active', 'activeAuctions');
     Route::get('/sales', 'sales');
     Route::get('/sales/active', 'activeSales');
-    Route::get('/auctions/popular',  'popularAuctions');
-    Route::get('/auctions/running', 'runningAuctions');
-    Route::get('/auctions/completed', 'completedAuctions');
-    Route::get('/all/products/filter', 'filterProducts'); // all/products/filter?values=red,small
+    Route::get('/auctions/popular', 'popularAuctions');
+    Route::get('/all/products/filter', 'filterProducts');
 
     // Authenticated Routes
-    Route::middleware('auth:api')->group(function () {
-        Route::get('/bids/auth/won', [HomeController::class, 'authWonBids']);
-        Route::get('/bids/auth', [HomeController::class, 'authBids']);
-        Route::get('/auth/auctions', [HomeController::class, 'authAuctionBids']);
+    Route::middleware('auth:api')->controller(SellerProductController::class)->group(function () {
+        Route::get('/bids/auth', 'authBids');
+        Route::get('/bids/auth/won', 'authWonBids');
+        Route::get('/auth/auctions', 'authAuctionBids');
+        Route::get('/auctions/running', 'runningAuctions');
+        Route::get('/auctions/completed', 'completedAuctions');
     });
 
     // User-Based Routes (admin or open user profile)
