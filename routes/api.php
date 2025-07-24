@@ -41,7 +41,7 @@ Route::controller(UserAuthController::class)->group(function () {
 Route::get('onboading/payment/success', [CheckoutController::class, 'success1'])->name('onboading.payment.success');
 Route::get('onboading/payment/error', [CheckoutController::class, 'error1'])->name('onboading.payment.error');
 
-Route::post('stripewebhooks',[WebhookController::class,'handle']);
+Route::post('stripewebhooks', [WebhookController::class, 'handle']);
 
 Route::group(['middleware' => ['jwt.verify']], function () {
     Route::post('logout', [UserAuthController::class, 'logout']);
@@ -144,14 +144,7 @@ Route::controller(HomeController::class)->group(function () {
     Route::get('/auctions/popular', 'popularAuctions');
     Route::get('/all/products/filter', 'filterProducts');
 
-    // Authenticated Routes
-    Route::middleware('auth:api')->controller(SellerProductController::class)->group(function () {
-        Route::get('/bids/auth', 'authBids');
-        Route::get('/bids/auth/won', 'authWonBids');
-        Route::get('/auth/auctions', 'authAuctionBids');
-        Route::get('/auctions/running', 'runningAuctions');
-        Route::get('/auctions/completed', 'completedAuctions');
-    });
+
 
     // User-Based Routes (admin or open user profile)
     Route::get('/bids/user/{userId}', [HomeController::class, 'userBids']);
@@ -160,6 +153,15 @@ Route::controller(HomeController::class)->group(function () {
     Route::get('/bids/recent/won/with-category', [HomeController::class, 'recentWonBidsWithCategory'])->middleware('auth:api');
     Route::get('/bids/leatest/won/today', [HomeController::class, 'userWonBidsToday']);
     Route::get('/bids/leatest/won/yesterday', [HomeController::class, 'userWonBidsYesterday']);
+});
+
+// Authenticated Routes
+Route::middleware('auth:api')->controller(SellerProductController::class)->group(function () {
+    Route::get('/bids/auth', 'authBids');
+    Route::get('/bids/auth/won', 'authWonBids');
+    Route::get('/auth/auctions', 'authAuctionBids');
+    Route::get('/auctions/running', 'runningAuctions');
+    Route::get('/auctions/completed', 'completedAuctions');
 });
 
 // Category Controller
