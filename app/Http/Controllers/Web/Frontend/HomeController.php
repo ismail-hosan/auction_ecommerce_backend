@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers\Web\Frontend;
 
-use Auth;
+use Illuminate\Support\Facades\Auth;
 use App\Models\FAQ;
 use App\Models\Product;
 use App\Models\BookMark;
