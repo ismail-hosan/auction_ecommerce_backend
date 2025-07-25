@@ -54,7 +54,7 @@ class CheckoutController extends Controller
             ->where('payment_method', 'stripe')
             ->where('status', 'completed')
             ->first();
- 
+
 
         if ($existingPayment) {
             return $this->error([], "Payment has already been made for this bid.", 409);
@@ -137,5 +137,87 @@ class CheckoutController extends Controller
     public function error1()
     {
         return $this->error([], "Payment failed.", 400);
+    }
+
+    public function checkout(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'payment_method' => 'required|string|in:stripe',
+            'items' => 'required|array|min:1',
+            'items.*.product_id' => 'required|exists:products,id',
+            'items.*.quantity' => 'required|integer|min:1',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->error([], [$validator->errors()->first()], 422);
+        }
+
+        $lineItems = [];
+        $totalAmount = 0;
+        $seller = null;
+
+        foreach ($request->items as $item) {
+            $product = Product::find($item['product_id']);
+            $quantity = $item['quantity'];
+            $unitAmount = $product->price;
+
+            if (!$product->user || !$product->user->stripe_account_id) {
+                return $this->error([], "Seller for product {$product->id} is not connected to Stripe.", 400);
+            }
+
+            if (!$seller) {
+                $seller = $product->user; // Assume same seller for all items
+            } elseif ($seller->id !== $product->user->id) {
+                return $this->error([], "All products must belong to the same seller for a single checkout.", 400);
+            }
+
+            $lineItems[] = [
+                'price_data' => [
+                    'currency' => 'usd',
+                    'unit_amount' => intval($unitAmount * 100),
+                    'product_data' => [
+                        'name' => $product->name ?: 'Unnamed Product',
+                    ],
+                ],
+                'quantity' => $quantity,
+            ];
+
+            $totalAmount += $unitAmount * $quantity;
+        }
+
+        try {
+            // Save payment record
+            $payment = Payment::create([
+                'user_id' => auth()->id(),
+                'amount' => $totalAmount,
+                'payment_method' => 'stripe',
+                'status' => 'pending',
+            ]);
+
+            $session = \Stripe\Checkout\Session::create([
+                'payment_method_types' => ['card'],
+                'line_items' => $lineItems,
+                'mode' => 'payment',
+                'payment_intent_data' => [
+                    'application_fee_amount' => intval($totalAmount * 100 * 0.10), // 10% platform fee
+                    'transfer_data' => [
+                        'destination' => $seller->stripe_account_id,
+                    ],
+                ],
+                'customer_email' => auth()->user()->email,
+                'success_url' => route('onboading.payment.success') . '?session_id={CHECKOUT_SESSION_ID}',
+                'cancel_url' => route('onboading.payment.error'),
+                'metadata' => [
+                    'type' => 'checkout',
+                    'payment_id' => $payment->id,
+                    'user_id' => auth()->id(),
+                    'items' => json_encode($request->items),
+                ],
+            ]);
+
+            return $this->success(['checkout_url' => $session->url], "Stripe Checkout Session created.");
+        } catch (\Exception $e) {
+            return $this->error([], "Stripe Error: " . $e->getMessage(), 500);
+        }
     }
 }

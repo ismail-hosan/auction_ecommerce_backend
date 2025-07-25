@@ -77,6 +77,8 @@ Route::group(['middleware' => ['jwt.verify']], function () {
     // Stripe Payment onboading
     Route::post('stripe/onboading', [CheckoutController::class, 'store']);
 
+    // Stripe Payment checkout
+    Route::post('stripe/checkout', [CheckoutController::class, 'checkout']);
 
     // Bookmark
     Route::controller(BookMarkController::class)->prefix('bookmark/')->name('bookmark.')->group(function () {
