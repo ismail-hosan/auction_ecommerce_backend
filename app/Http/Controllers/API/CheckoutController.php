@@ -131,12 +131,12 @@ class CheckoutController extends Controller
 
     public function success1()
     {
-        return $this->success([], "Payment successful.", 200);
+        return redirect()->away('http://localhost:5173/success');
     }
 
     public function error1()
     {
-        return $this->error([], "Payment failed.", 400);
+        return redirect()->away('http://localhost:5173/error');
     }
 
     public function checkout(Request $request)
