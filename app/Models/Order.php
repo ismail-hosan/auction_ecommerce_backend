@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Order extends Model
+{
+    use SoftDeletes;
+
+    protected $fillable = [
+        'user_id',
+        'payment_id',
+        'cart_id',
+        'order_number',
+        'total_amount',
+        'currency',
+        'status',
+        'shipping_address',
+        'notes',
+        'ordered_at'
+    ];
+
+    // Add casts for JSON fields
+    protected $casts = [
+        'shipping_address' => 'array', // Automatically handles JSON encoding/decoding
+        'total_amount' => 'decimal:2',
+        'ordered_at' => 'datetime',
+    ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function payment()
+    {
+        return $this->belongsTo(Payment::class);
+    }
+
+    public function cart()
+    {
+        return $this->belongsTo(Cart::class);
+    }
+
+    public function orderItems()
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+}
