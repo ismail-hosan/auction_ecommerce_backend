@@ -16,11 +16,13 @@ use App\Http\Controllers\API\SuspiciusController as Suspicious;
 use App\Http\Controllers\API\UserAuthController;
 use App\Http\Controllers\API\UserController;
 use App\Http\Controllers\API\WebhookController;
+use App\Http\Controllers\API\CartController;
+use App\Http\Controllers\API\OrderController;
 use App\Http\Controllers\Web\Frontend\AuctionController;
 use App\Http\Controllers\Web\Frontend\HomeController;
 use App\Http\Middleware\AuthWithoutRestrictionMiddleware;
 use Illuminate\Support\Facades\Route;
-use Pusher\Webhook;
+
 
 Route::controller(UserAuthController::class)->group(function () {
     Route::post('login', 'login');
@@ -42,6 +44,14 @@ Route::get('onboading/payment/success', [CheckoutController::class, 'success1'])
 Route::get('onboading/payment/error', [CheckoutController::class, 'error1'])->name('onboading.payment.error');
 
 Route::post('stripewebhooks', [WebhookController::class, 'handle']);
+
+Route::group(['middleware' => ['jwt.verify']], function () {
+    Route::apiResource('carts', CartController::class)->only(['index']);
+    Route::post('carts/items', [CartController::class, 'addItem']);
+    Route::delete('carts/items/{cartItem}', [CartController::class, 'removeItem']);
+    Route::apiResource('orders', OrderController::class)->only(['index', 'show', 'store']);
+    Route::post('payments', [PaymentController::class, 'store']);
+});
 
 Route::group(['middleware' => ['jwt.verify']], function () {
     Route::post('logout', [UserAuthController::class, 'logout']);

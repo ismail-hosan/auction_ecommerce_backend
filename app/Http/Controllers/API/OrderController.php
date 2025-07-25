@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Http\Controllers\API;
+
+use App\Http\Controllers\Controller;
+use App\Models\Cart;
+use App\Models\Order;
+use App\Models\OrderItem;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+
+class OrderController extends Controller
+{
+    public function store(Request $request)
+    {
+        // Validate request
+        $request->validate([
+            'cart_id' => 'required|exists:carts,id',
+            'shipping_address' => 'required|array',
+            'shipping_address.street' => 'required|string',
+            'shipping_address.city' => 'required|string',
+            'shipping_address.country' => 'required|string',
+            'shipping_address.postal_code' => 'required|string',
+        ]);
+
+        // Fetch cart for the authenticated user
+        $cart = Cart::where('user_id', auth()->id())
+            ->where('id', $request->cart_id)
+            ->with('cartItems.product') // Include product for stock validation
+            ->firstOrFail();
+
+        // Check if cart has items
+        if ($cart->cartItems->isEmpty()) {
+            return response()->json(['error' => 'Cart is empty'], 422);
+        }
+
+        // Validate stock
+        foreach ($cart->cartItems as $cartItem) {
+            if ($cartItem->product->stock < $cartItem->quantity) {
+                return response()->json(['error' => "Insufficient stock for product: {$cartItem->product->title}"], 422);
+            }
+        }
+
+        // Create order
+        $order = Order::create([
+            'user_id' => auth()->id(),
+            'cart_id' => $cart->id,
+            'order_number' => Str::uuid(),
+            'total_amount' => $cart->total_amount,
+            'currency' => $cart->currency,
+            'status' => 'pending',
+            'shipping_address' => $request->shipping_address,
+            'ordered_at' => now(),
+        ]);
+
+        // Create order items and update stock
+        foreach ($cart->cartItems as $cartItem) {
+            OrderItem::create([
+                'order_id' => $order->id,
+                'product_id' => $cartItem->product_id,
+                'quantity' => $cartItem->quantity,
+                'unit_price' => $cartItem->unit_price,
+                'subtotal' => $cartItem->subtotal,
+                'attributes' => $cartItem->attributes,
+            ]);
+            // Update product stock
+            $cartItem->product->decrement('stock', $cartItem->quantity);
+        }
+
+        // Deactivate cart
+        $cart->update(['is_active' => false]);
+
+        return response()->json($order->load('orderItems'), 201);
+    }
+}
