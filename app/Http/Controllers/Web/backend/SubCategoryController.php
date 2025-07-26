@@ -48,8 +48,8 @@ class SubCategoryController extends Controller
                 $image = $request->file('image');
                 $category->image = Helper::fileUpload($image, 'subcategory', Str::slug($request->title));
             }
-            if ($request->tranding) {
-                $category->tranding = true;
+            if ($request->trending) {
+                $category->trending = true;
             }
 
             if ($request->popular) {

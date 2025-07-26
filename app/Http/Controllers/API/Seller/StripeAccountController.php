@@ -28,7 +28,7 @@ class StripeAccountController extends Controller
     public function createConnectedAccount()
     {
         $auth = auth()->user();
-        if (! $auth || $auth->type !== 'seller') {
+        if (! $auth) {
             return $this->error([], 'You are not authorized to create a Stripe account.', 403);
         }
 
@@ -171,10 +171,6 @@ class StripeAccountController extends Controller
 
             if (! $auth || ! $auth->stripe_account_id) {
                 return $this->error([], 'Your Account is not connected.', 404);
-            }
-
-            if ($auth->role !== 'seller') {
-                return $this->error([], 'You are not authorized to Withdrawal.', 403);
             }
 
             // Check if the Stripe account is valid
