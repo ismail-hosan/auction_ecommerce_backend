@@ -46,6 +46,7 @@ class ProductService
         ];
 
         $product = $this->mapProductFormData($request);
+        
 
         return $this->productInterface->createProduct($product, $productProp);
     }
