@@ -148,9 +148,9 @@ public function runningAuctions()
     }
 
     // Check if the user is a seller
-    if ($user->type !== 'seller') {
-        return $this->error('Only sellers can view running auctions', 403);
-    }
+    // if ($user->type !== 'seller') {
+    //     return $this->error('Only sellers can view running auctions', 403);
+    // }
 
     $running = Product::where('type', 'auction')
         ->where('status', 'active')
@@ -202,9 +202,9 @@ public function completedAuctions()
     }
 
     // Check if the user is a seller
-    if ($user->type !== 'seller') {
-        return $this->error('Only sellers can view completed auctions', 403);
-    }
+    // if ($user->type !== 'seller') {
+    //     return $this->error('Only sellers can view completed auctions', 403);
+    // }
 
     $completed = Product::where('type', 'auction')
         ->where('auction_end_at', '<=', now())
