@@ -1,6 +1,8 @@
 @extends('backend.app')
 @push('style')
     <link rel="stylesheet" href="{{ asset('backend/assets/datatable/css/datatables.min.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/css/dropify.min.css" />
+
     <style>
         .topMinusAndRight {
             top: -12px;
@@ -86,8 +88,11 @@
                             </div>
                             <div class="col-md-12 col-12">
                                 <div class="form-group">
-                                    <label for="image">Image <span class="text-danger">*</span></label>
-                                    <input type="file" name="image" id="image" class="form-control">
+                                    <label for="image">Image</label>
+                                    <input type="file" name="image" id="image" class="dropify">
+                                    @error('image')
+                                        <div class="text-danger">{{ $message }}</div>
+                                    @enderror
                                 </div>
                             </div>
                         </div>
@@ -135,10 +140,12 @@
                             <div class="col-md-12 col-12">
                                 <div class="form-group">
                                     <label for="edit_image">Image</label>
-                                    <input type="file" name="image" id="edit_image" class="form-control">
-                                    <small class="text-muted">Leave empty to keep current image</small>
+                                    <input type="file" name="image" id="edit_image" class="dropify">
+                                    @error('image')
+                                        <div class="text-danger">{{ $message }}</div>
+                                    @enderror
+                                    <div id="currentImageContainer" class="mt-2"></div>
                                 </div>
-                                <div id="currentImageContainer" class="mt-2"></div>
                             </div>
                         </div>
                     </div>
@@ -157,6 +164,11 @@
         <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
         <script src="{{ asset('backend/assets/datatable/js/datatables.min.js') }}"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/js/dropify.min.js"></script>
+
+        <script>
+            $('.dropify').dropify();
+        </script>
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
         <script>
@@ -182,10 +194,10 @@
 
                         language: {
                             processing: `<div class="text-center">
-                                                                    <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
-                                                                    <span class="visually-hidden">Loading...</span>
-                                                                    </div>
-                                                                </div>`,
+                                                                                    <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+                                                                                    <span class="visually-hidden">Loading...</span>
+                                                                                    </div>
+                                                                                </div>`,
                         },
 
                         scroller: {
@@ -391,6 +403,7 @@
         <script>
             function addSubCategory(e, id) {
                 e.preventDefault();
+                $('#subCreateCatForm')[0].reset();
                 $('#category_idForSubCat').val(id);
                 $('#subCreateCatModal').modal('show');
             }
@@ -473,8 +486,10 @@
                     type: 'GET',
                     success: function (response) {
                         if (response && response.data) {
-                            // Clear previous data first
+                            // Clear previous data
                             $('#subEditCatForm')[0].reset();
+                            $('#edit_image').dropify().data('dropify').destroy(); // Destroy existing Dropify instance
+                            $('#edit_image').dropify(); // Reinitialize Dropify
 
                             // Populate form with response data
                             $('#subEditCatForm input[name="title"]').val(response.data.title);
@@ -482,12 +497,16 @@
                             $('#subEditCatForm input[name="popular"]').prop('checked', response.data.popular == 1);
                             $('#subEditCatForm input[name="category_id"]').val(response.data.category_id);
 
-                            // Show current image
-                            $('#currentImageContainer').html(
-                                response.data.image
-                                    ? `<p>Current Image:</p><img src="${response.data.image}" class="img-fluid" width="100">`
-                                    : '<p>No image uploaded</p>'
-                            );
+                            // Show current image in Dropify
+                            if (response.data.image) {
+                                $('#edit_image').data('dropify').settings.defaultFile = response.data.image;
+                                $('#edit_image').data('dropify').init(); // Reinitialize Dropify with the image
+                                
+                            } else {
+                                $('#currentImageContainer').html('<p>No image uploaded</p>');
+                                $('#edit_image').data('dropify').settings.defaultFile = '';
+                                $('#edit_image').data('dropify').init();
+                            }
 
                             // Store ID for update
                             $('#subEditCatForm').data('subcategory-id', id);
@@ -503,7 +522,6 @@
                 });
             }
 
-            
             // Update Sub Category - Updated version
             $('#subEditCatForm').submit(function (e) {
                 e.preventDefault();
