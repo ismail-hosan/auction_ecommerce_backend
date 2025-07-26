@@ -11,6 +11,10 @@ use App\Services\ProductService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProductRequest;
 use App\Http\Requests\ProductUpdateRequest;
+use Illuminate\Support\Facades\Auth;
+use App\Models\BookMark;
+
+use Exception;
 
 class ProductController extends Controller
 {
@@ -37,26 +41,18 @@ class ProductController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(ProductRequest $request)
-    {
-        // Exist Check
-        $pr = Product::where('slug', Str::slug($request->title))->first();
-        if ($pr) {
-            return $this->error([], 'Product already exist', 500);
-        }
-
+public function store(ProductRequest $request)
+{
+    try {
         $product = $this->productService->createProduct($request);
-        if (!$product) {
-            return $this->error([], 'Product not created', 500);
-        }
-        if (empty($product)) {
-            return $this->error([], 'Product not created', 500);
-        }
-        if ($product->errors) {
-            return $this->error($product->errors);
+        if (!$product || (isset($product->errors) && $product->errors)) {
+            return $this->error([], 'Product creation failed', 500);
         }
         return $this->success($product, 'Product created successfully');
+    } catch (Exception $e) {
+        return $this->error([], 'Product not created: ' . $e->getMessage(), 500);
     }
+}
 
     public function update(ProductUpdateRequest $request, $id)
     {
@@ -68,13 +64,18 @@ class ProductController extends Controller
             return $this->error([], 'Product not found', 404);
         }
 
-        $product = $this->productService->updateProduct($id, $request);
+        try {
+            $product = $this->productService->updateProduct($id, $request);
 
-        if (!$product) {
-            return $this->error([], 'Product not updated', 500);
+            if (!$product) {
+                return $this->error([], 'Product not updated', 500);
+            }
+
+            return $this->success($product, 'Product updated successfully');
+        } catch (Exception $e) {
+            Log::error('Product creation exception: ' . $e->getMessage());
+            return $this->error([], 'Product not created: ' . $e->getMessage(), 500);
         }
-
-        return $this->success($product, 'Product updated successfully');
     }
 
     public function propertys()
