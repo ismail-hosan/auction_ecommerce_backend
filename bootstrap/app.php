@@ -2,7 +2,7 @@
 
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\JWTMiddleware;
-use App\Http\Middleware\SellerMiddleware;
+
 use App\Http\Middleware\DetectSuspiciousSearch;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -33,7 +33,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => AdminMiddleware::class,
             'jwt.verify' => JWTMiddleware::class,
-            'seller.api' => SellerMiddleware::class,
         ]);
     })
     ->withBroadcasting(
