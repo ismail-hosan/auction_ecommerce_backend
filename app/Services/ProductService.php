@@ -54,6 +54,9 @@ class ProductService
     // Call repository to create product
     $product = $this->productInterface->createProduct($productData, $productProp);
 
+    $product = $this->mapProductFormData($request);
+        
+
     if (empty($product)) {
         return $this->error([], 'Product creation failed', 500);
     }

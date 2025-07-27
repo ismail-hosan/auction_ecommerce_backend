@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Events;
 
 use Illuminate\Broadcasting\InteractsWithSockets;
@@ -8,6 +7,7 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
+use Namu\WireChat\Models\Attachment;
 
 class MessageCustomEvent implements ShouldBroadcastNow
 {
@@ -21,11 +21,11 @@ class MessageCustomEvent implements ShouldBroadcastNow
      */
     public function __construct($message, $authUserId)
     {
-        $this->message = $message;
+        $this->message    = $message;
         $this->authUserId = $authUserId;
 
         Log::info('MessageCustomEvent created', [
-            'message_id' => $message->id,
+            'message_id'      => $message->id,
             'conversation_id' => $message->conversation_id,
         ]);
     }
@@ -48,6 +48,7 @@ class MessageCustomEvent implements ShouldBroadcastNow
             'sendable'        => optional($this->message->sendable)->toArray() ?? ['name' => 'Unknown'],
             'isMe'            => $this->message->sendable_id == $this->authUserId,
             'created_at'      => $this->message->created_at,
+            'attachment'      => Attachment::where('attachable_id', $this->message->id)->get(),
         ];
     }
 }

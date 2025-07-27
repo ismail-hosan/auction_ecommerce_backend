@@ -6,27 +6,29 @@ use App\Http\Controllers\Controller;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Product;
+use App\Traits\apiresponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class CartController extends Controller
 {
+    use apiresponse;
     public function index(Request $request)
     {
         if (!Auth::check()) {
-            return response()->json(['error' => 'Unauthorized'], 401);
+            return $this->error([], 'Unauthorized', 401);
         }
         $cart = Cart::where('user_id', Auth::id())
             ->where('is_active', true)
             ->with('cartItems.product')
             ->firstOrCreate(['user_id' => Auth::id()]);
-        return response()->json($cart);
+        return $this->success($cart, 'Cart fetched successfully', 200);
     }
 
     public function addItem(Request $request)
     {
         if (!Auth::check()) {
-            return response()->json(['error' => 'Unauthorized'], 401);
+            return $this->error([], 'Unauthorized', 401);
         }
         $request->validate([
             'product_id' => 'required|exists:products,id',
@@ -40,7 +42,7 @@ class CartController extends Controller
 
         $product = Product::findOrFail($request->product_id);
         if ($product->type === 'auction') {
-            return response()->json(['error' => 'Cannot add auction product to cart'], 422);
+            return $this->error([], 'Cannot add auction product to cart', 422);
         }
 
         $cartItem = CartItem::create([
@@ -54,17 +56,17 @@ class CartController extends Controller
 
         $cart->update(['total_amount' => $cart->cartItems()->sum('subtotal')]);
 
-        return response()->json($cart->load('cartItems.product'), 201);
+        return $this->success($cartItem, 'Item added to cart successfully', 201);
     }
 
     public function removeItem(CartItem $cartItem)
     {
         if ($cartItem->cart->user_id !== Auth::id()) {
-            return response()->json(['error' => 'Unauthorized'], 401);
+            return $this->error([], 'Unauthorized', 401);
         }
         $cartItem->delete();
         $cart = $cartItem->cart;
         $cart->update(['total_amount' => $cart->cartItems()->sum('subtotal')]);
-        return response()->json($cart->load('cartItems.product'));
+        return $this->success($cart->load('cartItems.product'), 'Item removed from cart successfully', 200);
     }
 }

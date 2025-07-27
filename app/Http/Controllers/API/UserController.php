@@ -93,7 +93,7 @@ class UserController extends Controller
             ]));
 
             if ($request->hasFile('avatar')) {
-                $url          = Helper::fileUpload($request->file('avatar'), 'users', $user->name . "-" . time());
+                $url = Helper::fileUpload($request->file('avatar'), 'users', $user->name . "-" . time());
                 $user->avatar = $url;
                 $user->save();
             }
