@@ -13,6 +13,7 @@ use App\Http\Requests\ProductRequest;
 use App\Http\Requests\ProductUpdateRequest;
 use Illuminate\Support\Facades\Auth;
 use App\Models\BookMark;
+use App\Models\ProductBid;
 
 use Exception;
 

@@ -78,7 +78,7 @@ class Product extends Model
     // Define the accessor
     public function getHighestBidAttribute()
     {
-        return $this->hasOne(ProductBid::class)->max('amount');
+        return $this->bids()->max('amount') ?? 0; // Return 0 if no bids exist
     }
 
     /**
