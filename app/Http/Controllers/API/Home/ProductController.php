@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\API\Home;
 
 use App\Http\Controllers\Controller;
-use App\Models\Product;
 use App\Models\BookMark;
 use App\Models\ProductProperty;
 use App\Models\Category;
@@ -29,6 +28,7 @@ class ProductController extends Controller
             ->select([
                 'id',
                 'title',
+                'slug',
                 'images',
                 'price',
                 'type',
@@ -78,6 +78,7 @@ class ProductController extends Controller
                 'slug',
                 'starting_price',
                 'auction_end_at',
+                'user_id'
             ])
             ->firstOrFail();
 

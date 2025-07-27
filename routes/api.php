@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\API\CheckoutController;
 use App\Http\Controllers\API\CmsController;
 use App\Http\Controllers\API\Home\BannerController;
 use App\Http\Controllers\API\Home\BookMarkController;
@@ -14,14 +15,14 @@ use App\Http\Controllers\API\Seller\StripeAccountController;
 use App\Http\Controllers\API\SuspiciusController as Suspicious;
 use App\Http\Controllers\API\UserAuthController;
 use App\Http\Controllers\API\UserController;
+use App\Http\Controllers\API\WebhookController;
 use App\Http\Controllers\API\CartController;
 use App\Http\Controllers\API\OrderController;
-use App\Http\Controllers\Web\backend\DashboardController;
 use App\Http\Controllers\Web\Frontend\AuctionController;
 use App\Http\Controllers\Web\Frontend\HomeController;
 use App\Http\Middleware\AuthWithoutRestrictionMiddleware;
 use Illuminate\Support\Facades\Route;
-use SebastianBergmann\CodeCoverage\Report\Html\Dashboard;
+
 
 Route::controller(UserAuthController::class)->group(function () {
     Route::post('login', 'login');
@@ -38,6 +39,11 @@ Route::controller(UserAuthController::class)->group(function () {
     // Google Login
     Route::post('google/login', 'googleLogin');
 });
+
+Route::get('onboading/payment/success', [CheckoutController::class, 'success1'])->name('onboading.payment.success');
+Route::get('onboading/payment/error', [CheckoutController::class, 'error1'])->name('onboading.payment.error');
+
+Route::post('stripewebhooks', [WebhookController::class, 'handle']);
 
 Route::group(['middleware' => ['jwt.verify']], function () {
     Route::apiResource('carts', CartController::class)->only(['index']);
@@ -66,6 +72,13 @@ Route::group(['middleware' => ['jwt.verify']], function () {
     Route::post('stripe/card/add', [PaymentController::class, 'addMethodToCustomer']);
     Route::get('/stripe/payment/methods', [PaymentController::class, 'getCustomerPaymentMethods']);
     Route::delete('/stripe/payment/methods/{paymentMethodID}', [PaymentController::class, 'removeCustomerPaymentMethod']);
+
+
+    // Stripe Payment onboading
+    Route::post('stripe/onboading', [CheckoutController::class, 'store']);
+
+    // Stripe Payment checkout
+    Route::post('stripe/checkout', [CheckoutController::class, 'checkout']);
 
     // Bookmark
     Route::controller(BookMarkController::class)->prefix('bookmark/')->name('bookmark.')->group(function () {
@@ -129,16 +142,21 @@ Route::controller(HomeController::class)->group(function () {
     Route::get('/sales', 'sales');
     Route::get('/sales/active', 'activeSales');
     Route::get('/auctions/popular', 'popularAuctions');
+
+    // All Products
+    Route::post('/all/products/filter', 'filterProducts');
+
+    Route::post('/all/products/auction/filter', [HomeController::class, 'filterProductsForAuction']);
+
+    // Searching Api
+    Route::post('/products/search', [HomeController::class, 'searchProducts']);
+
+    // Get All Country from Product
+    Route::get('/countries', [HomeController::class, 'getCountryFromProduct']);
+    Route::get('/auctions/popular', 'popularAuctions');
     Route::get('/all/products/filter', 'filterProducts');
 
-    // Authenticated Routes
-    Route::middleware('auth:api')->controller(SellerProductController::class)->group(function () {
-        Route::get('/bids/auth', 'authBids');
-        Route::get('/bids/auth/won', 'authWonBids');
-        Route::get('/auth/auctions', 'authAuctionBids');
-        Route::get('/auctions/running', 'runningAuctions');
-        Route::get('/auctions/completed', 'completedAuctions');
-    });
+
 
     // User-Based Routes (admin or open user profile)
     Route::get('/bids/user/{userId}', [HomeController::class, 'userBids']);
@@ -147,6 +165,15 @@ Route::controller(HomeController::class)->group(function () {
     Route::get('/bids/recent/won/with-category', [HomeController::class, 'recentWonBidsWithCategory'])->middleware('auth:api');
     Route::get('/bids/leatest/won/today', [HomeController::class, 'userWonBidsToday']);
     Route::get('/bids/leatest/won/yesterday', [HomeController::class, 'userWonBidsYesterday']);
+});
+
+// Authenticated Routes
+Route::middleware('auth:api')->controller(SellerProductController::class)->group(function () {
+    Route::get('/bids/auth', 'authBids');
+    Route::get('/bids/auth/won', 'authWonBids');
+    Route::get('/auth/auctions', 'authAuctionBids');
+    Route::get('/auctions/running', 'runningAuctions');
+    Route::get('/auctions/completed', 'completedAuctions');
 });
 
 // Category Controller

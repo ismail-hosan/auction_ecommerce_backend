@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Web\Backend\CMS\ContactPage;
+namespace App\Http\Controllers\Web\backend\CMS\ContactPage;
 
 use App\Enums\Page;
 use App\Enums\Section;

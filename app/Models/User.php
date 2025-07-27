@@ -42,6 +42,8 @@ class User extends Authenticatable implements JWTSubject
         'otp',
         'otp_created_at',
         'otp_token',
+        'stripe_account_id',
+        'onboard_complete',
         'lat',
         'lng',
         'status',

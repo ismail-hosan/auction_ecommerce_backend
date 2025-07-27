@@ -1,17 +1,17 @@
 <?php
 namespace App\Http\Controllers\API;
 
-use Exception;
-use Carbon\Carbon;
+use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Traits\apiresponse;
+use Carbon\Carbon;
+use Exception;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Tymon\JWTAuth\Facades\JWTAuth;
-use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Tymon\JWTAuth\Facades\JWTAuth;
 
 class UserAuthController extends Controller
 {
@@ -29,8 +29,7 @@ class UserAuthController extends Controller
             'name'     => ['required', 'string', 'max:255', 'unique:users'],
             'email'    => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'terms'    => ['required'], 
-            'type' => ['required','in:buyer,seller'],
+            'terms'    => ['required'],
         ]);
 
         if ($validator->fails()) {
@@ -226,7 +225,10 @@ class UserAuthController extends Controller
             $user->otp               = null;
             $user->otp_created_at    = null;
             $user->save();
+
             return response()->json([
+                'token'   => $this->respondWithToken(JWTAuth::fromUser($user)),
+                'user'    => $user,
                 'message' => 'Email verified successfully. You can login now.',
             ], 200);
         } else {
