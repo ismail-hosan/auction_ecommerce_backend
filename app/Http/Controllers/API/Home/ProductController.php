@@ -29,6 +29,7 @@ class ProductController extends Controller
                 'type',
                 'bid',
                 'country',
+                'starting_price',
                 'city',
                 'auction_end_at',
             ])

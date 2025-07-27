@@ -32,19 +32,16 @@ class ProductRequest extends FormRequest
             'product_prop_title.*' => ['required', 'string', 'max:100'],
             'product_prop_value' => ['nullable', 'array'],
             'product_prop_value.*' => ['required', 'string'],
-            // 'price' => ['nullable', 'numeric', 'min:0'],
-            // 'care_guide' => ['nullable', 'string'],
-            // 'starting_price' => ['nullable', 'numeric', 'min:0'],
-            // 'auction_end_at' => ['nullable', 'date', 'after:now'],
         ];
 
         if ($this->type == 'sale') {
             $vali['price'] = ['required', 'numeric', 'min:0'];
             $vali['care_guide'] = ['required', 'string'];
-        } else {
+        } elseif ($this->type == 'auction') {
             $vali['starting_price'] = ['required', 'numeric', 'min:0'];
             $vali['auction_end_at'] = ['required', 'date', 'after:now'];
         }
+
 
         return $vali;
     }
