@@ -27,7 +27,6 @@ class UserSeeder extends Seeder
             'city'              => 'city',
             'address'           => '25D address',
             'phone'             => '01234567890',
-            'type'              => 'seller',
             'email_verified_at' => now(),
         ]);
 
@@ -40,7 +39,6 @@ class UserSeeder extends Seeder
             'city'              => 'city',
             'address'           => '25D address',
             'phone'             => '01234567890',
-            'type'              => 'buyer',
             'email_verified_at' => now(),
         ]);
 

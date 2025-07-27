@@ -16,8 +16,8 @@ return new class extends Migration
             $table->string('name', 50);
             $table->string('slug',50)->nullable();
             $table->enum('status', ['active', 'inactive'])->default('active');
-            $table->softDeletes();
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

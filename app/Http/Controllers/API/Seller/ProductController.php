@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\API\Seller;
 
+use App\Models\BookMark;
+use App\Models\ProductBid;
+use Illuminate\Support\Facades\Auth;
 use App\Models\Product;
 use App\Models\ProductProperty;
 use App\Traits\apiresponse;
@@ -11,6 +14,10 @@ use App\Services\ProductService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProductRequest;
 use App\Http\Requests\ProductUpdateRequest;
+use Illuminate\Support\Facades\Auth;
+use App\Models\BookMark;
+
+use Exception;
 
 class ProductController extends Controller
 {
@@ -37,26 +44,18 @@ class ProductController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(ProductRequest $request)
-    {
-        // Exist Check
-        $pr = Product::where('slug', Str::slug($request->title))->first();
-        if ($pr) {
-            return $this->error([], 'Product already exist', 500);
-        }
-
+public function store(ProductRequest $request)
+{
+    try {
         $product = $this->productService->createProduct($request);
-        if (!$product) {
-            return $this->error([], 'Product not created', 500);
-        }
-        if (empty($product)) {
-            return $this->error([], 'Product not created', 500);
-        }
-        if ($product->errors) {
-            return $this->error($product->errors);
+        if (!$product || (isset($product->errors) && $product->errors)) {
+            return $this->error([], 'Product creation failed', 500);
         }
         return $this->success($product, 'Product created successfully');
+    } catch (Exception $e) {
+        return $this->error([], 'Product not created: ' . $e->getMessage(), 500);
     }
+}
 
     public function update(ProductUpdateRequest $request, $id)
     {
@@ -68,29 +67,190 @@ class ProductController extends Controller
             return $this->error([], 'Product not found', 404);
         }
 
-        $product = $this->productService->updateProduct($id, $request);
+        try {
+            $product = $this->productService->updateProduct($id, $request);
 
-        if (!$product) {
-            return $this->error([], 'Product not updated', 500);
+            if (!$product) {
+                return $this->error([], 'Product not updated', 500);
+            }
+
+            return $this->success($product, 'Product updated successfully');
+        } catch (Exception $e) {
+            Log::error('Product creation exception: ' . $e->getMessage());
+            return $this->error([], 'Product not created: ' . $e->getMessage(), 500);
         }
-
-        return $this->success($product, 'Product updated successfully');
     }
 
     public function propertys()
     {
         $propertys = ProductProperty::select(['id', 'title'])
             ->get()
-            ->unique('title') 
-            ->values(); 
+            ->unique('title')
+            ->values();
 
         return $this->success($propertys, 'Product Properties', 200);
     }
 
     public function titlePropertys($title)
     {
-        $propertys = ProductProperty::select(['value'])->where('title', $title)->get()->unique('value')->values(); 
+        $propertys = ProductProperty::select(['value'])->where('title', $title)->get()->unique('value')->values();
 
         return $this->success($propertys, 'Product Properties', 200);
     }
+
+
+
+
+    // Seller End ----------------------
+
+    // Auth bids (Latest bids by authenticated user)
+    public function authBids()
+    {
+        $userId = Auth::id();
+        $bids = ProductBid::where('user_id', $userId)
+            ->with(['product'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return $this->success($bids, 'My Bids', 200);
+    }
+
+    // Auth Bid Won List
+    public function authWonBids()
+    {
+        $userId = Auth::id();
+        $won = ProductBid::where('is_winner', true)
+            ->where('user_id', $userId)
+            ->with(['user', 'product'])
+            ->get();
+
+        return $this->success($won, 'Auth Won Bids', 200);
+    }
+
+    // Auth Auction Bid All List (All auctions where the authenticated user placed any bids)
+    public function authAuctionBids()
+    {
+        $userId = Auth::id();
+        $bids = ProductBid::where('user_id', $userId)
+            ->with(['product'])
+            ->get();
+
+        return $this->success($bids, 'Auth Auction Bids', 200);
+    }
+
+
+// Running Auctions (Only auctions that have not ended yet, for authenticated seller)
+public function runningAuctions()
+{
+    $user = Auth::user();
+
+    if (!$user) {
+        return $this->error('Unauthorized', 401);
+    }
+
+    // Check if the user is a seller
+    // if ($user->type !== 'seller') {
+    //     return $this->error('Only sellers can view running auctions', 403);
+    // }
+
+    $running = Product::where('type', 'auction')
+        ->where('status', 'active')
+        ->where('auction_end_at', '>', now())
+        ->where('user_id', $user->id) // Only auctions created by the authenticated seller
+        ->with('bids')
+        ->select([
+            'id',
+            'category_id',
+            'sub_category_id',
+            'title',
+            'images',
+            'price',
+            'type',
+            'bid',
+            'country',
+            'city',
+            'slug',
+            'ship_within',
+            'country',
+            'city',
+            'address',
+            'auction_end_at',
+            'starting_price',
+        ])
+        ->orderBy('auction_end_at', 'asc')
+        ->paginate(12);
+
+    $running->getCollection()->transform(function ($product) {
+        $product->bookmark = BookMark::where('product_id', $product->id)
+            ->where('user_id', Auth::id())
+            ->exists();
+        $product->highest_bid = $product->bids->max('amount') ?? $product->starting_price;
+        $product->first_image = $product->first_image;
+        // unset($product->bids); // Remove bids relationship (optional)
+        return $product;
+    });
+
+    return $this->success($running, 'Running Auctions', 200);
+}
+
+// Completed Auctions (Only auctions that have ended, for authenticated seller)
+public function completedAuctions()
+{
+    $user = Auth::user();
+
+    if (!$user) {
+        return $this->error('Unauthorized', 401);
+    }
+
+    // Check if the user is a seller
+    // if ($user->type !== 'seller') {
+    //     return $this->error('Only sellers can view completed auctions', 403);
+    // }
+
+    $completed = Product::where('type', 'auction')
+        ->where('auction_end_at', '<=', now())
+        ->where('user_id', $user->id) // Only auctions created by the authenticated seller
+        ->with([
+            'bids',
+            'winner' => function ($query) {
+                $query->select('id', 'name', 'email');
+            }
+        ])
+        ->select([
+            'id',
+            'category_id',
+            'sub_category_id',
+            'title',
+            'images',
+            'price',
+            'type',
+            'bid',
+            'country',
+            'city',
+            'slug',
+            'winner_id',
+            'ship_within',
+            'country',
+            'city',
+            'address',
+            'auction_end_at',
+            'starting_price',
+        ])
+        ->orderBy('auction_end_at', 'desc')
+        ->paginate(12);
+
+    $completed->getCollection()->transform(function ($product) {
+        $product->bookmark = BookMark::where('product_id', $product->id)
+            ->where('user_id', Auth::id())
+            ->exists();
+        $product->highest_bid = $product->bids->max('amount') ?? $product->starting_price;
+        $product->first_image = $product->first_image;
+        // unset($product->bids); // Remove bids relationship (optional)
+        return $product;
+    });
+
+    return $this->success($completed, 'Completed Auctions', 200);
+}
+
+
 }

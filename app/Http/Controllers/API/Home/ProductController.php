@@ -29,6 +29,7 @@ class ProductController extends Controller
                 'type',
                 'bid',
                 'country',
+                'starting_price',
                 'city',
                 'auction_end_at',
             ])
@@ -80,7 +81,9 @@ public function details($slug)
                 'country',
                 'city',
                 'slug',
+                'starting_price',
                 'auction_end_at',
+                'user_id'
             ])
             ->firstOrFail();
 

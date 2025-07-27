@@ -22,7 +22,7 @@ class PaymentController extends Controller
      */
     public function addMethodToCustomer(Request $request)   
     {
-        if (auth()->user()->type != 'buyer') {
+        if (auth()->user()) {
             return $this->error([], 'Unauthorize Access', 422);
         }
 

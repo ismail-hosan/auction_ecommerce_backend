@@ -118,8 +118,8 @@ class CategoryController extends Controller
                 $image = $request->file('image');
                 $category->image = Helper::fileUpload($image, 'category', Str::slug($request->title));
             }
-            if ($request->tranding) {
-                $category->tranding = true;
+            if ($request->trending) {
+                $category->trending = true;
             }
 
             if ($request->popular) {

@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\API\Seller;
 
 use App\Helper\Helper;
@@ -27,7 +28,7 @@ class StripeAccountController extends Controller
     public function createConnectedAccount()
     {
         $auth = auth()->user();
-        if (! $auth || $auth->type !== 'seller') {
+        if (! $auth) {
             return $this->error([], 'You are not authorized to create a Stripe account.', 403);
         }
 
@@ -52,6 +53,11 @@ class StripeAccountController extends Controller
                 $account = \Stripe\Account::retrieve($auth->stripe_account_id);
             }
 
+            // Check if account is fully connected
+            if ($account->charges_enabled && $account->payouts_enabled) {
+                $loginLink = \Stripe\Account::createLoginLink($account->id);
+                return $this->success(['dashboard_url'=> $loginLink->url], 'Stripe account is fully connected.', 200);
+            }
             $accountLink = \Stripe\AccountLink::create([
                 'account'     => $account->id,
                 'refresh_url' => route('stripe.refresh', ['userId' => $auth->id]),
@@ -65,7 +71,6 @@ class StripeAccountController extends Controller
                 'onboarding_url'    => $accountLink->url,
             ];
             return $this->success($data, 'Stripe account created successfully', 200);
-
         } catch (ApiErrorException $e) {
             return $this->error([], 'Stripe API Error: ' . $e->getMessage(), 500);
         } catch (\Exception $e) {
@@ -139,7 +144,6 @@ class StripeAccountController extends Controller
 
             // Redirect the doctor to the Stripe Express Dashboard
             return $this->success($data, 'Stripe account dashboard.');
-
         } catch (\Exception $e) {
             return $this->error([], $e->getMessage(), 500);
         }
@@ -167,10 +171,6 @@ class StripeAccountController extends Controller
 
             if (! $auth || ! $auth->stripe_account_id) {
                 return $this->error([], 'Your Account is not connected.', 404);
-            }
-
-            if ($auth->role !== 'seller') {
-                return $this->error([], 'You are not authorized to Withdrawal.', 403);
             }
 
             // Check if the Stripe account is valid
@@ -223,17 +223,17 @@ class StripeAccountController extends Controller
         $auth = auth()->user();
 
         if (! $auth || ! $auth->stripe_account_id) {
-            return $this->sendResponse(['total_earnings' => 0], 'Your Account is not connected.');
+            return $this->success(['total_earnings' => 0], 'Your Account is not connected.');
         }
 
         if ($auth->role !== 'driver') {
-            return $this->sendError('You are not authorized to Withdrawal.', [], 403);
+            return $this->error('You are not authorized to Withdrawal.', [], 403);
         }
 
         // Check if the Stripe account is valid
         $account = \Stripe\Account::retrieve($auth->stripe_account_id);
         if (! $account) {
-            return $this->sendResponse(['total_earnings' => 0], 'The Stripe account is invalid or does not exist.');
+            return $this->success(['total_earnings' => 0], 'The Stripe account is invalid or does not exist.');
         }
 
         // Get the current date and calculate the start and end of the current month
@@ -266,10 +266,9 @@ class StripeAccountController extends Controller
             ];
 
             // Send the total balance for the current month
-            return $this->sendResponse($data, 'Monthly earnings retrieved successfully.');
-
+            return $this->success($data, 'Monthly earnings retrieved successfully.');
         } catch (\Exception $e) {
-            return $this->sendError('Error fetching payouts: ' . $e->getMessage(), [], 500);
+            return $this->error('Error fetching payouts: ' . $e->getMessage(), [], 500);
         }
     }
 }

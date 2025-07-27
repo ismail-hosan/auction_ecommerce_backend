@@ -71,14 +71,9 @@ class UserController extends Controller
     public function updateUserInfo(Request $request)
     {
         $validation = Validator::make($request->all(), [
-            'name'    => ['required', 'string', 'max:255', 'unique:users'],
-            'email'   => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'country' => ['required', 'string', 'max:100'],
-            'city'    => ['required', 'string', 'max:100'],
+            'name'    => ['nullable', 'string', 'max:255', 'unique:users'],
+            'country' => ['nullable', 'string', 'max:100'],
             'address' => ['nullable', 'string', 'max:100'],
-            'phone'   => ['nullable', 'string', 'max:15'],
-            'lat'     => ['nullable', 'string'],
-            'lng'     => ['nullable', 'string'],
             'avatar'  => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
@@ -93,17 +88,12 @@ class UserController extends Controller
 
             $user->update($request->only([
                 'name',
-                'email',
                 'country',
-                'city',
                 'address',
-                'phone',
-                'lat',
-                'lng',
             ]));
 
             if ($request->hasFile('avatar')) {
-                $url          = Helper::fileUpload($request->file('avatar'), 'users', $user->name . "-" . time());
+                $url = Helper::fileUpload($request->file('avatar'), 'users', $user->name . "-" . time());
                 $user->avatar = $url;
                 $user->save();
             }

@@ -22,7 +22,7 @@ class ProductRequest extends FormRequest
             'country' => ['required', 'string'],
             'city' => ['required', 'string'],
             'address' => ['required', 'string'],
-            'stock' => ['required', 'integer', 'min:0'],
+            'stock' => ['nullable', 'integer', 'min:0'],
             'type' => ['required', 'in:auction,sale'],
             'bid' => ['nullable', 'numeric', 'min:0'],
             'ship_within' => ['required', 'numeric', 'min:1'],
@@ -32,19 +32,16 @@ class ProductRequest extends FormRequest
             'product_prop_title.*' => ['required', 'string', 'max:100'],
             'product_prop_value' => ['nullable', 'array'],
             'product_prop_value.*' => ['required', 'string'],
-            'price' => ['nullable', 'numeric', 'min:0'],
-            'care_guide' => ['nullable', 'string'],
-            'starting_price' => ['nullable', 'numeric', 'min:0'],
-            'auction_end_at' => ['nullable', 'date', 'after:now'],
         ];
 
-        // if ($this->type == 'sale') {
-        //     $vali['price'] = ['required', 'numeric', 'min:0'];
-        //     $vali['care_guide'] = ['required', 'string'];
-        // } else {
-        //     $vali['starting_price'] = ['required', 'numeric', 'min:0'];
-        //     $vali['auction_end_at'] = ['required', 'date', 'after:now'];
-        // }
+        if ($this->type == 'sale') {
+            $vali['price'] = ['required', 'numeric', 'min:0'];
+            $vali['care_guide'] = ['required', 'string'];
+        } elseif ($this->type == 'auction') {
+            $vali['starting_price'] = ['required', 'numeric', 'min:0'];
+            $vali['auction_end_at'] = ['required', 'date', 'after:now'];
+        }
+
 
         return $vali;
     }
