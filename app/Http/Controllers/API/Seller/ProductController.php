@@ -8,14 +8,10 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\Product;
 use App\Models\ProductProperty;
 use App\Traits\apiresponse;
-use Illuminate\Support\Str;
-use Illuminate\Http\Request;
 use App\Services\ProductService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProductRequest;
 use App\Http\Requests\ProductUpdateRequest;
-use Illuminate\Support\Facades\Auth;
-use App\Models\BookMark;
 
 use Exception;
 

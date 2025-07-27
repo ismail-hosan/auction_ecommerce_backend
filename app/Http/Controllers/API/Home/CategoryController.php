@@ -66,10 +66,12 @@ class CategoryController extends Controller
             ])
             ->limit(10);
 
-        if (request()->has('type') && request()->type == 'auction') {
-            $products->where('type', 'auction');
-        } else {
-            $products->where('type', 'sale');
+        if (request()->has('type')) {
+            if(request()->type == 'auction') {
+                $products->where('type', 'auction');
+            }else{
+                $products->where('type', 'sale');
+            }
         }
 
         $products = $products->get();

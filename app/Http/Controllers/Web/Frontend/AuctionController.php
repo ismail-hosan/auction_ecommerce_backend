@@ -52,6 +52,10 @@ class AuctionController extends Controller
             'amount'  => $request->amount,
         ]);
 
+        $product->update([
+            'bid' => $bid++,
+        ]);
+
         // Get latest top 5 bids with user relationship
         $topBids = ProductBid::with('user')->where('product_id', $product->id)->orderBy('amount', 'desc')->take(5)->get();
 

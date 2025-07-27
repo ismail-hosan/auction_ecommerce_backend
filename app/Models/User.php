@@ -56,14 +56,14 @@ class User extends Authenticatable implements JWTSubject
 
     protected $casts = [
         'card_attributes' => 'boolean',
-        'is_banned' => 'boolean',
+        'is_banned'       => 'boolean',
     ];
 
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'password'          => 'hashed',
         ];
     }
 
@@ -94,7 +94,7 @@ class User extends Authenticatable implements JWTSubject
 
     public function canCreateChats(): bool
     {
-        return $this->hasVerifiedEmail() && !$this->is_banned;
+        return $this->hasVerifiedEmail() && ! $this->is_banned;
     }
 
     public function getCoverUrlAttribute(): ?string

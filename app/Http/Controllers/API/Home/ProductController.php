@@ -74,6 +74,7 @@ public function details($slug)
             ->select([
                 'id',
                 'title',
+                'slug',
                 'images',
                 'price',
                 'type',
@@ -91,7 +92,6 @@ public function details($slug)
                 ->exists();
         $product->highest_bid = $product->bids->max('amount') ?? ($product->type === 'auction' ? $product->starting_price : null);
         $product->first_image = $product->images[0] ?? null;
-        // unset($product->bids); // Remove bids relationship
 
         return $this->success($product, 'Product Details', 200);
     }

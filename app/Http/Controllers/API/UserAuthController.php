@@ -227,8 +227,6 @@ class UserAuthController extends Controller
             $user->save();
 
             return response()->json([
-                'token'   => $this->respondWithToken(JWTAuth::fromUser($user)),
-                'user'    => $user,
                 'message' => 'Email verified successfully. You can login now.',
             ], 200);
         } else {
