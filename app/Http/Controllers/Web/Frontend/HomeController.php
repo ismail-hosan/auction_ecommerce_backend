@@ -185,8 +185,7 @@ class HomeController extends Controller
             ->where('status', 'active');
 
         if ($request->filled('cat')) {
-            $products->where('category_id', $request->cat)
-                ->orWhere('sub_category_id', $request->cat);
+            $products->where('category_id', $request->cat);
         }
 
         if ($request->filled('country')) {
@@ -292,6 +291,7 @@ class HomeController extends Controller
                 'city',
                 'slug',
                 'ship_within',
+                'starting_price',
                 'country',
                 'city',
                 'address',
