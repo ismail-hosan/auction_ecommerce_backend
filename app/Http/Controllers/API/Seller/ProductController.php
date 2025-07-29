@@ -2,9 +2,6 @@
 
 namespace App\Http\Controllers\API\Seller;
 
-use App\Models\BookMark;
-use App\Models\ProductBid;
-use Illuminate\Support\Facades\Auth;
 use App\Models\Product;
 use App\Models\ProductProperty;
 use App\Traits\apiresponse;
@@ -140,118 +137,108 @@ public function store(ProductRequest $request)
     }
 
 
-// Running Auctions (Only auctions that have not ended yet, for authenticated seller)
-public function runningAuctions()
-{
-    $user = Auth::user();
+    // Running Auctions (Only auctions that have not ended yet, for authenticated seller)
+    public function runningAuctions()
+    {
+        $user = Auth::user();
 
-    if (!$user) {
-        return $this->error('Unauthorized', 401);
+        if (!$user) {
+            return $this->error('Unauthorized', 401);
+        }
+
+        // Optional: Check if the user is a seller
+        // if ($user->type !== 'seller') {
+        //     return $this->error('Only sellers can view running auctions', 403);
+        // }
+
+        $running = Product::where('type', 'auction')
+            ->where('status', 'active')
+            ->where('auction_end_at', '>', now())
+            ->where('user_id', $user->id) // Only auctions created by the authenticated user
+            ->with('bids')
+            ->select([
+                'id',
+                'category_id',
+                'sub_category_id',
+                'title',
+                'images',
+                'price',
+                'type',
+                'bid',
+                'slug',
+                'ship_within',
+                'auction_end_at',
+                'starting_price',
+            ])
+            ->orderBy('auction_end_at', 'asc')
+            ->paginate(12);
+
+        $running->getCollection()->transform(function ($product) {
+            $product->bookmark = BookMark::where('product_id', $product->id)
+                ->where('user_id', Auth::id())
+                ->exists();
+            $product->highest_bid = $product->bids->max('amount') ?? $product->starting_price;
+            $product->first_image = $product->first_image;
+            // unset($product->bids); // Remove bids relationship (optional)
+            return $product;
+        });
+
+        return $this->success($running, 'Running Auctions', 200);
     }
 
-    // Check if the user is a seller
-    // if ($user->type !== 'seller') {
-    //     return $this->error('Only sellers can view running auctions', 403);
-    // }
+    // Completed Auctions (Only auctions that have ended, for authenticated seller)
+    public function completedAuctions()
+    {
+        $user = Auth::user();
 
-    $running = Product::where('type', 'auction')
-        ->where('status', 'active')
-        ->where('auction_end_at', '>', now())
-        ->where('user_id', $user->id) // Only auctions created by the authenticated seller
-        ->with('bids')
-        ->select([
-            'id',
-            'category_id',
-            'sub_category_id',
-            'title',
-            'images',
-            'price',
-            'type',
-            'bid',
-            'country',
-            'city',
-            'slug',
-            'ship_within',
-            'country',
-            'city',
-            'address',
-            'auction_end_at',
-            'starting_price',
-        ])
-        ->orderBy('auction_end_at', 'asc')
-        ->paginate(12);
+        if (!$user) {
+            return $this->error('Unauthorized', 401);
+        }
 
-    $running->getCollection()->transform(function ($product) {
-        $product->bookmark = BookMark::where('product_id', $product->id)
-            ->where('user_id', Auth::id())
-            ->exists();
-        $product->highest_bid = $product->bids->max('amount') ?? $product->starting_price;
-        $product->first_image = $product->first_image;
-        // unset($product->bids); // Remove bids relationship (optional)
-        return $product;
-    });
+        // Optional: Check if the user is a seller
+        // if ($user->type !== 'seller') {
+        //     return $this->error('Only sellers can view completed auctions', 403);
+        // }
 
-    return $this->success($running, 'Running Auctions', 200);
-}
+        $completed = Product::where('type', 'auction')
+            ->where('auction_end_at', '<=', now())
+            ->where('user_id', $user->id) // Only auctions created by the authenticated user
+            ->with([
+                'bids',
+                'winner' => function ($query) {
+                    $query->select('id', 'name', 'email');
+                }
+            ])
+            ->select([
+                'id',
+                'category_id',
+                'sub_category_id',
+                'title',
+                'images',
+                'price',
+                'type',
+                'bid',
+                'slug',
+                'winner_id',
+                'ship_within',
+                'auction_end_at',
+                'starting_price',
+            ])
+            ->orderBy('auction_end_at', 'desc')
+            ->paginate(12);
 
-// Completed Auctions (Only auctions that have ended, for authenticated seller)
-public function completedAuctions()
-{
-    $user = Auth::user();
+        $completed->getCollection()->transform(function ($product) {
+            $product->bookmark = BookMark::where('product_id', $product->id)
+                ->where('user_id', Auth::id())
+                ->exists();
+            $product->highest_bid = $product->bids->max('amount') ?? $product->starting_price;
+            $product->first_image = $product->first_image;
+            // unset($product->bids); // Remove bids relationship (optional)
+            return $product;
+        });
 
-    if (!$user) {
-        return $this->error('Unauthorized', 401);
+        return $this->success($completed, 'Completed Auctions', 200);
     }
-
-    // Check if the user is a seller
-    // if ($user->type !== 'seller') {
-    //     return $this->error('Only sellers can view completed auctions', 403);
-    // }
-
-    $completed = Product::where('type', 'auction')
-        ->where('auction_end_at', '<=', now())
-        ->where('user_id', $user->id) // Only auctions created by the authenticated seller
-        ->with([
-            'bids',
-            'winner' => function ($query) {
-                $query->select('id', 'name', 'email');
-            }
-        ])
-        ->select([
-            'id',
-            'category_id',
-            'sub_category_id',
-            'title',
-            'images',
-            'price',
-            'type',
-            'bid',
-            'country',
-            'city',
-            'slug',
-            'winner_id',
-            'ship_within',
-            'country',
-            'city',
-            'address',
-            'auction_end_at',
-            'starting_price',
-        ])
-        ->orderBy('auction_end_at', 'desc')
-        ->paginate(12);
-
-    $completed->getCollection()->transform(function ($product) {
-        $product->bookmark = BookMark::where('product_id', $product->id)
-            ->where('user_id', Auth::id())
-            ->exists();
-        $product->highest_bid = $product->bids->max('amount') ?? $product->starting_price;
-        $product->first_image = $product->first_image;
-        // unset($product->bids); // Remove bids relationship (optional)
-        return $product;
-    });
-
-    return $this->success($completed, 'Completed Auctions', 200);
-}
 
 
 }

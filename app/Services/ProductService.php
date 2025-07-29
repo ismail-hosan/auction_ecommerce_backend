@@ -119,9 +119,6 @@ public function mapProductFormData($request)
         'description' => $request->description,
         'category_id' => $request->category_id,
         'sub_category_id' => $request->subcategory_id,
-        'country' => $request->country,
-        'city' => $request->city,
-        'address' => $request->address,
         'type' => $request->type,
         'ship_within' => $request->ship_within,
         'product_prop_title' => $request->product_prop_title,
@@ -130,12 +127,10 @@ public function mapProductFormData($request)
 
     if ($request->type == 'sale') {
         $vali['price'] = $request->price;
-        $vali['care_guide'] = $request->care_guide;
         $vali['starting_price'] = 0;
         $vali['auction_end_at'] = null; // Set to null instead of empty string
     } elseif ($request->type == 'auction') {
         $vali['price'] = 0;
-        $vali['care_guide'] = null;
         $vali['starting_price'] = $request->starting_price;
         $vali['auction_end_at'] = $request->auction_end_at;
     }

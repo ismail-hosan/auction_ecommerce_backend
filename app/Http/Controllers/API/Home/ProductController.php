@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API\Home;
 
 use App\Http\Controllers\Controller;
+use App\Models\Product;
 use App\Models\BookMark;
 use App\Models\ProductProperty;
 use App\Models\Category;
@@ -22,9 +23,11 @@ class ProductController extends Controller
     {
         $userId = auth()->id();
         $products = Product::where('status', 'active')
-            ->with(['bids' => function ($query) {
-                $query->select('id', 'product_id', 'amount', 'user_id')->orderBy('amount', 'desc');
-            }])
+            ->with([
+                'bids' => function ($query) {
+                    $query->select('id', 'product_id', 'amount', 'user_id')->orderBy('amount', 'desc');
+                }
+            ])
             ->select([
                 'id',
                 'title',
@@ -33,11 +36,10 @@ class ProductController extends Controller
                 'price',
                 'type',
                 'bid',
-                'country',
                 'starting_price',
-                'city',
                 'auction_end_at',
             ])
+            ->orderBy('id', 'desc')
             ->paginate(12);
 
         $products->getCollection()->transform(function ($product) use ($userId) {
@@ -60,34 +62,30 @@ class ProductController extends Controller
      */
     public function details($slug)
     {
-        $userId = auth()->id();
         $product = Product::where('status', 'active')
             ->where('slug', $slug)
-            ->with(['bids' => function ($query) {
-                $query->select('id', 'product_id', 'amount', 'user_id')->orderBy('amount', 'desc');
-            }, 'properties'])
+            ->with(['bids', 'properties'])
             ->select([
                 'id',
                 'title',
+                'slug',
                 'images',
                 'price',
                 'type',
                 'bid',
-                'country',
-                'city',
                 'slug',
                 'starting_price',
                 'auction_end_at',
-                'user_id'
+                'user_id',
+                'category_id',
+                'sub_category_id',
             ])
             ->firstOrFail();
 
-        $product->bookmark = $userId ? BookMark::where('product_id', $product->id)
-            ->where('user_id', $userId)
-            ->exists() : false;
+        $product->bookmark = BookMark::where('product_id', $product->id)
+            ->exists();
         $product->highest_bid = $product->bids->max('amount') ?? ($product->type === 'auction' ? $product->starting_price : null);
         $product->first_image = $product->images[0] ?? null;
-        unset($product->bids);
 
         return $this->success($product, 'Product Details', 200);
     }
@@ -118,9 +116,11 @@ class ProductController extends Controller
         $userId = auth()->id();
         $products = Product::where('status', 'active')
             ->where('sub_category_id', $subCategory->id)
-            ->with(['bids' => function ($query) {
-                $query->select('id', 'product_id', 'amount', 'user_id')->orderBy('amount', 'desc');
-            }])
+            ->with([
+                'bids' => function ($query) {
+                    $query->select('id', 'product_id', 'amount', 'user_id')->orderBy('amount', 'desc');
+                }
+            ])
             ->select([
                 'id',
                 'title',
@@ -128,8 +128,6 @@ class ProductController extends Controller
                 'price',
                 'type',
                 'bid',
-                'country',
-                'city',
                 'slug',
                 'auction_end_at',
             ])
@@ -178,8 +176,6 @@ class ProductController extends Controller
                 'price',
                 'type',
                 'bid',
-                'country',
-                'city',
                 'category_id',
                 'sub_category_id',
                 'created_at',
@@ -244,8 +240,6 @@ class ProductController extends Controller
                 'price',
                 'type',
                 'bid',
-                'country',
-                'city',
                 'category_id',
                 'sub_category_id',
                 'created_at',
