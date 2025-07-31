@@ -19,9 +19,6 @@ class ProductRequest extends FormRequest
             'description' => ['required', 'string'],
             'category_id' => ['required', 'exists:categories,id'],
             'subcategory_id' => ['required', 'exists:sub_categories,id'],
-            'country' => ['required', 'string'],
-            'city' => ['required', 'string'],
-            'address' => ['required', 'string'],
             'stock' => ['nullable', 'integer', 'min:0'],
             'type' => ['required', 'in:auction,sale'],
             'bid' => ['nullable', 'numeric', 'min:0'],
@@ -36,7 +33,6 @@ class ProductRequest extends FormRequest
 
         if ($this->type == 'sale') {
             $vali['price'] = ['required', 'numeric', 'min:0'];
-            $vali['care_guide'] = ['required', 'string'];
         } elseif ($this->type == 'auction') {
             $vali['starting_price'] = ['required', 'numeric', 'min:0'];
             $vali['auction_end_at'] = ['required', 'date', 'after:now'];

@@ -25,18 +25,8 @@ class UserSeeder extends Seeder
             'password'          => Hash::make('12345678'),
             'country'           => 'country',
             'city'              => 'city',
-            'address'           => '25D address',
-            'phone'             => '01234567890',
-            'email_verified_at' => now(),
-        ]);
-
-        // Buyer
-        User::create([
-            'name'              => 'Buyer',
-            'email'             => 'buyer@buyer.com',
-            'password'          => Hash::make('12345678'),
-            'country'           => 'country',
-            'city'              => 'city',
+            'state'              => 'New York',
+            'zip_code'              => '07008',
             'address'           => '25D address',
             'phone'             => '01234567890',
             'email_verified_at' => now(),

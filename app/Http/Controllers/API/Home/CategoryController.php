@@ -7,11 +7,12 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\SubCategory;
 use App\Traits\apiresponse;
-use Illuminate\Support\Facades\Request;
+use Illuminate\Http\Request; // Correct import
 
 class CategoryController extends Controller
 {
     use apiresponse;
+
     /**
      * Get All Active Category
      * @return \Illuminate\Http\Response
@@ -43,13 +44,28 @@ class CategoryController extends Controller
         return $this->success($subCat, $category->title . ' Sub Categories Retrieved Successfully');
     }
 
-    // Category By Product
-    public function CategoryByProducts(Category $category)
+    /**
+     * Category Wise Products
+     * @param Category $category
+     * @param Request $request
+     * @return \Illuminate\Http\Response
+     */
+    public function categoryByProducts(Category $category, Request $request)
     {
-        $products = Product::where('status', 'active')
+        $userId = auth()->id();
+        $query = Product::where('status', 'active')
             ->where('category_id', $category->id)
-            ->with(['bids', 'category', 'subcategory', 'bookmarks'])
-            ->orderBy('created_at', 'desc')
+            ->with([
+                'bids' => function ($query) {
+                    $query->select('id', 'product_id', 'amount', 'user_id')->orderBy('amount', 'desc');
+                },
+                'category' => function ($query) {
+                    $query->select('id', 'title', 'slug', 'image');
+                },
+                'subcategory' => function ($query) {
+                    $query->select('id', 'title', 'slug');
+                }
+            ])
             ->select([
                 'id',
                 'title',
@@ -58,53 +74,62 @@ class CategoryController extends Controller
                 'price',
                 'type',
                 'bid',
-                'country',
-                'city',
                 'category_id',
                 'sub_category_id',
                 'created_at',
             ])
-            ->limit(10)
-            ->get();
+            ->orderBy('created_at', 'desc');
 
-        if (request()->has('type') && request()->type == 'auction') {
-            $products->where('type', 'auction');
-        } else {
-            $products->where('type', 'sale');
+        if ($request->has('type') && in_array($request->type, ['auction', 'sale'])) {
+            $query->where('type', $request->type);
         }
 
-        $products = $products->get();
+        $products = $query->paginate(12);
 
-        // Add Bookmark Column
-        $products->each(function ($product) {
-            $product->bookmark    = BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists();
-            $product->highest_bid = $product->highest_bid;
+        $products->getCollection()->transform(function ($product) use ($userId) {
+            $product->bookmark = $userId ? BookMark::where('product_id', $product->id)
+                ->where('user_id', $userId)
+                ->exists() : false;
+            $product->highest_bid = $product->bids->max('amount') ?? ($product->type === 'auction' ? $product->starting_price : null);
+            $product->first_image = $product->images[0] ?? null;
+            unset($product->bids);
             return $product;
         });
 
         return $this->success([
             'category' => [
-                'id'            => $category->id,
-                'title'         => $category->title,
-                'slug'          => $category->slug,
-                'image'         => $category->image,
+                'id' => $category->id,
+                'title' => $category->title,
+                'slug' => $category->slug,
+                'image' => $category->image,
                 'subcategories' => $category->subcategories()->select(['id', 'title', 'slug'])->get(),
             ],
             'products' => $products,
-        ], $category->title . ' Products Retrieved Successfully');
+        ], $category->title . ' Products Retrieved Successfully', 200);
     }
 
     /**
-     * Get Sub Category Wise Product
+     * SubCategory Wise Products
      * @param SubCategory $subCategory
+     * @param Request $request
      * @return \Illuminate\Http\Response
      */
     public function subCategoryByProducts(SubCategory $subCategory, Request $request)
     {
-        $products = Product::where('status', 'active')
+        $userId = auth()->id();
+        $query = Product::where('status', 'active')
             ->where('sub_category_id', $subCategory->id)
-            ->with(['bids', 'category', 'subcategory', 'bookmarks'])
-            ->orderBy('created_at', 'desc')
+            ->with([
+                'bids' => function ($query) {
+                    $query->select('id', 'product_id', 'amount', 'user_id')->orderBy('amount', 'desc');
+                },
+                'category' => function ($query) {
+                    $query->select('id', 'title', 'slug', 'image');
+                },
+                'subcategory' => function ($query) {
+                    $query->select('id', 'title', 'slug');
+                }
+            ])
             ->select([
                 'id',
                 'title',
@@ -113,31 +138,35 @@ class CategoryController extends Controller
                 'price',
                 'type',
                 'bid',
-                'country',
-                'city',
                 'category_id',
                 'sub_category_id',
                 'created_at',
             ])
-            ->limit(10);
+            ->orderBy('created_at', 'desc');
 
-        if (request()->has('type') && request()->type == 'auction') {
-            $products->where('type', 'auction');
-        } else {
-            $products->where('type', 'sale');
+        if ($request->has('type') && in_array($request->type, ['auction', 'sale'])) {
+            $query->where('type', $request->type);
         }
 
-        $products = $products->get();
-        // Add Bookmark Column
-        $products->each(function ($product) {
-            $product->bookmark    = BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists();
-            $product->highest_bid = $product->highest_bid;
+        $products = $query->paginate(12);
+
+        $products->getCollection()->transform(function ($product) use ($userId) {
+            $product->bookmark = $userId ? BookMark::where('product_id', $product->id)
+                ->where('user_id', $userId)
+                ->exists() : false;
+            $product->highest_bid = $product->bids->max('amount') ?? ($product->type === 'auction' ? $product->starting_price : null);
+            $product->first_image = $product->images[0] ?? null;
+            unset($product->bids);
             return $product;
         });
 
         return $this->success([
+            'subcategory' => [
+                'id' => $subCategory->id,
+                'title' => $subCategory->title,
+                'slug' => $subCategory->slug,
+            ],
             'products' => $products,
-        ], $subCategory->title . ' Products Retrieved Successfully');
+        ], $subCategory->title . ' Products Retrieved Successfully', 200);
     }
-
 }

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\SystemSetting;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Exception;
 
 class SettingService extends Service
 {
@@ -47,7 +48,7 @@ class SettingService extends Service
             if ($res) {
                 return redirect()->back()->with('message', 'Update information successfully');
             }
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollback();
             return $e->getMessage();
         }
