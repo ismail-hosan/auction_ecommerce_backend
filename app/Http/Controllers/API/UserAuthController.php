@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
@@ -53,7 +54,6 @@ class UserAuthController extends Controller
             $this->generateOtp($user);
             DB::commit();
             return $this->success([], 'Check your email to verify your account', 200);
-
         } catch (Exception $e) {
             DB::rollBack();
             return $this->error([], $e->getMessage(), 400);
@@ -70,14 +70,30 @@ class UserAuthController extends Controller
         }
 
         $user = Auth::user();
+
         if ($user->email_verified_at == null) {
             $this->generateOtp($user);
             return $this->error([], 'Check your email to verify your account', 401);
         }
 
+        // Default to false
+        $account_connected = false;
+
+        // Check Stripe connection status if stripe_account_id exists
+        if (!empty($user->stripe_account_id)) {
+            try {
+                \Stripe\Stripe::setApiKey(env('STRIPE_SECRET'));
+                $account = \Stripe\Account::retrieve($user->stripe_account_id);
+                $account_connected = $account->charges_enabled && $account->payouts_enabled;
+            } catch (\Exception $e) {
+                $account_connected = false; // In case of any error
+            }
+        }
+
         return $this->success([
-            'token' => $this->respondWithToken($token),
-            'user'  => $user,
+            'token'             => $this->respondWithToken($token),
+            'user'              => $user,
+            'account_connected' => $account_connected,
         ], 'User logged in successfully.', 200);
     }
 
@@ -165,7 +181,6 @@ class UserAuthController extends Controller
         $user->save();
 
         return $this->success([], 'Password reset successfully', 200);
-
     }
 
     // Resend Otp

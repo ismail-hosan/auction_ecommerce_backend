@@ -33,6 +33,7 @@ class User extends Authenticatable implements JWTSubject
         'is_banned',
         'is_admin',
         'last_bid_payment_intent',
+        'onboard_complete'
     ];
 
     protected $hidden = [
@@ -44,8 +45,6 @@ class User extends Authenticatable implements JWTSubject
         'otp',
         'otp_created_at',
         'otp_token',
-        'stripe_account_id',
-        'onboard_complete',
         'lat',
         'lng',
         'status',

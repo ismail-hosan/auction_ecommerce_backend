@@ -156,7 +156,7 @@ class MessageController extends Controller
             broadcast(new MessageCustomEvent($chat, auth()->id()))->toOthers();
             broadcast(new MessageCreated($chat));
             $participant = $chat->conversation->participant($toUser);
-            broadcast(new NotifyParticipant($participant, $chat));
+            broadcast(new NotifyParticipant($participant, $chat))->toOthers();
 
             DB::commit();
 
