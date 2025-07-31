@@ -118,6 +118,9 @@ Route::controller(HomeController::class)->group(function () {
     // Get System Settings
     Route::get('/settings', 'getSettings');
 
+        // Get States
+    Route::get('/states', 'states');
+
     // Get Fags
     Route::get('/faqs', 'fags');
 
