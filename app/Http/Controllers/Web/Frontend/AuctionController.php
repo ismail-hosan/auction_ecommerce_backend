@@ -1,16 +1,16 @@
 <?php
-
 namespace App\Http\Controllers\Web\Frontend;
 
-use App\Events\BidPlaced;
-use App\Http\Controllers\Controller;
+use Stripe\Stripe;
+use Stripe\Customer;
+use App\Models\Payment;
 use App\Models\Product;
+use App\Events\BidPlaced;
 use App\Models\ProductBid;
 use App\Traits\apiresponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Stripe\Customer;
-use Stripe\Stripe;
+use App\Http\Controllers\Controller;
 
 class AuctionController extends Controller
 {
@@ -21,8 +21,12 @@ class AuctionController extends Controller
         Stripe::setApiKey(config('services.stripe.secret'));
     }
 
-    public function placeBid(Request $request, Product $product)
+    public function placeBid(Request $request, $id)
     {
+        $product = Product::find($id);
+        if (! $product) {
+            return response()->json(['message' => 'Product Not Found'], 404);
+        }
         $request->validate([
             'amount' => [
                 'required',
@@ -51,6 +55,8 @@ class AuctionController extends Controller
             'user_id' => auth()->id(),
             'amount'  => $request->amount,
         ]);
+
+        $product->increment('bid');
 
         // Get latest top 5 bids with user relationship
         $topBids = ProductBid::with('user')->where('product_id', $product->id)->orderBy('amount', 'desc')->take(5)->get();
@@ -131,7 +137,6 @@ class AuctionController extends Controller
         }
     }
 
-
     /**
      * Close an auction and assign a winner.
      *
@@ -153,16 +158,16 @@ class AuctionController extends Controller
             ->first();
 
         // Set auction status to closed
-        $auction->status = 'closed';
+        $auction->status         = 'closed';
         $auction->winner_user_id = $winningBid->user_id; // Set winner
         $auction->save();
 
         // Create a payment record for the winner
         Payment::create([
             'auction_id' => $auction->id,
-            'user_id' => $winningBid->user_id,
-            'amount' => $winningBid->amount,
-            'status' => 'pending', // Payment is pending
+            'user_id'    => $winningBid->user_id,
+            'amount'     => $winningBid->amount,
+            'status'     => 'pending', // Payment is pending
         ]);
 
         return response()->json(['message' => 'Auction closed, winner assigned.'], 200);
