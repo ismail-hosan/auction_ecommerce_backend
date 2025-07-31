@@ -51,6 +51,7 @@ class User extends Authenticatable implements JWTSubject
         'created_at',
         'updated_at',
         'last_bid_payment_intent',
+        'state'
     ];
 
     protected $appends = ['card_attributes'];
