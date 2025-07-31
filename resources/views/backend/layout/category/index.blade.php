@@ -215,14 +215,11 @@ $(document).ready(function () {
                         columns: [0, 1, 2, 3, 4, 5, 6, 7], // Include all relevant columns
                         format: {
                             body: function (data, row, column, node) {
-                                if (column === 0) { // Bulk check
-                                    return '';
-                                }
                                 if (column === 1) { // Title
                                     return data;
                                 }
                                 if (column === 2) { // Image
-                                    return ''; // No need to export image HTML
+                                    return 'N/A'; // No need to export image HTML
                                 }
                                 if (column === 3) { // Trending
                                     return $(node).closest('tr').data('export-trending') || 'No';
@@ -240,11 +237,12 @@ $(document).ready(function () {
                                     return subCategories || 'No Sub Category';
                                 }
                                 if (column === 6) { // Add SubCategory
-                                    return '';
+                                    return 'N/A';
                                 }
                                 if (column === 7) { // Status
                                     return $(node).closest('tr').data('export-status') || 'Inactive';
                                 }
+                                    return '';
                                 
                             }
                         }
