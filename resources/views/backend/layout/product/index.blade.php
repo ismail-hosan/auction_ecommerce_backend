@@ -47,10 +47,13 @@
     @push('script')
         <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
         <script src="{{ asset('backend/assets/datatable/js/datatables.min.js') }}"></script>
+
         <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
         <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+
         <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+        
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
         <script>
@@ -82,7 +85,7 @@
                             loadingIndicator: false
                         },
                         pagingType: "full_numbers",
-                        dom: "<'row justify-content-between table-topbar'<'col-md-4 col-sm-4 px-0'l><'col-md-6 col-sm-6 px-0'f><'col-md-2 col-sm-2 me-auto'B>>tipr",
+                        dom: "<'row justify-content-between table-topbar'<'col-md-5 col-sm-5 px-0'l><'col-md-6 col-sm-6 px-0'f><'col-md-1 col-sm-1 mx-auto'B>>tipr",
                         buttons: [
                             {
                                 extend: 'excelHtml5',
