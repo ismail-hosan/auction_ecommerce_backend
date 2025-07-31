@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Product;
+use App\Models\ProductBid;
 use App\Traits\apiresponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -37,7 +38,7 @@ class WebhookController extends Controller
         }
 
         try {
-            $event = Webhook::constructEvent($payload, $sig_header, $endpoint_secret);
+            $event = \Stripe\Webhook::constructEvent($payload, $sig_header, $endpoint_secret);
         } catch (\UnexpectedValueException $e) {
             Log::error('Invalid payload', ['exception' => $e]);
             return response()->json(['error' => 'Invalid payload'], 400);
@@ -47,7 +48,6 @@ class WebhookController extends Controller
         }
 
         switch ($event->type) {
-
             case 'checkout.session.completed':
                 $session = $event->data->object;
 
@@ -68,9 +68,20 @@ class WebhookController extends Controller
                         return response()->json(['status' => 'already_processed'], 200);
                     }
 
+                    // 🔐 Set Stripe secret key
+                    \Stripe\Stripe::setApiKey(config('services.stripe.secret'));
+
+                    // ✅ Fetch the full PaymentIntent object
+                    $paymentIntent = \Stripe\PaymentIntent::retrieve($session->payment_intent);
+
+                    $platformFee = $paymentIntent->application_fee_amount / 100 ?? 0;
+                    $shipping = isset($session->metadata->shipping) ? $session->metadata->shipping / 100 : 0;
+                    $tax = isset($session->metadata->tax) ? $session->metadata->tax / 100 : 0;
+                    $sellerAmount = $payment->amount - $platformFee;
+
                     $payment->update([
                         'transaction_id' => $session->payment_intent,
-                        'status' => 'completed',
+                        'status'         => 'completed',
                     ]);
 
                     if ($type === 'checkout') {
@@ -83,10 +94,10 @@ class WebhookController extends Controller
                             'status'          => 'confirmed',
                             'ordered_at'      => now(),
                             'product_type'    => 'sale',
-                            'tax_amount'      => $session->metadata->tax / 100 ?? 0,
-                            'shipping_amount' => $session->metadata->shipping / 100 ?? 0,
-                            'flatform_fee'    => $session->payment_intent->application_fee_amount / 100 ?? 0,
-                            'seller_amount'   => $payment->amount - ($session->payment_intent->application_fee_amount / 100 ?? 0),
+                            'tax_amount'      => $tax,
+                            'shipping_amount' => $shipping,
+                            'flatform_fee'    => $platformFee,
+                            'seller_amount'   => $sellerAmount,
                             'notes'           => 'Standard sale order',
                         ]);
 
@@ -104,9 +115,9 @@ class WebhookController extends Controller
                         }
 
                         Log::info("✅ Sale order created. ID: {$order->id}");
-                    } else if ($type === 'auction') {
+                    } elseif ($type === 'auction') {
                         $productBidId = $session->metadata->product_bid_id ?? null;
-                        $productBid = \App\Models\ProductBid::find($productBidId);
+                        $productBid = ProductBid::find($productBidId);
                         $product = $productBid?->product;
 
                         $order = Order::create([
@@ -118,14 +129,13 @@ class WebhookController extends Controller
                             'status'          => 'confirmed',
                             'ordered_at'      => now(),
                             'product_type'    => 'auction',
-                            'tax_amount'      => $session->metadata->tax / 100 ?? 0,
-                            'shipping_amount' => $session->metadata->shipping / 100 ?? 0,
-                            'flatform_fee'    => $session->payment_intent->application_fee_amount / 100 ?? 0,
-                            'seller_amount'   => $payment->amount - ($session->payment_intent->application_fee_amount / 100 ?? 0),
+                            'tax_amount'      => $tax,
+                            'shipping_amount' => $shipping,
+                            'flatform_fee'    => $platformFee,
+                            'seller_amount'   => $sellerAmount,
                             'notes'           => "Auction payment for Bid ID: {$productBidId}",
                         ]);
 
-                        // Optionally store the winning product as an order item:
                         if ($product) {
                             OrderItem::create([
                                 'order_id'   => $order->id,
