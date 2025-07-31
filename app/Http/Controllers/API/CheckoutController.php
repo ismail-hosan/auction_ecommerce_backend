@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
@@ -13,30 +12,31 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Stripe\TaxRate;
 
-
 class CheckoutController extends Controller
 {
     use apiresponse;
     public function __construct()
     {
-        \Stripe\Stripe::setApiKey(env('STRIPE_SECRET'));
+        \Stripe\Stripe::setApiKey(config('services.stripe.secret'));
     }
 
     public function store(Request $request)
     {
+
         $validator = Validator::make($request->all(), [
-            'bid_id' => 'required|exists:product_bids,id',
+            'bid_id'         => 'required|exists:product_bids,id',
             'payment_method' => 'required|string|in:stripe',
-            'transaction_id' => 'nullable|string', 
+            'transaction_id' => 'nullable|string',
         ]);
 
         if ($validator->fails()) {
             return $this->error([], [$validator->errors()->first()], 422);
         }
 
-        $bid = ProductBid::find($request->bid_id);
+        $bid  = ProductBid::find($request->bid_id);
+        $user = auth()->user();
 
-        if (!$bid) {
+        if (! $bid) {
             return $this->error([], "Bid not found", 404);
         }
 
@@ -44,12 +44,12 @@ class CheckoutController extends Controller
             return $this->error([], "You are not the owner of this bid.", 403);
         }
 
-        if (!$bid->is_winner) {
+        if (! $bid->is_winner) {
             return $this->error([], "You are not the winning bidder for this product.", 403);
         }
 
         $check = $this->checkauction($bid->product_id);
-        if (!$check['success']) {
+        if (! $check['success']) {
             return $this->error([], $check['message'], 400);
         }
 
@@ -59,66 +59,84 @@ class CheckoutController extends Controller
             ->where('status', 'completed')
             ->first();
 
-
         if ($existingPayment) {
             return $this->error([], "Payment has already been made for this bid.", 409);
         }
 
         $product = $bid->product;
-        $seller = $product->user;
+        $seller  = $product->user;
 
-        if (!$seller->stripe_account_id) {
+        if (! $seller->stripe_account_id) {
             return $this->error([], "Seller is not connected to Stripe.", 400);
         }
 
         try {
-
-
             // Tax Management
-            $state = Auth::user()->state;
+            $state   = auth()->user()->state;
             $taxRate = State::where('slug', $state)->first();
-            if(!$taxRate){
-                $tax_rate = $this->createTaxRateInStripe($taxRate->slug);
+            if (! $taxRate || ! $taxRate->stripe_tax_rate_id) {
+                $taxRate = $this->createTaxRateInStripe($taxRate->slug);
             }
 
+            $tax_rate_id = $taxRate->stripe_tax_rate_id;
 
+            // It will be dynamic based on product(Future work)
+            $shipping_rate = 10;
 
             // Create the payment record first
             $payment = Payment::create([
                 'product_bid_id' => $bid->id,
-                'user_id' => auth()->id(),
-                'amount' => $bid->amount,
+                'user_id'        => auth()->id(),
+                'amount'         => $bid->amount,
                 'payment_method' => 'stripe',
-                'status' => 'pending',
+                'status'         => 'pending',
             ]);
 
             //  Create the Stripe Checkout session
             $session = \Stripe\Checkout\Session::create([
-                'payment_method_types' => ['card'],
-                'line_items' => [[
+                'payment_method_types'        => ['card'],
+                'line_items'                  => [[
                     'price_data' => [
-                        'currency' => 'usd',
+                        'currency'     => 'usd',
                         'product_data' => [
                             'name' => 'Winning bid for: ' . $product->name,
                         ],
-                        'unit_amount' => intval($bid->amount * 100),
+                        'unit_amount'  => intval($bid->amount * 100),
                     ],
-                    'quantity' => 1,
+                    'quantity'   => 1,
+                    'tax_rates'  => [$tax_rate_id],
                 ]],
-                'mode' => 'payment',
-                'payment_intent_data' => [
+                'mode'                        => 'payment',
+                'payment_intent_data'         => [
                     'application_fee_amount' => intval($bid->amount * 100 * 0.10), // 10% platform fee
-                    'transfer_data' => [
+                    'transfer_data'          => [
                         'destination' => $seller->stripe_account_id,
                     ],
                 ],
-                'customer_email' => auth()->user()->email,
-                'success_url' => route('onboading.payment.success') . '?session_id={CHECKOUT_SESSION_ID}',
-                'cancel_url' => route('onboading.payment.error'),
-                'metadata' => [
-                    'payment_id' => $payment->id,
+                'customer_email'              => auth()->user()->email,
+                'success_url'                 => route('onboading.payment.success') . '?session_id={CHECKOUT_SESSION_ID}',
+                'cancel_url'                  => route('onboading.payment.error'),
+                'metadata'                    => [
+                    'payment_id'     => $payment->id,
                     'product_bid_id' => $bid->id,
-                    'user_id' => auth()->id(),
+                    'user_id'        => auth()->id(),
+                    'tax' => $shipping_rate,
+                    'shipping' => $shipping_rate,
+                ],
+                'shipping_address_collection' => [
+                    'allowed_countries' => ['US'],
+                ],
+                'shipping_options'            => [
+                    [
+                        'shipping_rate_data' => [
+                            'type'         => 'fixed_amount',
+                            'fixed_amount' => [
+                                'amount'   => intval($shipping_rate * 100), // Shipping in cents
+                                'currency' => 'usd',
+                            ],
+                            'display_name' => 'Standard Shipping',
+                        ],
+                    ],
                 ],
             ]);
 
@@ -133,7 +151,7 @@ class CheckoutController extends Controller
         // Example logic (customize this)
         $product = Product::find($productId);
 
-        if (!$product) {
+        if (! $product) {
             return ['success' => false, 'message' => 'Product not found'];
         }
 
@@ -157,30 +175,30 @@ class CheckoutController extends Controller
     public function checkout(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'payment_method' => 'required|string|in:stripe',
-            'items' => 'required|array|min:1',
+            'payment_method'     => 'required|string|in:stripe',
+            'items'              => 'required|array|min:1',
             'items.*.product_id' => 'required|exists:products,id',
-            'items.*.quantity' => 'required|integer|min:1',
+            'items.*.quantity'   => 'required|integer|min:1',
         ]);
 
         if ($validator->fails()) {
             return $this->error([], [$validator->errors()->first()], 422);
         }
 
-        $lineItems = [];
+        $lineItems   = [];
         $totalAmount = 0;
-        $seller = null;
+        $seller      = null;
 
         foreach ($request->items as $item) {
-            $product = Product::find($item['product_id']);
-            $quantity = $item['quantity'];
+            $product    = Product::find($item['product_id']);
+            $quantity   = $item['quantity'];
             $unitAmount = $product->price;
 
-            if (!$product->user || !$product->user->stripe_account_id) {
+            if (! $product->user || ! $product->user->stripe_account_id) {
                 return $this->error([], "Seller for product {$product->id} is not connected to Stripe.", 400);
             }
 
-            if (!$seller) {
+            if (! $seller) {
                 $seller = $product->user; // Assume same seller for all items
             } elseif ($seller->id !== $product->user->id) {
                 return $this->error([], "All products must belong to the same seller for a single checkout.", 400);
@@ -188,13 +206,13 @@ class CheckoutController extends Controller
 
             $lineItems[] = [
                 'price_data' => [
-                    'currency' => 'usd',
-                    'unit_amount' => intval($unitAmount * 100),
+                    'currency'     => 'usd',
+                    'unit_amount'  => intval($unitAmount * 100),
                     'product_data' => [
                         'name' => $product->name ?: 'Unnamed Product',
                     ],
                 ],
-                'quantity' => $quantity,
+                'quantity'   => $quantity,
             ];
 
             $totalAmount += $unitAmount * $quantity;
@@ -203,30 +221,30 @@ class CheckoutController extends Controller
         try {
             // Save payment record
             $payment = Payment::create([
-                'user_id' => auth()->id(),
-                'amount' => $totalAmount,
+                'user_id'        => auth()->id(),
+                'amount'         => $totalAmount,
                 'payment_method' => 'stripe',
-                'status' => 'pending',
+                'status'         => 'pending',
             ]);
 
             $session = \Stripe\Checkout\Session::create([
                 'payment_method_types' => ['card'],
-                'line_items' => $lineItems,
-                'mode' => 'payment',
-                'payment_intent_data' => [
+                'line_items'           => $lineItems,
+                'mode'                 => 'payment',
+                'payment_intent_data'  => [
                     'application_fee_amount' => intval($totalAmount * 100 * 0.10), // 10% platform fee
-                    'transfer_data' => [
+                    'transfer_data'          => [
                         'destination' => $seller->stripe_account_id,
                     ],
                 ],
-                'customer_email' => auth()->user()->email,
-                'success_url' => route('onboading.payment.success') . '?session_id={CHECKOUT_SESSION_ID}',
-                'cancel_url' => route('onboading.payment.error'),
-                'metadata' => [
-                    'type' => 'checkout',
+                'customer_email'       => auth()->user()->email,
+                'success_url'          => route('onboading.payment.success') . '?session_id={CHECKOUT_SESSION_ID}',
+                'cancel_url'           => route('onboading.payment.error'),
+                'metadata'             => [
+                    'type'       => 'checkout',
                     'payment_id' => $payment->id,
-                    'user_id' => auth()->id(),
-                    'items' => json_encode($request->items),
+                    'user_id'    => auth()->id(),
+                    'items'      => json_encode($request->items),
                 ],
             ]);
 
@@ -236,29 +254,26 @@ class CheckoutController extends Controller
         }
     }
 
-
-
-     // Function to create a tax rate in Stripe if it doesn't exist in the database
+    // Function to create a tax rate in Stripe if it doesn't exist in the database
     private function createTaxRateInStripe($state)
     {
         // Define the tax rate percentage for each state (you can make this dynamic or store it in the database)
         $tax_percentage = $this->getTaxPercentageByState($state);
 
+        if ($tax_percentage === null) {
+            return null;
+        }
         // Create the tax rate in Stripe
         $tax_rate = TaxRate::create([
             'display_name' => $state . ' Sales Tax',
-            'description' => 'Sales Tax for ' . $state,
+            'description'  => 'Sales Tax for ' . $state,
             'jurisdiction' => 'US',
-            'percentage' => $tax_percentage,
-            'inclusive' => false,
+            'percentage'   => $tax_percentage,
+            'inclusive'    => false,
         ]);
 
-        // Store the tax rate in your database
-        TaxRate::create([
-            'state' => $state,
-            'stripe_tax_rate_id' => $tax_rate->id,
-            'percentage' => $tax_percentage,
-        ]);
+        // Save the Stripe tax rate ID in your database
+        State::where('slug', $state)->update(['stripe_tax_rate_id' => $tax_rate->id]);
 
         return $tax_rate;
     }

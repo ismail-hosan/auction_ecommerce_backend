@@ -17,7 +17,6 @@ return new class extends Migration
             $table->string('title');
             $table->string('slug')->unique();
             $table->decimal('percentage', 5, 2);
-            $table->string('stripe_tax_rate_id')->nullable();
 
             $table->timestamps();
         });
