@@ -5,7 +5,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class ProductProperty extends Model
 {
-    protected $fillable = [
+protected $fillable = [
         'product_id',
         'title',
         'value',

@@ -22,8 +22,8 @@ class CheckoutController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'bid_id' => 'required|exists:product_bids,id',
-            'payment_method' => 'required|string|in:stripe', // Assuming Stripe for now
-            'transaction_id' => 'nullable|string', // May not be needed for Stripe Checkout
+            'payment_method' => 'required|string|in:stripe',
+            'transaction_id' => 'nullable|string', 
         ]);
 
         if ($validator->fails()) {
