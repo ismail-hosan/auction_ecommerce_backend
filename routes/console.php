@@ -57,4 +57,4 @@ Artisan::command('auction:close', function () {
         Log::error("Error closing today's auctions: " . $e->getMessage());
         $this->error("Something went wrong: " . $e->getMessage());
     }
-})->purpose('Close Auction')->daily();
+})->purpose('Close Auction')->everyMinute();
