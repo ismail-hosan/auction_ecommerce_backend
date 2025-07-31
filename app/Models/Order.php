@@ -20,7 +20,7 @@ class Order extends Model
         'shipping_address',
         'notes',
         'ordered_at',
-        'payment_type',
+        'product_type',
         'tax_amount',
         'shipping_amount',
         'flatform_fee',
