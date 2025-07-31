@@ -7,16 +7,6 @@
         <div class="content-overlay"></div>
         <div class="header-navbar-shadow"></div>
         <div class="content-wrapper">
-            <!-- <div class="content-header row">
-                                                <div class="content-header-left col-md-9 col-12 mb-2">
-                                                    <div class="row breadcrumbs-top">
-                                                        <div class="col-12">
-                                                            <h2 class="content-header-title float-left mb-0">Auction Dashboard</h2>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div> -->
-
             <div class="content-body">
                 <!-- Stats Cards -->
                 <div class="row">
@@ -41,7 +31,6 @@
                                             <h2 class="text-bold-700 mb-0">{{ $stats['totalUsers'] }}</h2>
                                             <p>Total Users</p>
                                         </div>
-
                                         <div class="avatar bg-light-primary p-50 m-0">
                                             <div class="avatar-content">
                                                 <i data-feather="users" class="avatar-icon font-medium-5"></i>
@@ -59,14 +48,11 @@
                                             <h2 class="text-bold-700 mb-0">{{ $stats['activeAuctions'] }}</h2>
                                             <p>Active Auctions</p>
                                         </div>
-
                                         <div class="avatar bg-light-info p-50 m-0">
                                             <div class="avatar-content">
                                                 <i data-feather="box" class="avatar-icon font-medium-5"></i>
                                             </div>
                                         </div>
-
-
                                     </div>
                                 </div>
                             </div>
@@ -346,8 +332,8 @@
                                             <div id="product-type-chart"></div>
                                             <div class="d-flex justify-content-around mt-1">
                                                 <div>
-                                                    <span class="badge badge-primary">Regular:
-                                                        {{ $stats['regularProducts'] }}</span>
+                                                    <span class="badge badge-primary">Sale:
+                                                        {{ $stats['saleProducts'] }}</span>
                                                 </div>
                                                 <div>
                                                     <span class="badge badge-warning">Auction:
@@ -367,7 +353,7 @@
                                                 </div>
                                                 <div>
                                                     <span class="badge badge-success">Users:
-                                                        {{ $stats['regularUserCount'] }}</span>
+                                                        {{ $stats['saleUserCount'] }}</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -381,9 +367,6 @@
             </div>
         </div>
     </div>
-
-    <!-- Include ApexCharts -->
-    <!-- <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script> -->
 
     <script>
         // Wait for DOM to be fully loaded
@@ -473,14 +456,19 @@
             // Auction Status Chart
             if (document.getElementById("auction-status-chart")) {
                 try {
+                    // Filter out sold and expired statuses
+                    const filteredAuctionStatus = Object.fromEntries(
+                        Object.entries(@json($auctionStatus)).filter(([key]) => !['sold', 'expired'].includes(key))
+                    );
+
                     const statusOptions = {
                         chart: {
                             type: 'donut',
                             height: 350
                         },
-                        labels: Object.keys(@json($auctionStatus)),
-                        series: Object.values(@json($auctionStatus)),
-                        colors: ['#28C76F', '#FF9F43', '#7367F0', '#EA5455'],
+                        labels: Object.keys(filteredAuctionStatus),
+                        series: Object.values(filteredAuctionStatus),
+                        colors: ['#28C76F', '#7367F0'], // Adjusted colors to match remaining statuses
                         legend: {
                             position: 'bottom'
                         },
@@ -495,7 +483,6 @@
                                 }
                             }
                         }],
-
                         plotOptions: {
                             pie: {
                                 donut: {
@@ -561,7 +548,6 @@
                                 }
                             }
                         }],
-
                         plotOptions: {
                             pie: {
                                 donut: {
@@ -596,14 +582,13 @@
                     );
                     statusChart.render();
 
-                    console.log('Auction status chart rendered successfully');
+                    console.log('Payment status chart rendered successfully');
                 } catch (e) {
-                    console.error('Error rendering auction status chart:', e);
+                    console.error('Error rendering payment status chart:', e);
                 }
             }
 
             // Order Activity Chart
-
             if (document.getElementById("oreder-activity-charts")) {
                 try {
                     const bidsOptions = {
@@ -673,9 +658,9 @@
                     );
                     bidsChart.render();
 
-                    console.log('Bids chart rendered successfully');
+                    console.log('Order chart rendered successfully');
                 } catch (e) {
-                    console.error('Error rendering bids chart:', e);
+                    console.error('Error rendering order chart:', e);
                 }
             }
 
@@ -687,28 +672,27 @@
                             type: 'donut',
                             height: 250
                         },
-                        labels: ['Regular', 'Auction'],
-                        series: [@json($stats['regularProducts']), @json($stats['auctionProducts'])],
+                        labels: ['Sale', 'Auction'],
+                        series: [@json($stats['saleProducts']), @json($stats['auctionProducts'])],
                         colors: ['#7367F0', '#FF9F43'],
                         legend: {
                             position: 'bottom'
                         },
-
                         plotOptions: {
                             pie: {
                                 donut: {
                                     labels: {
                                         show: true,
                                         style: {
-                                            fontSize: '10px', // Set your desired font size here
-                                            fontFamily: 'inherit', // Optional: set font family
-                                            fontWeight: 'normal' // Optional: set font weight
+                                            fontSize: '10px',
+                                            fontFamily: 'inherit',
+                                            fontWeight: 'normal'
                                         },
                                         total: {
                                             show: true,
                                             label: 'Total Products',
                                             style: {
-                                                fontSize: '10px', // Larger font for total
+                                                fontSize: '10px',
                                                 fontFamily: 'inherit',
                                                 fontWeight: 'bold'
                                             },
@@ -741,7 +725,7 @@
                             height: 250
                         },
                         labels: ['Admins', 'Users'],
-                        series: [@json($stats['adminCount']), @json($stats['regularUserCount'])],
+                        series: [@json($stats['adminCount']), @json($stats['saleUserCount'])],
                         colors: ['#EA5455', '#28C76F'],
                         legend: {
                             position: 'bottom'

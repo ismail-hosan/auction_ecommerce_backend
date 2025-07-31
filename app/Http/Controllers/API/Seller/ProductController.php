@@ -74,7 +74,7 @@ public function store(ProductRequest $request)
 
             return $this->success($product, 'Product updated successfully');
         } catch (Exception $e) {
-            Log::error('Product creation exception: ' . $e->getMessage());
+            \Log::error('Product creation exception: ' . $e->getMessage());
             return $this->error([], 'Product not created: ' . $e->getMessage(), 500);
         }
     }
@@ -165,6 +165,7 @@ public function store(ProductRequest $request)
                 'price',
                 'type',
                 'bid',
+                'shipping_cost',
                 'slug',
                 'ship_within',
                 'auction_end_at',
@@ -218,6 +219,7 @@ public function store(ProductRequest $request)
                 'price',
                 'type',
                 'bid',
+                'shipping_cost',
                 'slug',
                 'winner_id',
                 'ship_within',

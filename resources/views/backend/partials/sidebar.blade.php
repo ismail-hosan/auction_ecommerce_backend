@@ -98,7 +98,7 @@
                 </a>
             </li>
 
-            
+
             <!-- Banners -->
             <li class="nav-item {{ request()->routeIs('admin.banner.*') ? 'active' : '' }}">
                 <a class="d-flex align-items-center" href="{{ route('admin.banner.index') }}">
@@ -112,6 +112,14 @@
                 <a class="d-flex align-items-center" href="{{ route('user.list') }}">
                     <i data-feather="users"></i>
                     <span class="menu-title text-truncate">Users</span>
+                </a>
+            </li>
+
+            <!-- Orders -->
+            <li class="nav-item {{ request()->routeIs('order.list') ? 'active' : '' }}">
+                <a class="d-flex align-items-center" href="{{ route('order.list') }}">
+                    <i data-feather="orders"></i>
+                    <span class="menu-title text-truncate">Orders</span>
                 </a>
             </li>
 

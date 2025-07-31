@@ -36,6 +36,7 @@ class ProductController extends Controller
                 'price',
                 'type',
                 'bid',
+                'shipping_cost',
                 'starting_price',
                 'auction_end_at',
             ])
@@ -74,6 +75,7 @@ class ProductController extends Controller
                 'price',
                 'type',
                 'bid',
+                'shipping_cost',
                 'slug',
                 'starting_price',
                 'auction_end_at',
@@ -129,6 +131,7 @@ class ProductController extends Controller
                 'price',
                 'type',
                 'bid',
+                'shipping_cost',
                 'slug',
                 'auction_end_at',
             ])

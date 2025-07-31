@@ -70,7 +70,7 @@
                             <div class="col-md-12 col-12">
                                 <div class="form-group">
                                     <label for="title">Title <span class="text-danger">*</span></label>
-                                    <input type="text" id="title" class="form-control" value="" placeholder="Category Title"
+                                    <input type="text" id="title" class="form-control" value="" placeholder="Sub Category Title"
                                         name="title" autocomplete="off">
                                 </div>
                                 <div class="form-group ps-2 d-flex justify-content-around">
@@ -204,11 +204,12 @@ $(document).ready(function () {
                 loadingIndicator: false
             },
             pagingType: "full_numbers",
-            dom: "<'row justify-content-between table-topbar'<'col-md-5 col-sm-5 px-0'l><'col-md-6 col-sm-6 px-0'f><'col-md-1 col-sm-1 mx-auto'B>>tipr",
+                dom: "<'row justify-content-between table-topbar'<'col-md-9 col-sm-9 px-0'l><'col-md-1 col-sm-1 row text-end px-0'B><'col-md-2 col-sm-2 px-0'f>>tipr",
             buttons: [
                 {
                     extend: 'excelHtml5',
-                    text: 'Export to Excel',
+                    text: '<i class="fas fa-file-excel"></i>',
+                    titleAttr: 'Export to Excel',
                     className: 'btn btn-success rounded',
                     exportOptions: {
                         columns: [0, 1, 2, 3, 4, 5, 6, 7], // Include all relevant columns

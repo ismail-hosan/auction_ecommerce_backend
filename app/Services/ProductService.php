@@ -107,6 +107,7 @@ class ProductService
             'category_id' => $request->category_id,
             'sub_category_id' => $request->subcategory_id,
             'type' => $type,
+            'shipping_cost' => $request->shipping_cost,
             'ship_within' => $request->ship_within,
             'product_prop_title' => $request->product_prop_title,
             'product_prop_value' => $request->product_prop_value,

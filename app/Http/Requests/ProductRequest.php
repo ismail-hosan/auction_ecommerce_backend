@@ -22,6 +22,7 @@ class ProductRequest extends FormRequest
             'stock' => ['nullable', 'integer', 'min:0'],
             'type' => ['required', 'in:auction,sale'],
             'bid' => ['nullable', 'numeric', 'min:0'],
+            'shipping_cost' => ['required', 'numeric', 'min:0'],
             'ship_within' => ['required', 'numeric', 'min:1'],
             'winner_id' => ['nullable', 'exists:users,id'],
             'status' => ['nullable', 'in:active,inactive,pending'],

@@ -32,6 +32,7 @@ class ProductRepository implements ProductInterface
             // Ensure user_id is set
             $productData['user_id'] = auth()->user()->id;
             $productData['status'] = $productData['status'] ?? 'active';
+            $productData['shipping_cost'] = $productData['shipping_cost'] ?? 0; // Default to 0
 
             // Validate type
             if (!isset($productData['type']) || !in_array($productData['type'], ['sale', 'auction'])) {
@@ -74,7 +75,7 @@ class ProductRepository implements ProductInterface
 
         // Remove fields that shouldn't be updated, but allow type if provided
         $productData = Arr::except($productData, [
-            'price', // Handled based on type
+            'price',
             'starting_price',
             'auction_end_at',
         ]);
@@ -91,6 +92,9 @@ class ProductRepository implements ProductInterface
                 $productData['auction_end_at'] = $productData['auction_end_at'] ?? $product->auction_end_at;
             }
         }
+
+        // Set default shipping_cost if not provided
+        $productData['shipping_cost'] = $productData['shipping_cost'] ?? $product->shipping_cost;
 
         if (isset($productData['images'])) {
             $existingImages = $product->images ?? [];

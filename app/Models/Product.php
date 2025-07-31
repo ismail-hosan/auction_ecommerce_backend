@@ -16,6 +16,7 @@ class Product extends Model
         'stock',
         'type',
         'bid',
+        'shipping_cost',
         'ship_within',
         'price',
         'starting_price',

@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Web\backend\RoleController;
 use App\Http\Controllers\Web\backend\UserController;
+use App\Http\Controllers\Web\backend\OrderController;
 use App\Http\Controllers\Web\backend\ProductController;
 use App\Http\Controllers\Web\backend\SettingController;
 use App\Http\Controllers\Web\backend\CategoryController;
@@ -42,6 +43,11 @@ Route::controller(UserController::class)->group(function () {
     Route::get('/users/list', 'index')->name('user.list');
     Route::get('/view/users/{id}', 'show')->name('show.user');
     Route::get('/status/users/{id}', 'status')->name('user.status');
+});
+
+Route::controller(OrderController::class)->group(function () {
+    Route::get('/orders/list', 'index')->name('order.list');
+    Route::get('/orders/{id}', 'view')->name('order.view');
 });
 
 Route::prefix('permissions')->controller(PremissionController::class)->group(function () {
