@@ -31,6 +31,7 @@ class UserAuthController extends Controller
             'email'    => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'terms'    => ['required'],
+            'state'    => ['required','exists:states,slug'],
         ]);
 
         if ($validator->fails()) {
@@ -45,6 +46,7 @@ class UserAuthController extends Controller
                 'email',
                 'password',
                 'type',
+                'state'
             ]);
 
             $validated['password'] = bcrypt($validated['password']);
