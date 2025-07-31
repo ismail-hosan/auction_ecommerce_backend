@@ -56,6 +56,7 @@ class StripeAccountController extends Controller
             // Check if account is fully connected
             if ($account->charges_enabled && $account->payouts_enabled) {
                 $loginLink = \Stripe\Account::createLoginLink($account->id);
+                $auth->update(['onboard_complete' => 1]);
                 return $this->success(['dashboard_url'=> $loginLink->url], 'Stripe account is fully connected.', 200);
             }
             $accountLink = \Stripe\AccountLink::create([

@@ -71,7 +71,6 @@ class WebhookController extends Controller
                     ]);
 
                     if ($type === 'checkout') {
-                        // 🧾 Create order only if type is 'checkout'
                         $order = \App\Models\Order::create([
                             'user_id' => $userId,
                             'payment_id' => $payment->id,

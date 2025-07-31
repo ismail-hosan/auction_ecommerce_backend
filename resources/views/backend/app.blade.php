@@ -43,11 +43,22 @@
     @include('backend.partials.script')
 
     <script>
+        // document.addEventListener('DOMContentLoaded', function() {
+        //     const channel = window.Echo.private('chat.2');
+        //     channel.subscribed(() => {
+        //         console.log('Subscribed to auction channel: Chat 2');
+        //     }).listen('.App\\Events\\MessageCustomEvent', (event) => {
+        //         console.log("Message:", event);
+        //         console.log(message);
+        //         // Handle the message
+        //     });
+        // });
+
         document.addEventListener('DOMContentLoaded', function() {
-            const channel = window.Echo.private('chat.1');
+            const channel = window.Echo.private('participant.4170705c4d6f64656c735c55736572.2');
             channel.subscribed(() => {
-                console.log('Subscribed to auction channel: Chat 1');
-            }).listen('.App\\Events\\MessageCustomEvent', (event) => {
+                console.log('Subscribed to auction notifications: participant 2');
+            }).listen('.Namu\\WireChat\\Events\\NotifyParticipant', (event) => {
                 console.log("Message:", event);
                 console.log(message);
                 // Handle the message

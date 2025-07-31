@@ -8,14 +8,14 @@
         <div class="header-navbar-shadow"></div>
         <div class="content-wrapper">
             <!-- <div class="content-header row">
-                            <div class="content-header-left col-md-9 col-12 mb-2">
-                                <div class="row breadcrumbs-top">
-                                    <div class="col-12">
-                                        <h2 class="content-header-title float-left mb-0">Auction Dashboard</h2>
-                                    </div>
-                                </div>
-                            </div>
-                        </div> -->
+                                                <div class="content-header-left col-md-9 col-12 mb-2">
+                                                    <div class="row breadcrumbs-top">
+                                                        <div class="col-12">
+                                                            <h2 class="content-header-title float-left mb-0">Auction Dashboard</h2>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div> -->
 
             <div class="content-body">
                 <!-- Stats Cards -->
@@ -135,6 +135,32 @@
                     </div>
                 </div>
 
+                <!-- Charts Row -->
+                <div class="row match-height">
+                    <!-- Auction Status Chart -->
+                    <div class="col-lg-4 col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h4 class="card-title">Payment Status</h4>
+                            </div>
+                            <div class="card-body">
+                                <div id="auction-status-chart1"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Bids Activity Chart -->
+                    <div class="col-lg-8 col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h4 class="card-title">Order Activity (Last 30 Days)</h4>
+                            </div>
+                            <div class="card-body">
+                                <div id="oreder-activity-charts"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Recent Data -->
                 <div class="row match-height">
                     <!-- Recent Products -->
@@ -157,17 +183,24 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            @foreach($recentData['products'] as $product)
+                                            @foreach ($recentData['products'] as $product)
                                                 <tr>
                                                     <td>
                                                         <div class="d-flex align-items-center">
                                                             <div class="avatar mr-1">
                                                                 @php
-                                                                    $images = is_array($product->images) ? $product->images : json_decode($product->images, true);
-                                                                    $firstImage = !empty($images) ? asset($images[0]) : asset('backend/app-assets/images/elements/homepod.png');
+                                                                    $images = is_array($product->images)
+                                                                        ? $product->images
+                                                                        : json_decode($product->images, true);
+                                                                    $firstImage = !empty($images)
+                                                                        ? asset($images[0])
+                                                                        : asset(
+                                                                            'backend/app-assets/images/elements/homepod.png',
+                                                                        );
                                                                 @endphp
                                                                 <img src="{{ $firstImage }}" alt="Product"
-                                                                    style="object-fit: cover" width="40" height="40" />
+                                                                    style="object-fit: cover" width="40"
+                                                                    height="40" />
                                                             </div>
                                                             <div>
                                                                 <div class="font-weight-bolder">
@@ -186,7 +219,7 @@
                                                         </span>
                                                     </td>
                                                     <td>
-                                                        @if($product->type == 'auction')
+                                                        @if ($product->type == 'auction')
                                                             ${{ number_format($product->starting_price, 2) }}
                                                         @else
                                                             ${{ number_format($product->price, 2) }}
@@ -215,13 +248,14 @@
                             </div>
                             <div class="card-body">
                                 <ul class="timeline">
-                                    @foreach($recentData['bids'] as $bid)
+                                    @foreach ($recentData['bids'] as $bid)
                                         <li class="timeline-item">
                                             <span class="timeline-point"></span>
                                             <div class="timeline-event">
                                                 <div class="d-flex justify-content-between align-items-center mb-1">
                                                     <h6 class="mb-0">{{ $bid->user->name ?? '' }}</h6>
-                                                    <span class="text-muted">{{ $bid->created_at->diffForHumans() }}</span>
+                                                    <span
+                                                        class="text-muted">{{ $bid->created_at->diffForHumans() }}</span>
                                                 </div>
                                                 <p class="mb-0">
                                                     Bid ${{ number_format($bid->amount, 2) }} on
@@ -259,16 +293,23 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            @foreach($topAuctions as $auction)
+                                            @foreach ($topAuctions as $auction)
                                                 <tr>
                                                     <td>
                                                         <div class="d-flex align-items-center">
                                                             <div class="avatar mr-1">
                                                                 @php
-                                                                    $images = is_array($auction->images) ? $auction->images : json_decode($auction->images, true);
-                                                                    $firstImage = !empty($images) ? asset($images[0]) : asset('backend/app-assets/images/elements/homepod.png');
+                                                                    $images = is_array($auction->images)
+                                                                        ? $auction->images
+                                                                        : json_decode($auction->images, true);
+                                                                    $firstImage = !empty($images)
+                                                                        ? asset($images[0])
+                                                                        : asset(
+                                                                            'backend/app-assets/images/elements/homepod.png',
+                                                                        );
                                                                 @endphp
-                                                                <img src="{{ $firstImage }}" alt="Auction" width="40">
+                                                                <img src="{{ $firstImage }}" alt="Auction"
+                                                                    width="40">
                                                             </div>
                                                             <span>{{ Str::limit($auction->title, 20) }}</span>
                                                         </div>
@@ -276,7 +317,7 @@
                                                     <td>{{ $auction->bids_count }}</td>
                                                     <td>${{ number_format($auction->price) }}</td>
                                                     <td>
-                                                        @if($auction->auction_end_at > now())
+                                                        @if ($auction->auction_end_at > now())
                                                             {{ $auction->auction_end_at->diffForHumans() }}
                                                         @else
                                                             <span class="badge badge-secondary">Ended</span>
@@ -345,9 +386,8 @@
     <!-- <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script> -->
 
     <script>
-
         // Wait for DOM to be fully loaded
-        document.addEventListener('DOMContentLoaded', function () {
+        document.addEventListener('DOMContentLoaded', function() {
 
             // Debugging - log the data we're working with
             console.log('Bids Data:', @json($bidsData));
@@ -361,22 +401,30 @@
                         chart: {
                             type: 'line',
                             height: 350,
-                            toolbar: { show: false },
-                            zoom: { enabled: false }
+                            toolbar: {
+                                show: false
+                            },
+                            zoom: {
+                                enabled: false
+                            }
                         },
                         series: [{
                             name: 'Bids',
                             data: @json($bidsData)
                         }],
                         colors: ['#7367F0'],
-                        dataLabels: { enabled: false },
+                        dataLabels: {
+                            enabled: false
+                        },
                         stroke: {
                             curve: 'smooth',
                             width: 3
                         },
                         markers: {
                             size: 5,
-                            hover: { size: 7 }
+                            hover: {
+                                size: 7
+                            }
                         },
                         xaxis: {
                             categories: @json($dates),
@@ -403,7 +451,7 @@
                         tooltip: {
                             enabled: true,
                             x: {
-                                formatter: function (value) {
+                                formatter: function(value) {
                                     return value; // Just show the date as is
                                 }
                             }
@@ -439,8 +487,12 @@
                         responsive: [{
                             breakpoint: 480,
                             options: {
-                                chart: { width: 200 },
-                                legend: { position: 'bottom' }
+                                chart: {
+                                    width: 200
+                                },
+                                legend: {
+                                    position: 'bottom'
+                                }
                             }
                         }],
 
@@ -462,7 +514,7 @@
                                                 fontFamily: 'inherit',
                                                 fontWeight: 'bold'
                                             },
-                                            formatter: function (w) {
+                                            formatter: function(w) {
                                                 return w.globals.seriesTotals.reduce((a, b) => a + b, 0);
                                             }
                                         }
@@ -481,6 +533,149 @@
                     console.log('Auction status chart rendered successfully');
                 } catch (e) {
                     console.error('Error rendering auction status chart:', e);
+                }
+            }
+
+            // Payment Status Chart
+            if (document.getElementById("auction-status-chart1")) {
+                try {
+                    const statusOptions = {
+                        chart: {
+                            type: 'donut',
+                            height: 350
+                        },
+                        labels: Object.keys(@json($paymentStatus)),
+                        series: Object.values(@json($paymentStatus)),
+                        colors: ['#28C76F', '#FF9F43', '#7367F0', '#EA5455'],
+                        legend: {
+                            position: 'bottom'
+                        },
+                        responsive: [{
+                            breakpoint: 480,
+                            options: {
+                                chart: {
+                                    width: 200
+                                },
+                                legend: {
+                                    position: 'bottom'
+                                }
+                            }
+                        }],
+
+                        plotOptions: {
+                            pie: {
+                                donut: {
+                                    labels: {
+                                        show: true,
+                                        style: {
+                                            fontSize: '10px',
+                                            fontFamily: 'inherit',
+                                            fontWeight: 'normal'
+                                        },
+                                        total: {
+                                            show: true,
+                                            label: 'Total Payment',
+                                            style: {
+                                                fontSize: '10px',
+                                                fontFamily: 'inherit',
+                                                fontWeight: 'bold'
+                                            },
+                                            formatter: function(w) {
+                                                return w.globals.seriesTotals.reduce((a, b) => a + b, 0);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    };
+
+                    const statusChart = new ApexCharts(
+                        document.querySelector("#auction-status-chart1"),
+                        statusOptions
+                    );
+                    statusChart.render();
+
+                    console.log('Auction status chart rendered successfully');
+                } catch (e) {
+                    console.error('Error rendering auction status chart:', e);
+                }
+            }
+
+            // Order Activity Chart
+
+            if (document.getElementById("oreder-activity-charts")) {
+                try {
+                    const bidsOptions = {
+                        chart: {
+                            type: 'line',
+                            height: 350,
+                            toolbar: {
+                                show: false
+                            },
+                            zoom: {
+                                enabled: false
+                            }
+                        },
+                        series: [{
+                            name: 'Orders',
+                            data: @json($orderData)
+                        }],
+                        colors: ['#7367F0'],
+                        dataLabels: {
+                            enabled: false
+                        },
+                        stroke: {
+                            curve: 'smooth',
+                            width: 3
+                        },
+                        markers: {
+                            size: 5,
+                            hover: {
+                                size: 7
+                            }
+                        },
+                        xaxis: {
+                            categories: @json($dates),
+                            labels: {
+                                style: {
+                                    colors: '#6E6B7B',
+                                    fontSize: '12px'
+                                }
+                            }
+                        },
+                        yaxis: {
+                            labels: {
+                                style: {
+                                    colors: '#6E6B7B',
+                                    fontSize: '12px'
+                                }
+                            },
+                            min: 0,
+                            forceNiceScale: true
+                        },
+                        grid: {
+                            borderColor: '#EBE9F1'
+                        },
+                        tooltip: {
+                            enabled: true,
+                            x: {
+                                formatter: function(value) {
+                                    return value; // Just show the date as is
+                                }
+                            }
+                        }
+                    };
+
+                    const bidsChart = new ApexCharts(
+                        document.querySelector("#oreder-activity-charts"),
+                        bidsOptions
+                    );
+                    bidsChart.render();
+
+                    console.log('Bids chart rendered successfully');
+                } catch (e) {
+                    console.error('Error rendering bids chart:', e);
                 }
             }
 
@@ -517,7 +712,7 @@
                                                 fontFamily: 'inherit',
                                                 fontWeight: 'bold'
                                             },
-                                            formatter: function (w) {
+                                            formatter: function(w) {
                                                 return w.globals.seriesTotals.reduce((a, b) => a + b, 0);
                                             }
                                         }
@@ -569,7 +764,7 @@
                                                 fontFamily: 'inherit',
                                                 fontWeight: 'bold'
                                             },
-                                            formatter: function (w) {
+                                            formatter: function(w) {
                                                 return w.globals.seriesTotals.reduce((a, b) => a + b, 0);
                                             }
                                         }

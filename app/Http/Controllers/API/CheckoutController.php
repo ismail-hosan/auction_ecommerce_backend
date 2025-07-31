@@ -176,7 +176,7 @@ class CheckoutController extends Controller
                     'currency' => 'usd',
                     'unit_amount' => intval($unitAmount * 100),
                     'product_data' => [
-                        'name' => $product->name ?: 'Unnamed Product',
+                        'name' => $product->title ?: 'Unnamed Product',
                     ],
                 ],
                 'quantity' => $quantity,

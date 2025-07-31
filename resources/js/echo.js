@@ -17,6 +17,9 @@ window.Echo.channel('auction.' + 1 + '.bids').listen(".App\\Events\\BidPlaced", 
 });
 
 console.log(2);
-window.Echo.private('chat.1').listen(".App\\Events\\MessageCustomEvent", (e) => {
+window.Echo.private('chat.2').listen(".App\\Events\\MessageCustomEvent", (e) => {
     console.log("Message:", e);
+});
+window.Echo.private('participant.4170705c4d6f64656c735c55736572.1').listen(".Namu\\WireChat\\Events\\NotifyParticipant", (e) => {
+    console.log("Notification:", e);
 });

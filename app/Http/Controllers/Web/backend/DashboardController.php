@@ -13,6 +13,8 @@ use Illuminate\Http\Request;
 use Carbon\Carbon;
 
 use App\Http\Controllers\Controller;
+use App\Models\Order;
+use App\Models\Payment;
 
 class DashboardController extends Controller
 {
@@ -49,6 +51,18 @@ class DashboardController extends Controller
             $bidsData[] = ProductBid::whereDate('created_at', $date)->count();
         }
 
+
+        // Chat data - order last 30 days
+        $orderData = [];
+        $orderDates = [];
+        $now = Carbon::now();
+
+        for ($i = 30; $i >= 0; $i--) {
+            $date = $now->copy()->subDays($i);
+            $orderDates[] = $date->format('M d'); // e.g., 'Jul 25'
+            $orderData[] = Order::whereDate('created_at', $date)->count();
+        }
+
         // Auction status distribution
         $auctionStatus = [
             'Active' => Product::where('type', 'auction')
@@ -65,6 +79,14 @@ class DashboardController extends Controller
             'Expired' => Product::where('type', 'auction')
                 ->where('status', 'expired')
                 ->count(),
+        ];
+
+        // payment status distributiona
+        $paymentStatus = [
+            'Pending' => Payment::where('status', 'pending')->count(),
+            'Completed' => Payment::where('status', 'completed')->count(),
+            'Failed' => Payment::where('status', 'failed')->count(),
+            'Total' => Payment::count(),
         ];
 
         // Recent data
@@ -96,8 +118,9 @@ class DashboardController extends Controller
             'dates',
             'auctionStatus',
             'recentData',
-            'topAuctions'
+            'topAuctions',
+            'paymentStatus',
+            'orderData'
         ));
     }
-
 }

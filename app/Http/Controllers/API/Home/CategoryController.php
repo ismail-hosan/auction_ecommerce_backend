@@ -64,7 +64,8 @@ class CategoryController extends Controller
                 'sub_category_id',
                 'created_at',
             ])
-            ->limit(10);
+            ->limit(10)
+            ->get();
 
         if (request()->has('type') && request()->type == 'auction') {
             $products->where('type', 'auction');
