@@ -117,12 +117,12 @@ class CheckoutController extends Controller
                 'success_url'                 => route('onboading.payment.success') . '?session_id={CHECKOUT_SESSION_ID}',
                 'cancel_url'                  => route('onboading.payment.error'),
                 'metadata'                    => [
-                    'type'       => 'auction',
+                    'type'           => 'auction',
                     'payment_id'     => $payment->id,
                     'product_bid_id' => $bid->id,
                     'user_id'        => auth()->id(),
-                    'tax' => $shipping_rate,
-                    'shipping' => $shipping_rate,
+                    'tax'            => $taxRate->percentage,
+                    'shipping'       => $shipping_rate,
                 ],
                 'shipping_address_collection' => [
                     'allowed_countries' => ['US'],
@@ -190,10 +190,24 @@ class CheckoutController extends Controller
         $totalAmount = 0;
         $seller      = null;
 
+        $totalShipping = 0;
+
+        // Tax Management
+        $state   = auth()->user()->state;
+        $taxRate = State::where('slug', $state)->first();
+        if (! $taxRate || ! $taxRate->stripe_tax_rate_id) {
+            $taxRate = $this->createTaxRateInStripe($taxRate->slug);
+        }
+
+        $tax_rate_id = $taxRate->stripe_tax_rate_id;
+
         foreach ($request->items as $item) {
             $product    = Product::find($item['product_id']);
             $quantity   = $item['quantity'];
             $unitAmount = $product->price;
+
+            // It will be dynamic based on product(Future work)
+            $shipping_rate = 10;
 
             if (! $product->user || ! $product->user->stripe_account_id) {
                 return $this->error([], "Seller for product {$product->id} is not connected to Stripe.", 400);
@@ -214,12 +228,15 @@ class CheckoutController extends Controller
                     ],
                 ],
                 'quantity'   => $quantity,
+                'tax_rates'  => [$tax_rate_id],
             ];
 
             $totalAmount += $unitAmount * $quantity;
+            $totalShipping += $shipping_rate * $quantity;
         }
 
         try {
+
             // Save payment record
             $payment = Payment::create([
                 'user_id'        => auth()->id(),
@@ -242,10 +259,27 @@ class CheckoutController extends Controller
                 'success_url'          => route('onboading.payment.success') . '?session_id={CHECKOUT_SESSION_ID}',
                 'cancel_url'           => route('onboading.payment.error'),
                 'metadata'             => [
-                    'type'       => 'checkout',
-                    'payment_id' => $payment->id,
-                    'user_id'    => auth()->id(),
-                    'items'      => json_encode($request->items),
+                    'type'           => 'checkout',
+                    'payment_id'     => $payment->id,
+                    'user_id'        => auth()->id(),
+                    'items'          => json_encode($request->items),
+                    'tax'            => $taxRate->percentage,
+                    'total_shipping' => $totalShipping,
+                ],
+                 'shipping_address_collection' => [
+                    'allowed_countries' => ['US'],
+                ],
+                'shipping_options'            => [
+                    [
+                        'shipping_rate_data' => [
+                            'type'         => 'fixed_amount',
+                            'fixed_amount' => [
+                                'amount'   => intval($totalShipping * 100),
+                                'currency' => 'usd',
+                            ],
+                            'display_name' => 'Standard Shipping',
+                        ],
+                    ],
                 ],
             ]);
 
