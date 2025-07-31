@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\API\Seller;
 
+use Illuminate\Support\Facades\Auth;
 use App\Models\Product;
 use App\Models\ProductProperty;
 use App\Traits\apiresponse;
@@ -9,12 +10,6 @@ use App\Services\ProductService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProductRequest;
 use App\Http\Requests\ProductUpdateRequest;
-<<<<<<< HEAD
-=======
-use Illuminate\Support\Facades\Auth;
-use App\Models\BookMark;
-use App\Models\ProductBid;
->>>>>>> fcda9952b787962af712b44ca98c5c7fa5a69b87
 
 use Exception;
 

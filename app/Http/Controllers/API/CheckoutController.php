@@ -81,7 +81,7 @@ class CheckoutController extends Controller
             $tax_rate_id = $taxRate->stripe_tax_rate_id;
 
             // It will be dynamic based on product(Future work)
-            $shipping_rate = 10;
+            $shipping_rate = $product->shipping_cost;
 
             // Create the payment record first
             $payment = Payment::create([
@@ -207,7 +207,7 @@ class CheckoutController extends Controller
             $unitAmount = $product->price;
 
             // It will be dynamic based on product(Future work)
-            $shipping_rate = 10;
+            $shipping_rate = $product->shipping_cost;
 
             if (! $product->user || ! $product->user->stripe_account_id) {
                 return $this->error([], "Seller for product {$product->id} is not connected to Stripe.", 400);

@@ -13,8 +13,7 @@
             <li class="nav-item nav-toggle">
                 <a class="nav-link modern-nav-toggle pr-0" data-toggle="collapse">
                     <i class="d-block d-xl-none text-primary toggle-icon font-medium-4" data-feather="x"></i>
-                    <i class="d-none d-xl-block collapse-toggle-icon font-medium-4 text-primary" data-feather="disc"
-                        data-ticon="disc"></i>
+                    <i class="d-none d-xl-block collapse-toggle-icon font-medium-4 text-primary" data-feather="menu" data-ticon="menu"></i>
                 </a>
             </li>
         </ul>
@@ -31,49 +30,40 @@
             </li>
 
             <!-- CMS -->
-            <li class="nav-item has-sub {{
-    request()->routeIs('admin.cms.*') ||
-    request()->routeIs('cms.about-page.*')
-            }}">
+            <li class="nav-item has-sub {{ request()->routeIs('admin.cms.*') || request()->routeIs('cms.about-page.*') }}">
                 <a class="d-flex align-items-center" href="#">
-                    <i data-feather="settings"></i>
+                    <i data-feather="disc"></i>
                     <span class="menu-title text-truncate">CMS</span>
                 </a>
                 <ul class="menu-content">
                     <!-- About Us Section -->
-                    <li class="has-sub {{ 
-                        request()->routeIs('admin.cms.about-page.*') ? 'open sidebar-group-active' : '' 
-                    }}">
+                    <li class="has-sub {{ request()->routeIs('admin.cms.about-page.*') ? 'open sidebar-group-active' : '' }}">
                         <a class="d-flex align-items-center" href="#">
                             <i data-feather="info"></i>
                             <span class="menu-item text-truncate">About Us</span>
                         </a>
                         <ul class="menu-content">
                             <li class="{{ request()->routeIs('admin.cms.about-page.about-one') ? 'active' : '' }}">
-                                <a class="d-flex align-items-center"
-                                    href="{{ route('admin.cms.about-page.about-one') }}">
-                                    <i data-feather="server"></i>
+                                <a class="d-flex align-items-center" href="{{ route('admin.cms.about-page.about-one') }}">
+                                    <i data-feather="disc"></i>
                                     <span class="menu-item text-truncate">About Section 1</span>
                                 </a>
                             </li>
                             <li class="{{ request()->routeIs('admin.cms.about-page.about-two') ? 'active' : '' }}">
-                                <a class="d-flex align-items-center"
-                                    href="{{ route('admin.cms.about-page.about-two') }}">
-                                    <i data-feather="server"></i>
+                                <a class="d-flex align-items-center" href="{{ route('admin.cms.about-page.about-two') }}">
+                                    <i data-feather="disc"></i>
                                     <span class="menu-item text-truncate">About Section 2</span>
                                 </a>
                             </li>
                             <li class="{{ request()->routeIs('admin.cms.about-page.about-three') ? 'active' : '' }}">
-                                <a class="d-flex align-items-center"
-                                    href="{{ route('admin.cms.about-page.about-three') }}">
-                                    <i data-feather="server"></i>
+                                <a class="d-flex align-items-center" href="{{ route('admin.cms.about-page.about-three') }}">
+                                    <i data-feather="disc"></i>
                                     <span class="menu-item text-truncate">About Section 3</span>
                                 </a>
                             </li>
                             <li class="{{ request()->routeIs('admin.cms.about-page.about-four') ? 'active' : '' }}">
-                                <a class="d-flex align-items-center"
-                                    href="{{ route('admin.cms.about-page.about-four') }}">
-                                    <i data-feather="server"></i>
+                                <a class="d-flex align-items-center" href="{{ route('admin.cms.about-page.about-four') }}">
+                                    <i data-feather="disc"></i>
                                     <span class="menu-item text-truncate">About Section 4</span>
                                 </a>
                             </li>
@@ -93,16 +83,15 @@
             <!-- Products -->
             <li class="nav-item {{ request()->routeIs('admin.product.*') ? 'active' : '' }}">
                 <a class="d-flex align-items-center" href="{{ route('admin.product.index') }}">
-                    <i data-feather="package"></i>
+                    <i data-feather="box"></i>
                     <span class="menu-title text-truncate">Products</span>
                 </a>
             </li>
 
-
             <!-- Banners -->
             <li class="nav-item {{ request()->routeIs('admin.banner.*') ? 'active' : '' }}">
                 <a class="d-flex align-items-center" href="{{ route('admin.banner.index') }}">
-                    <i data-feather="package"></i>
+                    <i data-feather="image"></i>
                     <span class="menu-title text-truncate">Banners</span>
                 </a>
             </li>
@@ -118,7 +107,7 @@
             <!-- Orders -->
             <li class="nav-item {{ request()->routeIs('order.list') ? 'active' : '' }}">
                 <a class="d-flex align-items-center" href="{{ route('order.list') }}">
-                    <i data-feather="orders"></i>
+                    <i data-feather="shopping-cart"></i>
                     <span class="menu-title text-truncate">Orders</span>
                 </a>
             </li>
@@ -134,15 +123,15 @@
             <!-- Suspicious Words -->
             <li class="nav-item {{ request()->routeIs('suspicious.*') ? 'active' : '' }}">
                 <a class="d-flex align-items-center" href="{{ route('admin.suspicious.list') }}">
-                    <i data-feather="help-circle"></i>
+                    <i data-feather="alert-triangle"></i>
                     <span class="menu-title text-truncate">Suspicious Words</span>
                 </a>
             </li>
 
-            <!-- Suspicious Activity Monitor Words -->
+            <!-- Suspicious Activity Monitor -->
             <li class="nav-item {{ request()->routeIs('suspicious_activity_monitor.*') ? 'active' : '' }}">
                 <a class="d-flex align-items-center" href="{{ route('admin.suspicious_activity_monitor.list') }}">
-                    <i data-feather="help-circle"></i>
+                    <i data-feather="monitor"></i>
                     <span class="menu-title text-truncate">Suspicious Activity Monitor</span>
                 </a>
             </li>
@@ -150,24 +139,20 @@
             <!-- Settings Header -->
             <li class="navigation-header">
                 <span>Settings</span>
-                <i data-feather="more-horizontal"></i>
+                <i data-feather="settings"></i>
             </li>
 
             <!-- System Settings -->
-            <li class="nav-item has-sub {{
-    request()->routeIs('admin.setting.*') ||
-    request()->routeIs('profile.*') ||
-    request()->routeIs('dynamicpages.*') ? 'open active' : ''
-            }}">
+            <li class="nav-item has-sub {{ request()->routeIs('admin.setting.*') || request()->routeIs('profile.*') || request()->routeIs('dynamicpages.*') ? 'open active' : '' }}">
                 <a class="d-flex align-items-center" href="#">
-                    <i data-feather="settings"></i>
+                    <i data-feather="tool"></i>
                     <span class="menu-title text-truncate">System Settings</span>
                     <span class="badge badge-light-success badge-pill ml-auto mr-2">3</span>
                 </a>
                 <ul class="menu-content">
                     <li class="{{ request()->routeIs('admin.setting') ? 'active' : '' }}">
                         <a class="d-flex align-items-center" href="{{ route('admin.setting') }}">
-                            <i data-feather="server"></i>
+                            <i data-feather="sliders"></i>
                             <span class="menu-item text-truncate">System Configuration</span>
                         </a>
                     </li>
@@ -187,10 +172,7 @@
             </li>
 
             <!-- Role Permissions -->
-            <li class="nav-item has-sub {{
-    request()->routeIs('admin.role.*') ||
-    request()->routeIs('admin.permissions.*') ? 'open active' : ''
-            }}">
+            <li class="nav-item has-sub {{ request()->routeIs('admin.role.*') || request()->routeIs('admin.permissions.*') ? 'open active' : '' }}">
                 <a class="d-flex align-items-center" href="#">
                     <i data-feather="lock"></i>
                     <span class="menu-title text-truncate">Role & Permissions</span>
@@ -210,7 +192,7 @@
                     </li>
                     <li class="{{ request()->routeIs('admin.role-assign.*') ? 'active' : '' }}">
                         <a class="d-flex align-items-center" href="#">
-                            <i data-feather="users"></i>
+                            <i data-feather="user-check"></i>
                             <span class="menu-item text-truncate">Role Assignment</span>
                         </a>
                     </li>
