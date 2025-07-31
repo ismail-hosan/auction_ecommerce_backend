@@ -178,7 +178,6 @@ class HomeController extends Controller
         $validator = Validator::make($request->all(), [
             'q'       => 'nullable|string',
             'cat'     => 'nullable|string',
-            'country' => 'nullable|string',
         ]);
 
         if ($validator->fails()) {
@@ -291,14 +290,9 @@ class HomeController extends Controller
                 'price',
                 'type',
                 'bid',
-                'country',
-                'city',
                 'slug',
                 'ship_within',
                 'starting_price',
-                'country',
-                'city',
-                'address',
             ])
             ->orderByDesc('bids_count') // Order by bid count for popularity
             ->withCount('bids')
@@ -333,8 +327,6 @@ class HomeController extends Controller
                     'price',
                     'type',
                     'bid',
-                    'country',
-                    'city',
                 ])
                 ->limit(5)
                 ->get()
@@ -363,13 +355,8 @@ class HomeController extends Controller
                 'price',
                 'type',
                 'bid',
-                'country',
-                'city',
                 'slug',
                 'ship_within',
-                'country',
-                'city',
-                'address',
                 'auction_end_at',
             ])
             ->orderBy('created_at', 'desc')
@@ -402,14 +389,9 @@ class HomeController extends Controller
                 'price',
                 'type',
                 'bid',
-                'country',
-                'city',
                 'slug',
                 'ship_within',
                 'auction_end_at',
-                'country',
-                'city',
-                'address',
             ])
             ->orderBy('auction_end_at', 'asc')
             ->paginate(12);
@@ -439,8 +421,6 @@ class HomeController extends Controller
                 'price',
                 'type',
                 'bid',
-                'country',
-                'city',
                 'slug',
             ])
             ->orderBy('created_at', 'desc')
@@ -471,8 +451,6 @@ class HomeController extends Controller
                 'price',
                 'type',
                 'bid',
-                'country',
-                'city',
                 'slug',
             ])
             ->orderBy('created_at', 'desc')
@@ -542,13 +520,8 @@ class HomeController extends Controller
                 'price',
                 'type',
                 'bid',
-                'country',
-                'city',
                 'slug',
                 'ship_within',
-                'country',
-                'city',
-                'address',
                 'auction_end_at',
                 'starting_price',
             ])
@@ -599,8 +572,6 @@ class HomeController extends Controller
                             'price',
                             'type',
                             'bid',
-                            'country',
-                            'city',
                             'slug',
                             'starting_price',
                         ])

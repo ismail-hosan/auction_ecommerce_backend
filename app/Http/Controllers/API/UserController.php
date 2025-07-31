@@ -23,13 +23,15 @@ class UserController extends Controller
     public function completeProfile(Request $request)
     {
         $validation = Validator::make($request->all(), [
-            'country' => ['required', 'string', 'max:100'],
-            'city'    => ['required', 'string', 'max:100'],
+            'country' => ['nullable', 'string', 'max:100'],
+            'city' => ['required', 'string', 'max:100'],
+            'state' => ['required', 'string', 'max:100'],
+            'zip_code' => ['required', 'string', 'max:100'],
             'address' => ['nullable', 'string', 'max:100'],
-            'phone'   => ['nullable', 'string', 'max:15'],
-            'lat'     => ['nullable', 'string'],
-            'lng'     => ['nullable', 'string'],
-            'terms'   => ['required'],
+            'phone' => ['nullable', 'string', 'max:15'],
+            'lat' => ['nullable', 'string'],
+            'lng' => ['nullable', 'string'],
+            'terms' => ['required'],
         ]);
 
         if ($validation->fails()) {
@@ -44,6 +46,8 @@ class UserController extends Controller
             $user->update($request->only([
                 'country',
                 'city',
+                'state',
+                'zip_code',
                 'address',
                 'phone',
                 'lat',
@@ -71,10 +75,13 @@ class UserController extends Controller
     public function updateUserInfo(Request $request)
     {
         $validation = Validator::make($request->all(), [
-            'name'    => ['nullable', 'string', 'max:255', 'unique:users'],
+            'name' => ['nullable', 'string', 'max:255', 'unique:users'],
             'country' => ['nullable', 'string', 'max:100'],
+            'city' => ['nullable', 'string', 'max:100'],
+            'state' => ['nullable', 'string', 'max:100'],
+            'zip_code' => ['nullable', 'string', 'max:100'],
             'address' => ['nullable', 'string', 'max:100'],
-            'avatar'  => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
         if ($validation->fails()) {
@@ -89,6 +96,9 @@ class UserController extends Controller
             $user->update($request->only([
                 'name',
                 'country',
+                'city',
+                'state',
+                'zip_code',
                 'address',
             ]));
 
@@ -126,8 +136,7 @@ class UserController extends Controller
             return $this->error([], $validation->errors(), 500);
         }
 
-        try
-        {
+        try {
             $user = User::where('id', Auth::id())->first();
             if (password_verify($request->old_password, $user->password)) {
                 $user->password = Hash::make($request->new_password);
@@ -147,7 +156,7 @@ class UserController extends Controller
      */
     public function getMyNotifications()
     {
-        $user          = Auth::user();
+        $user = Auth::user();
         $notifications = $user->notifications()->latest()->get();
         return $this->success([
             'notifications' => $notifications,
