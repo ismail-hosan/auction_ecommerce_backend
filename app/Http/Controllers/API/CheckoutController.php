@@ -6,9 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\ProductBid;
+use App\Models\State;
 use App\Traits\apiresponse;
+use Illuminate\Container\Attributes\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Stripe\TaxRate;
+
 
 class CheckoutController extends Controller
 {
@@ -68,7 +72,18 @@ class CheckoutController extends Controller
         }
 
         try {
-            // Step 1: Create the payment record first
+
+
+            // Tax Management
+            $state = Auth::user()->state;
+            $taxRate = State::where('slug', $state)->first();
+            if(!$taxRate){
+                $tax_rate = $this->createTaxRateInStripe($taxRate->slug);
+            }
+
+
+
+            // Create the payment record first
             $payment = Payment::create([
                 'product_bid_id' => $bid->id,
                 'user_id' => auth()->id(),
@@ -77,7 +92,7 @@ class CheckoutController extends Controller
                 'status' => 'pending',
             ]);
 
-            // Step 2: Create the Stripe Checkout session
+            //  Create the Stripe Checkout session
             $session = \Stripe\Checkout\Session::create([
                 'payment_method_types' => ['card'],
                 'line_items' => [[
@@ -219,5 +234,40 @@ class CheckoutController extends Controller
         } catch (\Exception $e) {
             return $this->error([], "Stripe Error: " . $e->getMessage(), 500);
         }
+    }
+
+
+
+     // Function to create a tax rate in Stripe if it doesn't exist in the database
+    private function createTaxRateInStripe($state)
+    {
+        // Define the tax rate percentage for each state (you can make this dynamic or store it in the database)
+        $tax_percentage = $this->getTaxPercentageByState($state);
+
+        // Create the tax rate in Stripe
+        $tax_rate = TaxRate::create([
+            'display_name' => $state . ' Sales Tax',
+            'description' => 'Sales Tax for ' . $state,
+            'jurisdiction' => 'US',
+            'percentage' => $tax_percentage,
+            'inclusive' => false,
+        ]);
+
+        // Store the tax rate in your database
+        TaxRate::create([
+            'state' => $state,
+            'stripe_tax_rate_id' => $tax_rate->id,
+            'percentage' => $tax_percentage,
+        ]);
+
+        return $tax_rate;
+    }
+
+    // Function to get the tax percentage for a specific state
+    private function getTaxPercentageByState($state)
+    {
+        // Retrieve the tax percentage from your database based on the state
+        $tax_rate = State::where('slug', $state)->first();
+        return $tax_rate ? $tax_rate->percentage : null;
     }
 }
