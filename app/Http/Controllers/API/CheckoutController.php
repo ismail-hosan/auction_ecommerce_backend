@@ -117,6 +117,7 @@ class CheckoutController extends Controller
                 'success_url'                 => route('onboading.payment.success') . '?session_id={CHECKOUT_SESSION_ID}',
                 'cancel_url'                  => route('onboading.payment.error'),
                 'metadata'                    => [
+                    'type'       => 'auction',
                     'payment_id'     => $payment->id,
                     'product_bid_id' => $bid->id,
                     'user_id'        => auth()->id(),

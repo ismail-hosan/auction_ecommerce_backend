@@ -19,7 +19,12 @@ class Order extends Model
         'status',
         'shipping_address',
         'notes',
-        'ordered_at'
+        'ordered_at',
+        'payment_type',
+        'tax_amount',
+        'shipping_amount',
+        'flatform_fee',
+        'seller_amount'
     ];
 
     // Add casts for JSON fields
