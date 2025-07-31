@@ -42,6 +42,9 @@ class ProductController extends Controller
                 ->addColumn('type', function ($data) {
                     return ucfirst($data->type);
                 })
+                ->addColumn('shipping_cost', function ($data) {
+                    return '$'.number_format($data->price, 2);
+                })
                 ->addColumn('price', function ($data) {
                     return $data->type === 'auction' 
                         ? 'Start: $'.number_format($data->starting_price, 2)

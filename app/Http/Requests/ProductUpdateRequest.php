@@ -20,6 +20,7 @@ class ProductUpdateRequest extends FormRequest
             'category_id' => ['sometimes', 'exists:categories,id'],
             'subcategory_id' => ['sometimes', 'exists:sub_categories,id'],
             'country' => ['sometimes', 'string'],
+            'shipping_cost' => ['sometimes', 'numeric'],
             'city' => ['sometimes', 'string'],
             'address' => ['sometimes', 'string'],
             'ship_within' => ['sometimes', 'numeric', 'min:1'],

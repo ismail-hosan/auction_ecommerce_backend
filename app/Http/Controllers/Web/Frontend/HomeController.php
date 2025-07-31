@@ -34,10 +34,10 @@ class HomeController extends Controller
     {
         // Validate Request
         $validate = Validator::make($request->all(), [
-            'values'    => 'nullable|array',
+            'values' => 'nullable|array',
             'subcat_id' => 'nullable|array',
-            'min'       => 'nullable|numeric',
-            'max'       => 'nullable|numeric',
+            'min' => 'nullable|numeric',
+            'max' => 'nullable|numeric',
         ]);
 
         if ($validate->fails()) {
@@ -49,7 +49,7 @@ class HomeController extends Controller
             ->where('status', 'active');
 
         // Filter by Product Properties
-        if (! empty($request->values)) {
+        if (!empty($request->values)) {
             $productIds = DB::table('product_properties')
                 ->whereIn('value', $request->values)
                 ->pluck('product_id')
@@ -65,7 +65,7 @@ class HomeController extends Controller
         }
 
         //  Filter by Subcategory
-        if (! empty($request->subcat_id)) {
+        if (!empty($request->subcat_id)) {
             $query->whereIn('sub_category_id', $request->subcat_id);
         }
 
@@ -102,26 +102,26 @@ class HomeController extends Controller
     {
         // Step 1: Validate Request
         $validate = Validator::make($request->all(), [
-            'values'    => 'nullable|array',
+            'values' => 'nullable|array',
             'subcat_id' => 'nullable|array',
-            'min'       => 'nullable|numeric',
-            'max'       => 'nullable|numeric',
+            'min' => 'nullable|numeric',
+            'max' => 'nullable|numeric',
         ]);
 
         if ($validate->fails()) {
             return $this->error($validate->errors(), "Validation Error", 400);
         }
 
-    // Step 2: Build Base Query
-    $query = Product::with('properties')
-        ->where('status', 'active');
+        // Step 2: Build Base Query
+        $query = Product::with('properties')
+            ->where('status', 'active');
         // Step 2: Build Base Query
         $query = Product::with('properties')
             ->where('status', 'active')
             ->where('type', 'auction');
 
         // Step 3: Filter by Product Properties
-        if (! empty($request->values)) {
+        if (!empty($request->values)) {
             $productIds = DB::table('product_properties')
                 ->whereIn('value', $request->values)
                 ->pluck('product_id')
@@ -137,7 +137,7 @@ class HomeController extends Controller
         }
 
         // Step 4: Filter by Subcategory
-        if (! empty($request->subcat_id)) {
+        if (!empty($request->subcat_id)) {
             $query->whereIn('sub_category_id', $request->subcat_id);
         }
 
@@ -176,8 +176,8 @@ class HomeController extends Controller
     public function searchProducts(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'q'       => 'nullable|string',
-            'cat'     => 'nullable|string',
+            'q' => 'nullable|string',
+            'cat' => 'nullable|string',
         ]);
 
         if ($validator->fails()) {
@@ -273,7 +273,7 @@ class HomeController extends Controller
     }
 
     // Popular Auctions
-        public function popularAuctions()
+    public function popularAuctions()
     {
         $popularAuctions = Product::where('status', 'active')
             ->where('type', 'auction')
@@ -324,6 +324,7 @@ class HomeController extends Controller
                     'id',
                     'title',
                     'images',
+                    'shipping_cost',
                     'price',
                     'type',
                     'bid',
@@ -333,7 +334,7 @@ class HomeController extends Controller
                 ->map(function ($product) {
                     $product->highest_bid = $product->highest_bid;
                     $product->first_image = $product->first_image;
-                    $product->bookmark    = BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists();
+                    $product->bookmark = BookMark::where('product_id', $product->id)->where('user_id', auth()->id())->exists();
                     return $product;
                 });
         });
@@ -352,6 +353,7 @@ class HomeController extends Controller
                 'sub_category_id',
                 'title',
                 'images',
+                'shipping_cost',
                 'price',
                 'type',
                 'bid',
@@ -386,6 +388,7 @@ class HomeController extends Controller
                 'sub_category_id',
                 'title',
                 'images',
+                'shipping_cost',
                 'price',
                 'type',
                 'bid',
@@ -417,6 +420,7 @@ class HomeController extends Controller
                 'title',
                 'category_id',
                 'sub_category_id',
+                'shipping_cost',
                 'images',
                 'price',
                 'type',
@@ -448,6 +452,7 @@ class HomeController extends Controller
                 'sub_category_id',
                 'title',
                 'images',
+                'shipping_cost',
                 'price',
                 'type',
                 'bid',
@@ -472,7 +477,7 @@ class HomeController extends Controller
     public function authWonBids()
     {
         $userId = Auth::id();
-        $won    = ProductBid::where('is_winner', true)
+        $won = ProductBid::where('is_winner', true)
             ->where('user_id', $userId)
             ->with(['user', 'product'])
             ->get();
@@ -484,7 +489,7 @@ class HomeController extends Controller
     public function authAuctionBids()
     {
         $userId = Auth::id();
-        $bids   = ProductBid::where('user_id', $userId)
+        $bids = ProductBid::where('user_id', $userId)
             ->with(['product'])
             ->get();
 
@@ -517,6 +522,7 @@ class HomeController extends Controller
                 'sub_category_id',
                 'title',
                 'images',
+                'shipping_cost',
                 'price',
                 'type',
                 'bid',
@@ -547,7 +553,7 @@ class HomeController extends Controller
     public function authBids()
     {
         $userId = Auth::id();
-        $bids   = ProductBid::where('user_id', $userId)
+        $bids = ProductBid::where('user_id', $userId)
             ->with(['product'])
             ->orderBy('created_at', 'desc')
             ->get();
@@ -569,6 +575,7 @@ class HomeController extends Controller
                             'id',
                             'title',
                             'images',
+                            'shipping_cost',
                             'price',
                             'type',
                             'bid',
@@ -675,6 +682,7 @@ class HomeController extends Controller
                     'id' => $product->id,
                     'title' => $product->title,
                     'first_image' => is_array($product->images) && !empty($product->images) ? $product->images[0] : null,
+                    'shipping_cost' => $product->shipping_cost,
                     'price' => $product->price,
                     'slug' => $product->slug,
                     'bookmark' => auth()->check() && $product->bookmarked,
@@ -692,6 +700,7 @@ class HomeController extends Controller
                     'id' => $bid->product->id,
                     'title' => $bid->product->title,
                     'first_image' => is_array($bid->product->images) && !empty($bid->product->images) ? $bid->product->images[0] : null,
+                    'shipping_cost' => $bid->product->shipping_cost,
                     'price' => $bid->product->price,
                     'slug' => $bid->product->slug,
                     'bookmark' => auth()->check() && $bid->product->bookmarked,

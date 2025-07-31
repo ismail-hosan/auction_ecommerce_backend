@@ -120,6 +120,15 @@
                                 @enderror
                             </div>
 
+                            <div class="form-group">
+                                <label for="shipping_cost">Shipping Cost <span class="text-danger">*</span></label>
+                                <input type="text" id="shipping_cost" class="form-control" value="{{ old('shipping_cost', $product->shipping_cost) }}" 
+                                    placeholder="Shipping Cost" name="shipping_cost" required>
+                                @error('shipping_cost')
+                                    <div class="text-danger">{{ $message }}</div>
+                                @enderror
+                            </div>
+
                             <!-- Regular Product Fields -->
                             <div id="regularFields" style="display: {{ old('type', $product->type) == 'regular' ? 'block' : 'none' }};">
                                 <div class="form-group">

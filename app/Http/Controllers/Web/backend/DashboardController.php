@@ -30,13 +30,13 @@ class DashboardController extends Controller
                 ->where('auction_end_at', '>', now())
                 ->count(),
             'totalBids' => ProductBid::count(),
-            'regularProducts' => Product::where('type', 'regular')->count(),
+            'saleProducts' => Product::where('type', 'sale')->count(),
             'auctionProducts' => Product::where('type', 'auction')->count(),
             'categoryCount' => Category::count(),
             'subCategoryCount' => SubCategory::count(),
             'totalBookmarks' => BookMark::count(),
             'adminCount' => User::where('is_admin', true)->count(),
-            'regularUserCount' => User::where('is_admin', false)->count(),
+            'saleUserCount' => User::where('is_admin', false)->count(),
             'totalRevenue' => Product::where('status', 'sold')->sum('price') ?? 0,
         ];
 
@@ -72,12 +72,6 @@ class DashboardController extends Controller
             'Ended' => Product::where('type', 'auction')
                 ->where('status', 'active')
                 ->where('auction_end_at', '<=', now())
-                ->count(),
-            'Sold' => Product::where('type', 'auction')
-                ->where('status', 'sold')
-                ->count(),
-            'Expired' => Product::where('type', 'auction')
-                ->where('status', 'expired')
                 ->count(),
         ];
 

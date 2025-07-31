@@ -2,7 +2,7 @@
 @push('style')
     <link rel="stylesheet" href="{{ asset('backend/assets/datatable/css/datatables.min.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/css/dropify.min.css" />
-
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
     <style>
         .topMinusAndRight {
             top: -12px;
@@ -70,7 +70,7 @@
                             <div class="col-md-12 col-12">
                                 <div class="form-group">
                                     <label for="title">Title <span class="text-danger">*</span></label>
-                                    <input type="text" id="title" class="form-control" value="" placeholder="Category Title"
+                                    <input type="text" id="title" class="form-control" value="" placeholder="Sub Category Title"
                                         name="title" autocomplete="off">
                                 </div>
                                 <div class="form-group ps-2 d-flex justify-content-around">
@@ -159,120 +159,120 @@
         </div>
     </div>
 
-
     @push('script')
         <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
         <script src="{{ asset('backend/assets/datatable/js/datatables.min.js') }}"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/js/dropify.min.js"></script>
+        <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+        <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
         <script>
             $('.dropify').dropify();
         </script>
-        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
         <script>
             let table = document.getElementById("data-table");
-            $(document).ready(function () {
-                var searchable = [];
-                var selectable = [];
-                $.ajaxSetup({
-                    headers: {
-                        "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr("content"),
+$(document).ready(function () {
+    var searchable = [];
+    var selectable = [];
+    $.ajaxSetup({
+        headers: {
+            "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr("content"),
+        }
+    });
+    if (!$.fn.DataTable.isDataTable('#data-table')) {
+        let dTable = $('#data-table').DataTable({
+            order: [],
+            lengthMenu: [
+                [25, 50, 100, 200, 500, -1],
+                [25, 50, 100, 200, 500, "All"]
+            ],
+            processing: true,
+            responsive: true,
+            serverSide: true,
+            language: {
+                processing: `<div class="text-center">
+                                <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                                </div>
+                            </div>`,
+            },
+            scroller: {
+                loadingIndicator: false
+            },
+            pagingType: "full_numbers",
+                dom: "<'row justify-content-between table-topbar'<'col-md-9 col-sm-9 px-0'l><'col-md-1 col-sm-1 row text-end px-0'B><'col-md-2 col-sm-2 px-0'f>>tipr",
+            buttons: [
+                {
+                    extend: 'excelHtml5',
+                    text: '<i class="fas fa-file-excel"></i>',
+                    titleAttr: 'Export to Excel',
+                    className: 'btn btn-success rounded',
+                    exportOptions: {
+                        columns: [0, 1, 2, 3, 4, 5, 6, 7], // Include all relevant columns
+                        format: {
+                            body: function (data, row, column, node) {
+                                if (column === 0) { // Bulk check
+                                    return '';
+                                }
+                                if (column === 1) { // Title
+                                    return data;
+                                }
+                                if (column === 2) { // Image
+                                    return ''; // No need to export image HTML
+                                }
+                                if (column === 3) { // Trending
+                                    return $(node).closest('tr').data('export-trending') || 'No';
+                                }
+                                if (column === 4) { // Popular
+                                    return $(node).closest('tr').data('export-popular') || 'No';
+                                }
+                                if (column === 5) { // SubCategory
+                                    // Extract only the subcategory titles
+                                    let subCategories = $(data).filter('.badge.text-bg-primary').map(function () {
+                                        return $(this).contents().filter(function() {
+                                            return this.nodeType === 3; // Get text nodes only
+                                        }).text().trim();
+                                    }).get().join(', ');
+                                    return subCategories || 'No Sub Category';
+                                }
+                                if (column === 6) { // Add SubCategory
+                                    return '';
+                                }
+                                if (column === 7) { // Status
+                                    return $(node).closest('tr').data('export-status') || 'Inactive';
+                                }
+                                
+                            }
+                        }
                     }
-                });
-                if (!$.fn.DataTable.isDataTable('#data-table')) {
-                    let dTable = $('#data-table').DataTable({
-                        order: [],
-                        lengthMenu: [
-                            [25, 50, 100, 200, 500, -1],
-                            [25, 50, 100, 200, 500, "All"]
-                        ],
-                        processing: true,
-                        responsive: true,
-                        serverSide: true,
-
-                        language: {
-                            processing: `<div class="text-center">
-                                                                                    <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
-                                                                                    <span class="visually-hidden">Loading...</span>
-                                                                                    </div>
-                                                                                </div>`,
-                        },
-
-                        scroller: {
-                            loadingIndicator: false
-                        },
-                        pagingType: "full_numbers",
-                        dom: "<'row justify-content-between table-topbar'<'col-md-2 col-sm-4 px-0'l><'col-md-2 col-sm-4 px-0'f>>tipr",
-                        ajax: {
-                            url: "{{ route('admin.category.index') }}",
-                            type: "get",
-                        },
-
-                        columns: [{
-                            data: 'bulk_check',
-                            name: 'bulk_check',
-                            orderable: false,
-                            searchable: false
-                        },
-                        {
-                            data: 'title',
-                            name: 'title',
-                            orderable: false,
-                            searchable: false
-                        },
-                        {
-                            data: 'image',
-                            name: 'image',
-                            orderable: false,
-                            searchable: false
-                        },
-                        {
-                            data: 'trending',
-                            name: 'trending',
-                            orderable: false,
-                            searchable: false
-                        },
-                        {
-                            data: 'popular',
-                            name: 'popular',
-                            orderable: false,
-                            searchable: false
-                        },
-                        {
-                            data: 'subcategory',
-                            name: 'subcategory',
-                            orderable: false,
-                            searchable: false
-                        },
-                        {
-                            data: 'add_subcategory',
-                            name: 'add_subcategory',
-                            orderable: false,
-                            searchable: false
-                        },
-                        {
-                            data: 'status',
-                            name: 'status',
-                            orderable: false,
-                            searchable: false
-                        },
-                        {
-                            data: 'action',
-                            name: 'action',
-                            orderable: false,
-                            searchable: false
-                        },
-                        ],
-                    });
-
-                    new DataTable('#example', {
-                        responsive: true
-                    });
                 }
-            });
+            ],
+            ajax: {
+                url: "{{ route('admin.category.index') }}",
+                type: "get",
+            },
+            columns: [
+                { data: 'bulk_check', name: 'bulk_check', orderable: false, searchable: false },
+                { data: 'title', name: 'title', orderable: false, searchable: false },
+                { data: 'image', name: 'image', orderable: false, searchable: false },
+                { data: 'trending', name: 'trending', orderable: false, searchable: false },
+                { data: 'popular', name: 'popular', orderable: false, searchable: false },
+                { data: 'subcategory', name: 'subcategory', orderable: false, searchable: false },
+                { data: 'add_subcategory', name: 'add_subcategory', orderable: false, searchable: false },
+                { data: 'status', name: 'status', orderable: false, searchable: false },
+                { data: 'action', name: 'action', orderable: false, searchable: false },
+            ],
+        });
 
+        new DataTable('#example', {
+            responsive: true
+        });
+    }
+});
             function showDeleteAlert(id) {
                 Swal.fire({
                     title: 'Are you sure?',
@@ -305,9 +305,7 @@
                                 'Your item has been deleted.',
                                 'success'
                             );
-
                             var table = $('#data-table').DataTable();
-
                             table.row('#article-' + id).remove().draw();
                         } else {
                             Swal.fire(
@@ -327,11 +325,8 @@
                     });
             }
 
-
-            // Status Change Confirm Alert
             function showStatusChangeAlert(id) {
                 event.preventDefault();
-
                 Swal.fire({
                     title: 'Are you sure?',
                     text: 'You want to update the status?',
@@ -346,18 +341,14 @@
                 });
             }
 
-            // Status Change
             function statusChange(id) {
                 let url = '{{ route('admin.category.status', ':id') }}';
                 $.ajax({
                     type: "GET",
                     url: url.replace(':id', id),
                     success: function (resp) {
-                        console.log(resp);
-                        // Reloade DataTable
                         $('#data-table').DataTable().ajax.reload();
                         if (resp.success === true) {
-                            // show toast message
                             toastr.success(resp.message);
                         } else if (resp.errors) {
                             toastr.error(resp.errors[0]);
@@ -368,23 +359,17 @@
                     error: function (error) {
                         // location.reload();
                     }
-                })
+                });
             }
-
-
-
 
             function multi_delete() {
                 let ids = [];
                 let rows;
-                // Use the DataTable instance
                 let dTable = $('#data-table').DataTable();
-
                 $('.select_data:checked').each(function () {
                     ids.push($(this).val());
-                    rows = dTable.rows($(this).parents('tr')); // Use DataTable rows() method
+                    rows = dTable.rows($(this).parents('tr'));
                 });
-
                 if (ids.length == 0) {
                     Swal.fire({
                         icon: 'warning',
@@ -396,11 +381,7 @@
                     bulk_delete(ids, url, rows, dTable);
                 }
             }
-        </script>
 
-
-        {{-- Subcategory Operations --}}
-        <script>
             function addSubCategory(e, id) {
                 e.preventDefault();
                 $('#subCreateCatForm')[0].reset();
@@ -408,13 +389,9 @@
                 $('#subCreateCatModal').modal('show');
             }
 
-
-            // Create Sub Category
             $('#subCreateCatForm').submit(function (e) {
                 e.preventDefault();
-
                 let formData = new FormData(this);
-
                 $.ajax({
                     url: "{{ route('admin.subcategory.store') }}",
                     type: 'POST',
@@ -436,11 +413,8 @@
                 });
             });
 
-
-            // Delete Sub Category - Updated version
             function deleteSubCategory(event, id) {
-                event.stopPropagation(); // Prevent event bubbling
-
+                event.stopPropagation();
                 Swal.fire({
                     title: 'Are you sure?',
                     text: "You won't be able to revert this!",
@@ -452,7 +426,6 @@
                 }).then((result) => {
                     if (result.isConfirmed) {
                         let url = '{{ route('admin.subcategory.destroy', ':id') }}'.replace(':id', id);
-
                         $.ajax({
                             url: url,
                             type: 'DELETE',
@@ -475,42 +448,30 @@
                 });
             }
 
-            // Edit Sub Category - Updated version
             function editSubCategory(event, id) {
                 event.stopPropagation();
-
                 let url = '{{ route('admin.subcategory.edit', ':id') }}'.replace(':id', id);
-
                 $.ajax({
                     url: url,
                     type: 'GET',
                     success: function (response) {
                         if (response && response.data) {
-                            // Clear previous data
                             $('#subEditCatForm')[0].reset();
-                            $('#edit_image').dropify().data('dropify').destroy(); // Destroy existing Dropify instance
-                            $('#edit_image').dropify(); // Reinitialize Dropify
-
-                            // Populate form with response data
+                            $('#edit_image').dropify().data('dropify').destroy();
+                            $('#edit_image').dropify();
                             $('#subEditCatForm input[name="title"]').val(response.data.title);
                             $('#subEditCatForm input[name="trending"]').prop('checked', response.data.trending == 1);
                             $('#subEditCatForm input[name="popular"]').prop('checked', response.data.popular == 1);
                             $('#subEditCatForm input[name="category_id"]').val(response.data.category_id);
-
-                            // Show current image in Dropify
                             if (response.data.image) {
                                 $('#edit_image').data('dropify').settings.defaultFile = response.data.image;
-                                $('#edit_image').data('dropify').init(); // Reinitialize Dropify with the image
-                                
+                                $('#edit_image').data('dropify').init();
                             } else {
                                 $('#currentImageContainer').html('<p>No image uploaded</p>');
                                 $('#edit_image').data('dropify').settings.defaultFile = '';
                                 $('#edit_image').data('dropify').init();
                             }
-
-                            // Store ID for update
                             $('#subEditCatForm').data('subcategory-id', id);
-
                             $('#subEditCatModal').modal('show');
                         } else {
                             toastr.error('Invalid response format');
@@ -522,14 +483,11 @@
                 });
             }
 
-            // Update Sub Category - Updated version
             $('#subEditCatForm').submit(function (e) {
                 e.preventDefault();
-
                 let id = $(this).data('subcategory-id');
                 let url = '{{ route('admin.subcategory.update', ':id') }}'.replace(':id', id);
                 let formData = new FormData(this);
-
                 $.ajax({
                     url: url,
                     type: 'POST',
@@ -559,7 +517,7 @@
                         }
                     }
                 });
-            }); 
+            });
         </script>
     @endpush
 @endsection
