@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web\Frontend;
 
 use Illuminate\Support\Facades\Auth;
 use App\Models\FAQ;
+use App\Models\State;
 use App\Models\Product;
 use App\Models\BookMark;
 use App\Models\Category;
@@ -224,6 +225,11 @@ class HomeController extends Controller
         return $this->success($product, "Country fetched successfully", 200);
     }
 
+    public function states()
+    {
+        $faqs = State::get();
+        return $this->success($faqs, 'State Retrieved Successfully');
+    }
     public function fags()
     {
         $faqs = FAQ::where('status', 'active')->get();
