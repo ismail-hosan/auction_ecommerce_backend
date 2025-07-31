@@ -1,6 +1,8 @@
 @extends('backend.app')
 @push('style')
     <link rel="stylesheet" href="{{ asset('backend/assets/datatable/css/datatables.min.css') }}">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
+
     <style>
         .topMinusAndRight {
             top: -12px;
@@ -14,26 +16,17 @@
         <div class="card">
             <div class="card-header">
                 <h3 class="card-title">Product List</h3>
-                {{-- <div>
-                    <button type='button' style='min-width: 115px;' class='btn btn-danger delete_btn d-none'
-                        onclick='multi_delete()'>Bulk Delete</button>
+                <div>
                     <a href="{{ route('admin.product.create') }}" class="btn btn-primary" type="button">
                         <span>Add Product</span>
                     </a>
-                </div> --}}
+                </div>
             </div>
             <div class="card-body">
                 <div class="table-responsive mt-4 p-4 card-datatable table-responsive pt-0">
                     <table class="table table-hover" id="data-table">
                         <thead>
                             <tr>
-                                {{-- <th>
-                                    <div class="form-checkbox">
-                                        <input type="checkbox" class="form-check-input" id="select_all"
-                                            onclick="select_all()">
-                                        <label class="form-check-label" for="select_all"></label>
-                                    </div>
-                                </th> --}}
                                 <th>Image</th>
                                 <th>Title</th>
                                 <th>Category</th>
@@ -42,8 +35,6 @@
                                 <th>Price</th>
                                 <th>Stock</th>
                                 <th>Auction End</th>
-                                {{-- <th>Status</th> --}}
-                                {{-- <th>Action</th> --}}
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -56,6 +47,9 @@
     @push('script')
         <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
         <script src="{{ asset('backend/assets/datatable/js/datatables.min.js') }}"></script>
+        <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+        <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
@@ -66,7 +60,7 @@
                         "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr("content"),
                     }
                 });
-                
+
                 if (!$.fn.DataTable.isDataTable('#data-table')) {
                     let dTable = $('#data-table').DataTable({
                         order: [],
@@ -77,32 +71,33 @@
                         processing: true,
                         responsive: true,
                         serverSide: true,
-
                         language: {
                             processing: `<div class="text-center">
-                                            <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
-                                            <span class="visually-hidden">Loading...</span>
-                                            </div>
-                                        </div>`,
+                                                    <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+                                                    <span class="visually-hidden">Loading...</span>
+                                                    </div>
+                                                </div>`,
                         },
-
                         scroller: {
                             loadingIndicator: false
                         },
                         pagingType: "full_numbers",
-                        dom: "<'row justify-content-between table-topbar'<'col-md-2 col-sm-4 px-0'l><'col-md-2 col-sm-4 px-0'f>>tipr",
+                        dom: "<'row justify-content-between table-topbar'<'col-md-4 col-sm-4 px-0'l><'col-md-6 col-sm-6 px-0'f><'col-md-2 col-sm-2 me-auto'B>>tipr",
+                        buttons: [
+                            {
+                                extend: 'excelHtml5',
+                                text: 'Export to Excel',
+                                className: 'btn btn-success rounded',
+                                exportOptions: {
+                                    columns: [1, 2, 3, 4, 5, 6, 7] // Exclude image column (index 0)
+                                }
+                            }
+                        ],
                         ajax: {
                             url: "{{ route('admin.product.index') }}",
                             type: "get",
                         },
-
                         columns: [
-                            // {
-                            //     data: 'bulk_check',
-                            //     name: 'bulk_check',
-                            //     orderable: false,
-                            //     searchable: false
-                            // },
                             {
                                 data: 'image',
                                 name: 'image',
@@ -151,23 +146,10 @@
                                 orderable: true,
                                 searchable: false
                             },
-                            // {
-                            //     data: 'status',
-                            //     name: 'status',
-                            //     orderable: true,
-                            //     searchable: false
-                            // },
-                            // {
-                            //     data: 'action',
-                            //     name: 'action',
-                            //     orderable: false,
-                            //     searchable: false
-                            // },
                         ],
                     });
                 }
             });
-
         </script>
     @endpush
 @endsection

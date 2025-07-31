@@ -22,6 +22,8 @@ class User extends Authenticatable implements JWTSubject
         'password',
         'country',
         'city',
+        'state',
+        'zip_code',
         'address',
         'phone',
         'lat',
