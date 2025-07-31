@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Payment;
+use App\Models\Product;
 use App\Traits\apiresponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -71,32 +74,69 @@ class WebhookController extends Controller
                     ]);
 
                     if ($type === 'checkout') {
-                        $order = \App\Models\Order::create([
-                            'user_id' => $userId,
-                            'payment_id' => $payment->id,
-                            'order_number' => 'ORD-' . strtoupper(Str::random(10)),
-                            'total_amount' => $payment->amount,
-                            'currency' => 'USD',
-                            'status' => 'confirmed',
-                            'ordered_at' => now(),
+                        $order = Order::create([
+                            'user_id'         => $userId,
+                            'payment_id'      => $payment->id,
+                            'order_number'    => 'ORD-' . strtoupper(Str::random(10)),
+                            'total_amount'    => $payment->amount,
+                            'currency'        => 'USD',
+                            'status'          => 'confirmed',
+                            'ordered_at'      => now(),
+                            'product_type'    => 'sale',
+                            'tax_amount'      => $session->metadata->tax / 100 ?? 0,
+                            'shipping_amount' => $session->metadata->shipping / 100 ?? 0,
+                            'flatform_fee'    => $session->payment_intent->application_fee_amount / 100 ?? 0,
+                            'seller_amount'   => $payment->amount - ($session->payment_intent->application_fee_amount / 100 ?? 0),
+                            'notes'           => 'Standard sale order',
                         ]);
 
                         foreach ($items as $item) {
-                            $product = \App\Models\Product::find($item['product_id']);
+                            $product = Product::find($item['product_id']);
                             if (!$product) continue;
 
-                            \App\Models\OrderItem::create([
-                                'order_id' => $order->id,
+                            OrderItem::create([
+                                'order_id'   => $order->id,
                                 'product_id' => $product->id,
-                                'quantity' => $item['quantity'],
+                                'quantity'   => $item['quantity'],
                                 'unit_price' => $product->price,
-                                'subtotal' => $product->price * $item['quantity'],
+                                'subtotal'   => $product->price * $item['quantity'],
                             ]);
                         }
 
-                        Log::info("✅ Order created from checkout. Order ID: {$order->id}");
-                    } else {
-                        Log::info("✅ Direct payment completed for Payment ID: {$paymentId}");
+                        Log::info("✅ Sale order created. ID: {$order->id}");
+                    } else if ($type === 'auction') {
+                        $productBidId = $session->metadata->product_bid_id ?? null;
+                        $productBid = \App\Models\ProductBid::find($productBidId);
+                        $product = $productBid?->product;
+
+                        $order = Order::create([
+                            'user_id'         => $userId,
+                            'payment_id'      => $payment->id,
+                            'order_number'    => 'ORD-' . strtoupper(Str::random(10)),
+                            'total_amount'    => $payment->amount,
+                            'currency'        => 'USD',
+                            'status'          => 'confirmed',
+                            'ordered_at'      => now(),
+                            'product_type'    => 'auction',
+                            'tax_amount'      => $session->metadata->tax / 100 ?? 0,
+                            'shipping_amount' => $session->metadata->shipping / 100 ?? 0,
+                            'flatform_fee'    => $session->payment_intent->application_fee_amount / 100 ?? 0,
+                            'seller_amount'   => $payment->amount - ($session->payment_intent->application_fee_amount / 100 ?? 0),
+                            'notes'           => "Auction payment for Bid ID: {$productBidId}",
+                        ]);
+
+                        // Optionally store the winning product as an order item:
+                        if ($product) {
+                            OrderItem::create([
+                                'order_id'   => $order->id,
+                                'product_id' => $product->id,
+                                'quantity'   => 1,
+                                'unit_price' => $productBid->amount,
+                                'subtotal'   => $productBid->amount,
+                            ]);
+                        }
+
+                        Log::info("✅ Auction order created. ID: {$order->id}");
                     }
                 } catch (\Throwable $th) {
                     Log::error("Error handling {$type} session", ['exception' => $th]);
