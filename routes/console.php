@@ -39,8 +39,8 @@ Artisan::command('auction:close', function () {
                     $topBid->is_winner = 1;
                     $topBid->save();
 
-                    $product->status = 'inactive';
-                    $product->save();
+                    // $product->status = 'inactive';
+                    // $product->save();
                 });
 
                 Log::info("Auction closed for product ID {$product->id}, winner user ID {$topBid->user_id}, amount {$topBid->amount}");
