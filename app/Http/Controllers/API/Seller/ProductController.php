@@ -44,9 +44,17 @@ public function store(ProductRequest $request)
 {
     try {
         $product = $this->productService->createProduct($request);
+
+        // Check if the response is an error response
+        if (is_array($product) && isset($product['success']) && !$product['success']) {
+            return response()->json($product, $product['code']);
+        }
+
+        // Check if product creation failed or has errors
         if (!$product || (isset($product->errors) && $product->errors)) {
             return $this->error([], 'Product creation failed', 500);
         }
+
         return $this->success($product, 'Product created successfully');
     } catch (Exception $e) {
         return $this->error([], 'Product not created: ' . $e->getMessage(), 500);

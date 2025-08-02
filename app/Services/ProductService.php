@@ -6,6 +6,7 @@ use App\Interfaces\ProductInterface;
 use App\Models\Product;
 use App\Traits\apiresponse;
 use Illuminate\Support\Str;
+use Exception;
 
 class ProductService
 {
@@ -22,35 +23,35 @@ class ProductService
         return $this->productInterface->getProducts();
     }
 
-    public function createProduct($request)
-    {
-        // Validate and get data
-        $validated = $request->validated();
+public function createProduct($request)
+{
+    // Validate and get data
+    $validated = $request->validated();
 
-        // Check if product already exists
-        $pr = Product::where('slug', Str::slug($validated['title']))->first();
-        if ($pr) {
-            return $this->error([], 'Product already exists', 500);
-        }
-
-        // Map product data
-        $productData = $this->mapProductFormData($request);
-
-        // Prepare product properties
-        $productProp = [
-            'title' => $validated['product_prop_title'] ?? [],
-            'value' => $validated['product_prop_value'] ?? [],
-        ];
-
-        // Call repository to create product
-        $product = $this->productInterface->createProduct($productData, $productProp);
-
-        if (empty($product)) {
-            return $this->error([], 'Product creation failed', 500);
-        }
-
-        return $product;
+    // Check if product already exists
+    $pr = Product::where('slug', Str::slug($validated['title']))->first();
+    if ($pr) {
+        throw new Exception('Product already exists');
     }
+
+    // Map product data
+    $productData = $this->mapProductFormData($request);
+
+    // Prepare product properties
+    $productProp = [
+        'title' => $validated['product_prop_title'] ?? [],
+        'value' => $validated['product_prop_value'] ?? [],
+    ];
+
+    // Call repository to create product
+    $product = $this->productInterface->createProduct($productData, $productProp);
+
+    if (empty($product)) {
+        throw new Exception('Product creation failed');
+    }
+
+    return $product;
+}
 
     public function updateProduct($id, $request)
     {

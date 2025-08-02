@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Validator;
 
 class UserController extends Controller
 {
-    use apiresponse;
+use apiresponse;
 
     /**
      * Complete Profile
@@ -25,7 +25,7 @@ class UserController extends Controller
         $validation = Validator::make($request->all(), [
             'country' => ['nullable', 'string', 'max:100'],
             'city' => ['required', 'string', 'max:100'],
-            'state' => ['required', 'string', 'max:100'],
+            'state' => ['nullable', 'string', 'max:100'],
             'zip_code' => ['required', 'string', 'max:100'],
             'address' => ['nullable', 'string', 'max:100'],
             'phone' => ['nullable', 'string', 'max:15'],
