@@ -43,6 +43,7 @@ Route::controller(UserController::class)->group(function () {
     Route::get('/users/list', 'index')->name('user.list');
     Route::get('/users/{id}', 'show')->name('user.show');
     Route::get('/users/status/{id}', 'status')->name('user.status');
+    Route::delete('/users/{id}', 'destroy')->name('user.destroy');
 });
 
 Route::controller(OrderController::class)->group(function () {
@@ -135,7 +136,7 @@ Route::prefix('cms')->controller(AboutPageController::class)->as('admin.cms.')->
     // About Section three route
     Route::get('/about-page/about-three', 'aboutThreeSection')->name('about-page.about-three');
     Route::patch('/about-page/about-three', 'storeAboutThreeSection')->name('about-page.about-three.update');
-    
+
     // About Section four route
     Route::get('/about-page/about-four', 'aboutFourSection')->name('about-page.about-four');
     Route::patch('/about-page/about-four', 'storeAboutFourSection')->name('about-page.about-four.update');

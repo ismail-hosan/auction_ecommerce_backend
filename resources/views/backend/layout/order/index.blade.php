@@ -32,7 +32,6 @@
                                 <th>Order Number</th>
                                 <th>User</th>
                                 <th>Total Amount</th>
-                                <th>Status</th>
                                 <th>Shipping Address</th>
                                 <th>Ordered At</th>
                                 <th>Items Count</th>
@@ -41,7 +40,7 @@
                                 <th>Shipping Amount</th>
                                 <th>Platform Fee</th>
                                 <th>Seller Amount</th>
-                                <th>Payment Info</th>
+                                <th>Status</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
@@ -110,7 +109,6 @@
                         { data: 'order_number', name: 'order_number', orderable: true, searchable: true },
                         { data: 'user', name: 'user.name', orderable: true, searchable: true },
                         { data: 'total_amount', name: 'total_amount', orderable: true, searchable: false },
-                        { data: 'status', name: 'status', orderable: true, searchable: true },
                         { data: 'shipping_address', name: 'shipping_address', orderable: false, searchable: true },
                         { data: 'ordered_at', name: 'ordered_at', orderable: true, searchable: false },
                         { data: 'items_count', name: 'items_count', orderable: true, searchable: false },
@@ -119,7 +117,7 @@
                         { data: 'shipping_amount', name: 'shipping_amount', orderable: true, searchable: false },
                         { data: 'platform_fee', name: 'platform_fee', orderable: true, searchable: false },
                         { data: 'seller_amount', name: 'seller_amount', orderable: true, searchable: false },
-                        { data: 'payment_info', name: 'payment_info', orderable: false, searchable: false },
+                        { data: 'status', name: 'status', orderable: true, searchable: true },
                         { data: 'action', name: 'action', orderable: false, searchable: false }
                     ],
                 });

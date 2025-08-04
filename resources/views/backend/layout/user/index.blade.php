@@ -21,6 +21,7 @@
                                         <label class="form-check-label" for="select_all"></label>
                                     </div>
                                 </th>
+                                <th>Avatar</th>
                                 <th>Name</th>
                                 <th>Email</th>
                                 <th>Status</th>
@@ -41,7 +42,7 @@
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
         <script>
-            $(document).ready(function() {
+            $(document).ready(function () {
                 var searchable = [];
                 var selectable = [];
                 $.ajaxSetup({
@@ -59,15 +60,13 @@
                         processing: true,
                         responsive: true,
                         serverSide: true,
-
                         language: {
                             processing: `<div class="text-center">
-                                            <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
-                                            <span class="visually-hidden">Loading...</span>
-                                            </div>
-                                        </div>`
+                                        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                        </div>
+                                    </div>`
                         },
-
                         scroller: {
                             loadingIndicator: false
                         },
@@ -77,37 +76,42 @@
                             url: "{{ route('user.list') }}",
                             type: "get",
                         },
-
                         columns: [{
-                                data: 'bulk_check',
-                                name: 'bulk_check',
-                                orderable: false,
-                                searchable: false
-                            },
-                            {
-                                data: 'name',
-                                name: 'name',
-                                orderable: false,
-                                searchable: false
-                            },
-                            {
-                                data: 'email',
-                                name: 'email',
-                                orderable: false,
-                                searchable: false
-                            },
-                            {
-                                data: 'status',
-                                name: 'status',
-                                orderable: false,
-                                searchable: false
-                            },
-                            {
-                                data: 'action',
-                                name: 'action',
-                                orderable: false,
-                                searchable: false
-                            },
+                            data: 'bulk_check',
+                            name: 'bulk_check',
+                            orderable: false,
+                            searchable: false
+                        },
+                        {
+                            data: 'avatar',
+                            name: 'avatar',
+                            orderable: false,
+                            searchable: false
+                        },
+                        {
+                            data: 'name',
+                            name: 'name',
+                            orderable: false,
+                            searchable: false
+                        },
+                        {
+                            data: 'email',
+                            name: 'email',
+                            orderable: false,
+                            searchable: false
+                        },
+                        {
+                            data: 'status',
+                            name: 'status',
+                            orderable: false,
+                            searchable: false
+                        },
+                        {
+                            data: 'action',
+                            name: 'action',
+                            orderable: false,
+                            searchable: false
+                        },
                         ],
                     });
 
@@ -117,7 +121,7 @@
                 }
             });
 
-            function showDeleteConfirm(id, deleteUrl) {
+            function showDeleteConfirm(id) {
                 Swal.fire({
                     title: 'Are you sure?',
                     text: "You won't be able to revert this!",
@@ -128,60 +132,64 @@
                     confirmButtonText: 'Yes, delete it!',
                 }).then((result) => {
                     if (result.isConfirmed) {
-                        deleteArticle(id, deleteUrl);
+                        deleteUser(id);
+                    }
+                });
+            }
+            
+
+            function deleteUser(id) {
+                let url = '{{ route('user.destroy', ':id') }}'.replace(':id', id);
+                $.ajax({
+                    url: url,
+                    type: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    success: function (response) {
+                        console.log('Response:', response);
+                        if (response.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Deleted!',
+                                text: response.message,
+                                showConfirmButton: false,
+                                timer: 1500
+                            })
+                            $('#data-table').DataTable().ajax.reload();
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error!',
+                                text: response.message,
+                                showConfirmButton: false,
+                                timer: 1500
+                            });
+                        }
+                    },
+                    error: function (xhr) {
+                        console.log('Error:', xhr.responseText);
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error!',
+                            text: 'Error deleting user: ' + (xhr.responseJSON?.message || 'Unknown error'),
+                            showConfirmButton: false,
+                            timer: 1500
+                        });
                     }
                 });
             }
 
-            function deleteArticle(id, deleteUrl) {
-                fetch(deleteUrl, {
-                        method: 'DELETE',
-                        headers: {
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                        }
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.success) {
-                            Swal.fire(
-                                'Deleted!',
-                                'Your article has been deleted.',
-                                'success'
-                            );
-
-                            var table = $('#data-table').DataTable();
-
-                            table.row('#article-' + id).remove().draw();
-                        } else {
-                            Swal.fire(
-                                'Error!',
-                                'An error occurred while deleting the article.',
-                                'error'
-                            );
-                        }
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                        Swal.fire(
-                            'Error!',
-                            'An unexpected error occurred.',
-                            'error'
-                        );
-                    });
-            }
-
-
             // Status Change Confirm Alert
             function showStatusChangeAlert(id) {
                 event.preventDefault();
-
                 Swal.fire({
                     title: 'Are you sure?',
                     text: 'You want to update the status?',
                     icon: 'info',
                     showCancelButton: true,
                     confirmButtonText: 'Yes',
-                    cancelButtonText: 'No',
+                    cancelButtonColor: '#3085d6',
                 }).then((result) => {
                     if (result.isConfirmed) {
                         statusChange(id);
@@ -191,11 +199,11 @@
 
             // Status Change
             function statusChange(id) {
-                let url = '{{ route('user.status', ':id') }}';
+                let url = '{{ route('user.status', ':id') }}'.replace(':id', id);
                 $.ajax({
                     type: "GET",
-                    url: url.replace(':id', id),
-                    success: function(resp) {
+                    url: url,
+                    success: function (resp) {
                         if (resp.success) {
                             Swal.fire({
                                 icon: "success",
@@ -220,10 +228,10 @@
                         }
                         $('#data-table').DataTable().ajax.reload();
                     },
-                    error: function(error) {
-                        // location.reload();
+                    error: function (error) {
+                        console.log('Error:', error.responseText);
                     }
-                })
+                });
             }
         </script>
     @endpush

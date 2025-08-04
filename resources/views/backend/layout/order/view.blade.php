@@ -4,7 +4,7 @@
     <div class="app-content content">
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title">Order Details - {{ $order->order_number }}</h3>
+                <h3 class="card-title">Order Details</h3>
                 <a href="{{ route('order.list') }}" class="btn btn-primary float-end">Back to Orders</a>
             </div>
             <div class="card-body">
@@ -14,7 +14,7 @@
                         <table class="table table-bordered">
                             <tr>
                                 <th>Order Number</th>
-                                <td>{{ $order->order_number }}</td>
+                                <td class="fw-bold">{{ $order->order_number }}</td>
                             </tr>
                             <tr>
                                 <th>User</th>
@@ -28,31 +28,38 @@
                                 <th>Status</th>
                                 <td>
                                     <span class="badge {{ (function () use ($order) {
-                                            return match (strtolower($order->status ?? 'unknown')) {
-                                                'pending' => 'bg-warning text-dark',
-                                                'processing' => 'bg-info text-dark',
-                                                'shipped' => 'bg-primary',
-                                                'delivered' => 'bg-success',
-                                                'confirmed' => 'bg-success',
-                                                'cancelled' => 'bg-danger',
-                                                default => 'bg-secondary'
-                                            };
-                                        })() }}">{{ ucfirst($order->status ?? 'unknown') }}
+        return match (strtolower($order->status ?? 'unknown')) {
+            'pending' => 'bg-warning text-dark',
+            'processing' => 'bg-info text-dark',
+            'shipped' => 'bg-primary',
+            'delivered' => 'bg-success',
+            'confirmed' => 'bg-success',
+            'cancelled' => 'bg-danger',
+            default => 'bg-secondary'
+        };
+    })() }}">{{ ucfirst($order->status ?? 'unknown') }}
                                     </span>
                                 </td>
                             </tr>
                             <tr>
                                 <th>Ordered At</th>
-                                <td>{{ $order->ordered_at ? $order->ordered_at->format('Y-m-d H:i') : 'N/A' }}</td>
+                                <td>
+                                    @if ($order->ordered_at)
+                                        Date: {{ $order->ordered_at->format('d, F, Y (l)') }}<br>
+                                        Time: {{ $order->ordered_at->setTimezone('America/New_York')->format('h:i A (T)') }}
+                                    @else
+                                        N/A
+                                    @endif
+                                </td>
                             </tr>
                             <tr>
                                 <th>Shipping Address</th>
                                 <td>
                                     {{ $order->shipping_address ?
-                                    ($order->shipping_address['street'] ?? '') . ', ' .
-                                    ($order->shipping_address['city'] ?? '') . ', ' .
-                                    ($order->shipping_address['country'] ?? '') . ' ' .
-                                    ($order->shipping_address['postal_code'] ?? '') : 'N/A' }}
+        ($order->shipping_address['street'] ?? '') . ', ' .
+        ($order->shipping_address['city'] ?? '') . ', ' .
+        ($order->shipping_address['country'] ?? '') . ' ' .
+        ($order->shipping_address['postal_code'] ?? '') : 'N/A' }}
                                 </td>
                             </tr>
                             <tr>
@@ -84,9 +91,16 @@
                             <tr>
                                 <th>Status</th>
                                 <td>
-                                    {{ $order->payment ?
-                                    '<span class="badge ' . ($order->payment->status === 'succeeded' ? 'bg-success' : 'bg-warning text-dark') . '">' .
-                                    ucfirst($order->payment->status) . '</span>' : 'N/A' }}
+                                    <span class="badge {{ (function () use ($order) {
+        return match (strtolower($order->payment->status ?? 'unknown')) {
+            'pending' => 'bg-warning text-dark',
+            'completed' => 'bg-success',
+            'failed' => 'bg-danger',
+            'refunded' => 'bg-info text-dark',
+            default => 'bg-secondary'
+        };
+    })() }}">{{ ucfirst($order->payment->status ?? 'unknown') }}
+                                    </span>
                                 </td>
                             </tr>
                         </table>

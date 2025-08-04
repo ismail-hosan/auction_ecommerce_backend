@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class BookMark extends Model
 {
-    protected $table = 'book_marks'; 
+    use SoftDeletes;
+    protected $table = 'book_marks';
     protected $fillable = [
         'user_id',
         'product_id',

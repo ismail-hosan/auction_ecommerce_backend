@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ProductBid extends Model
 {
+    use SoftDeletes;
     /**
      * Get Bidder user
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo

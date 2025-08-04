@@ -36,8 +36,8 @@
                     </div>
                 @endif
 
-                <div class="row">
-                    <div class="col-md-6">
+                <div class="row p-4">
+                    <div class="col-md-12">
                         <h4>User Information</h4>
                         <table class="table table-bordered">
                             <tr>
@@ -73,7 +73,7 @@
                                 <th>Avatar</th>
                                 <td>
                                     @if($user->avatar)
-                                        <img src="{{ asset($user->avatar) }}" alt="User Avatar" class="avatar-img" style="width: 50px; height: 50px; border-radius: 50%;">
+                                        <img src="{{ isset($user->avatar) ? asset($user->avatar) : 'backend/app-assets/images/portrait/small/avatar-s-11.jpg' }}" alt="User Avatar" class="avatar-img" style="width: 50px; height: 50px; border-radius: 50%;">
                                     @else
                                         <span>N/A</span>
                                     @endif
@@ -81,28 +81,7 @@
                             </tr>
                         </table>
                     </div>
-                    <div class="col-md-6">
-                        <h4>Account Details</h4>
-                        <table class="table table-bordered">
-                            <tr>
-                                <th>Card Attributes</th>
-                                <td>{{ $user->card_attributes ? 'Yes' : 'No' }}</td>
-                            </tr>
-                            <tr>
-                                <th>Email Verified</th>
-                                <td>{{ $user->email_verified_at ? $user->email_verified_at->format('Y-m-d H:i') : 'Not Verified' }}</td>
-                            </tr>
-                            <tr>
-                                <th>Created At</th>
-                                <td>{{ $user->created_at ? $user->created_at->format('Y-m-d H:i') : 'N/A' }}</td>
-                            </tr>
-                            <tr>
-                                <th>Last Updated</th>
-                                <td>{{ $user->updated_at ? $user->updated_at->format('Y-m-d H:i') : 'N/A' }}</td>
-                            </tr>
-                        </table>
-                    </div>
-                    <div class="col-md-12 mt-4">
+                    <div class="col-md-12 mt-3">
                         <h4>Bids</h4>
                         @if(!$user->bids || $user->bids->isEmpty())
                             <p>No bids found.</p>
@@ -133,7 +112,7 @@
                             </table>
                         @endif
                     </div>
-                    <div class="col-md-12 mt-4">
+                    <div class="col-md-12 mt-3">
                         <h4>Orders</h4>
                         @if(!$user->orders || $user->orders->isEmpty())
                             <p>No orders found.</p>
