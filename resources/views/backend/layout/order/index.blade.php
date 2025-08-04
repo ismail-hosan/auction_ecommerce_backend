@@ -3,11 +3,17 @@
     <link rel="stylesheet" href="{{ asset('backend/assets/datatable/css/datatables.min.css') }}">
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
 
     <style>
         .topMinusAndRight {
             top: -12px;
             right: -8px;
+        }
+        .badge {
+            font-size: 0.85em;
+            padding: 0.5em 0.75em;
+            border-radius: 0.25rem;
         }
     </style>
 @endpush
@@ -30,6 +36,12 @@
                                 <th>Shipping Address</th>
                                 <th>Ordered At</th>
                                 <th>Items Count</th>
+                                <th>Product Type</th>
+                                <th>Tax Amount</th>
+                                <th>Shipping Amount</th>
+                                <th>Platform Fee</th>
+                                <th>Seller Amount</th>
+                                <th>Payment Info</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
@@ -86,7 +98,7 @@
                             titleAttr: 'Export to Excel',
                             className: 'btn btn-success rounded',
                             exportOptions: {
-                                columns: [0, 1, 2, 3, 4, 5, 6]
+                                columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
                             }
                         }
                     ],
@@ -95,54 +107,20 @@
                         type: "get",
                     },
                     columns: [
-                        {
-                            data: 'order_number',
-                            name: 'order_number',
-                            orderable: true,
-                            searchable: true
-                        },
-                        {
-                            data: 'user',
-                            name: 'user.name',
-                            orderable: true,
-                            searchable: true
-                        },
-                        {
-                            data: 'total_amount',
-                            name: 'total_amount',
-                            orderable: true,
-                            searchable: false
-                        },
-                        {
-                            data: 'status',
-                            name: 'status',
-                            orderable: true,
-                            searchable: true
-                        },
-                        {
-                            data: 'shipping_address',
-                            name: 'shipping_address',
-                            orderable: false,
-                            searchable: true
-                        },
-                        {
-                            data: 'ordered_at',
-                            name: 'ordered_at',
-                            orderable: true,
-                            searchable: false
-                        },
-                        {
-                            data: 'items_count',
-                            name: 'items_count',
-                            orderable: true,
-                            searchable: false
-                        },
-                        {
-                            data: 'action',
-                            name: 'action',
-                            orderable: false,
-                            searchable: false
-                        }
+                        { data: 'order_number', name: 'order_number', orderable: true, searchable: true },
+                        { data: 'user', name: 'user.name', orderable: true, searchable: true },
+                        { data: 'total_amount', name: 'total_amount', orderable: true, searchable: false },
+                        { data: 'status', name: 'status', orderable: true, searchable: true },
+                        { data: 'shipping_address', name: 'shipping_address', orderable: false, searchable: true },
+                        { data: 'ordered_at', name: 'ordered_at', orderable: true, searchable: false },
+                        { data: 'items_count', name: 'items_count', orderable: true, searchable: false },
+                        { data: 'product_type', name: 'product_type', orderable: true, searchable: true },
+                        { data: 'tax_amount', name: 'tax_amount', orderable: true, searchable: false },
+                        { data: 'shipping_amount', name: 'shipping_amount', orderable: true, searchable: false },
+                        { data: 'platform_fee', name: 'platform_fee', orderable: true, searchable: false },
+                        { data: 'seller_amount', name: 'seller_amount', orderable: true, searchable: false },
+                        { data: 'payment_info', name: 'payment_info', orderable: false, searchable: false },
+                        { data: 'action', name: 'action', orderable: false, searchable: false }
                     ],
                 });
             }

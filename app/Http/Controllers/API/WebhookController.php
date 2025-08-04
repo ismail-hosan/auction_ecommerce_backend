@@ -96,7 +96,7 @@ class WebhookController extends Controller
                             'product_type'    => 'sale',
                             'tax_amount'      => $tax,
                             'shipping_amount' => $shipping,
-                            'flatform_fee'    => $platformFee,
+                            'platform_fee'    => $platformFee,
                             'seller_amount'   => $sellerAmount,
                             'notes'           => 'Standard sale order',
                         ]);
@@ -131,7 +131,7 @@ class WebhookController extends Controller
                             'product_type'    => 'auction',
                             'tax_amount'      => $tax,
                             'shipping_amount' => $shipping,
-                            'flatform_fee'    => $platformFee,
+                            'platform_fee'    => $platformFee,
                             'seller_amount'   => $sellerAmount,
                             'notes'           => "Auction payment for Bid ID: {$productBidId}",
                         ]);
