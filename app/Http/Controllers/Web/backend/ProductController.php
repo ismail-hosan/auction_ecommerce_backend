@@ -17,7 +17,7 @@ use Yajra\DataTables\Facades\DataTables;
 
 class ProductController extends Controller
 {
-        use apiresponse;
+    use apiresponse;
     /**
      * Display a listing of the resource.
      * @return \Illuminate\Http\Response
@@ -26,7 +26,7 @@ class ProductController extends Controller
     {
         if ($request->ajax()) {
             $data = Product::with(['user', 'category', 'winner'])->latest();
-            
+
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('image', function ($data) {
@@ -40,15 +40,21 @@ class ProductController extends Controller
                     return $data->user ? $data->user->name : 'N/A';
                 })
                 ->addColumn('type', function ($data) {
-                    return ucfirst($data->type);
+                    $product_type = $data->type ? ucfirst($data->type) : 'N/A';
+                    $badgeClass = match (strtolower($product_type)) {
+                        'sale' => 'badge bg-success',
+                        'auction' => 'badge bg-primary',
+                        default => 'badge bg-secondary',
+                    };
+                    return '<span class="' . $badgeClass . '">' . $product_type . '</span>';
                 })
                 ->addColumn('shipping_cost', function ($data) {
-                    return '$'.number_format($data->price, 2);
+                    return '$' . number_format($data->price, 2);
                 })
                 ->addColumn('price', function ($data) {
-                    return $data->type === 'auction' 
-                        ? 'Start: $'.number_format($data->starting_price, 2)
-                        : '$'.number_format($data->price, 2);
+                    return $data->type === 'auction'
+                        ? 'Start: $' . number_format($data->starting_price, 2)
+                        : '$' . number_format($data->price, 2);
                 })
                 ->addColumn('auction_end', function ($data) {
                     // Fix: Convert string to Carbon instance if needed
@@ -63,7 +69,7 @@ class ProductController extends Controller
                     }
                     return 'N/A';
                 })
-                ->rawColumns(['bulk_check', 'image', 'status', 'action'])
+                ->rawColumns(['bulk_check', 'image', 'status', 'type', 'action'])
                 ->make(true);
         }
 

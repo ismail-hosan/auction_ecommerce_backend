@@ -37,7 +37,7 @@ class UserController extends Controller
 
                 })
                 ->addColumn('action', function ($data) {
-                    $viewRoute = route('show.user', ['id' => $data->id]);
+                    $viewRoute = route('user.show', ['id' => $data->id]);
                     return '<div>
                          <a class="btn btn-sm btn-primary" href="' . $viewRoute . '">
                              <i class="fa-solid fa-eye"></i>

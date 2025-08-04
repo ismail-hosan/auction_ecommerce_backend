@@ -121,10 +121,15 @@ class User extends Authenticatable implements JWTSubject
             ->get();
     }
 
-    public function bids()
-    {
-        return $this->hasMany(ProductBid::class);
-    }
+public function orders(): HasMany
+{
+    return $this->hasMany(Order::class);
+}
+
+public function bids(): HasMany
+{
+    return $this->hasMany(ProductBid::class);
+}
 
     public function suspiciousActivities()
     {

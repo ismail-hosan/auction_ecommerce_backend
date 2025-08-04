@@ -23,14 +23,17 @@ class Order extends Model
         'product_type',
         'tax_amount',
         'shipping_amount',
-        'flatform_fee',
+        'platform_fee',
         'seller_amount'
     ];
 
-    // Add casts for JSON fields
     protected $casts = [
-        'shipping_address' => 'array', // Automatically handles JSON encoding/decoding
+        'shipping_address' => 'array',
         'total_amount' => 'decimal:2',
+        'tax_amount' => 'decimal:2',
+        'shipping_amount' => 'decimal:2',
+        'platform_fee' => 'decimal:2',
+        'seller_amount' => 'decimal:2',
         'ordered_at' => 'datetime',
     ];
 
@@ -53,4 +56,6 @@ class Order extends Model
     {
         return $this->hasMany(OrderItem::class);
     }
+
+
 }

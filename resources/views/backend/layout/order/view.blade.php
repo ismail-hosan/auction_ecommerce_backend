@@ -26,7 +26,20 @@
                             </tr>
                             <tr>
                                 <th>Status</th>
-                                <td>{{ ucfirst($order->status) }}</td>
+                                <td>
+                                    <span class="badge {{ (function () use ($order) {
+                                            return match (strtolower($order->status ?? 'unknown')) {
+                                                'pending' => 'bg-warning text-dark',
+                                                'processing' => 'bg-info text-dark',
+                                                'shipped' => 'bg-primary',
+                                                'delivered' => 'bg-success',
+                                                'confirmed' => 'bg-success',
+                                                'cancelled' => 'bg-danger',
+                                                default => 'bg-secondary'
+                                            };
+                                        })() }}">{{ ucfirst($order->status ?? 'unknown') }}
+                                    </span>
+                                </td>
                             </tr>
                             <tr>
                                 <th>Ordered At</th>
@@ -35,11 +48,11 @@
                             <tr>
                                 <th>Shipping Address</th>
                                 <td>
-                                    {{ $order->shipping_address ? 
-                                        ($order->shipping_address['street'] ?? '') . ', ' .
-                                        ($order->shipping_address['city'] ?? '') . ', ' .
-                                        ($order->shipping_address['country'] ?? '') . ' ' .
-                                        ($order->shipping_address['postal_code'] ?? '') : 'N/A' }}
+                                    {{ $order->shipping_address ?
+                                    ($order->shipping_address['street'] ?? '') . ', ' .
+                                    ($order->shipping_address['city'] ?? '') . ', ' .
+                                    ($order->shipping_address['country'] ?? '') . ' ' .
+                                    ($order->shipping_address['postal_code'] ?? '') : 'N/A' }}
                                 </td>
                             </tr>
                             <tr>
@@ -49,6 +62,36 @@
                         </table>
                     </div>
                     <div class="col-md-6">
+                        <h4>Payment Information</h4>
+                        <table class="table table-bordered">
+                            <tr>
+                                <th>Payer</th>
+                                <td>{{ $order->payment && $order->payment->user ? $order->payment->user->name : 'N/A' }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Amount</th>
+                                <td>{{ $order->payment ? '$' . number_format($order->payment->amount, 2) : 'N/A' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Payment Method</th>
+                                <td>{{ $order->payment ? ucfirst($order->payment->payment_method) : 'N/A' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Transaction ID</th>
+                                <td>{{ $order->payment ? $order->payment->transaction_id : 'N/A' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Status</th>
+                                <td>
+                                    {{ $order->payment ?
+                                    '<span class="badge ' . ($order->payment->status === 'succeeded' ? 'bg-success' : 'bg-warning text-dark') . '">' .
+                                    ucfirst($order->payment->status) . '</span>' : 'N/A' }}
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-12 mt-4">
                         <h4>Order Items</h4>
                         <table class="table table-bordered">
                             <thead>
@@ -69,7 +112,7 @@
                                         <td>${{ number_format($item->subtotal, 2) }}</td>
                                         <td>
                                             @if($item->productBid)
-                                                Bid by {{ $item->productBid->user ? $item->productBid->user->name : 'N/A' }}: 
+                                                Bid by {{ $item->productBid->user ? $item->productBid->user->name : 'N/A' }}:
                                                 ${{ number_format($item->productBid->amount, 2) }}
                                                 @if($item->productBid->is_winner)
                                                     <span class="badge bg-success">Winner</span>

@@ -41,8 +41,8 @@ Route::controller(ProfileSettingController::class)->group(function () {
 
 Route::controller(UserController::class)->group(function () {
     Route::get('/users/list', 'index')->name('user.list');
-    Route::get('/view/users/{id}', 'show')->name('show.user');
-    Route::get('/status/users/{id}', 'status')->name('user.status');
+    Route::get('/users/{id}', 'show')->name('user.show');
+    Route::get('/users/status/{id}', 'status')->name('user.status');
 });
 
 Route::controller(OrderController::class)->group(function () {

@@ -18,14 +18,17 @@ use Yajra\DataTables\Facades\DataTables;
 class OrderController extends Controller
 {
     use apiresponse;
+
     /**
-     * Display a listing of the resource.
+     * Display a listing of orders with DataTable support.
+     *
+     * @param Request $request
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $data = Order::with(['user', 'cart', 'orderItems.product'])->latest();
+            $data = Order::with(['user', 'cart', 'orderItems.product', 'payment'])->latest();
 
             return DataTables::of($data)
                 ->addIndexColumn()
@@ -39,15 +42,26 @@ class OrderController extends Controller
                     return '$' . number_format($data->total_amount, 2);
                 })
                 ->addColumn('status', function ($data) {
-                    return ucfirst($data->status);
+                    $status = ucfirst($data->status ?? 'unknown');
+                    $badgeClass = match (strtolower($status)) {
+                        'pending' => 'badge bg-warning text-dark',
+                        'processing' => 'badge bg-info text-dark',
+                        'shipped' => 'badge bg-primary',
+                        'delivered' => 'badge bg-success',
+                        'confirmed' => 'badge bg-success',
+                        'cancelled' => 'badge bg-danger',
+                        default => 'badge bg-secondary',
+                    };
+                    return '<span class="' . $badgeClass . '">' . $status . '</span>';
                 })
                 ->addColumn('shipping_address', function ($data) {
                     $address = $data->shipping_address;
-                    return $address ?
-                        ($address['street'] ?? '') . ', ' .
-                        ($address['city'] ?? '') . ', ' .
-                        ($address['country'] ?? '') . ' ' .
-                        ($address['postal_code'] ?? '') : 'N/A';
+                    return $address
+                        ? ($address['street'] ?? '') . ', ' .
+                          ($address['city'] ?? '') . ', ' .
+                          ($address['country'] ?? '') . ' ' .
+                          ($address['postal_code'] ?? '')
+                        : 'N/A';
                 })
                 ->addColumn('ordered_at', function ($data) {
                     return $data->ordered_at ? $data->ordered_at->format('Y-m-d H:i') : 'N/A';
@@ -55,10 +69,36 @@ class OrderController extends Controller
                 ->addColumn('items_count', function ($data) {
                     return $data->orderItems->count();
                 })
+                ->addColumn('product_type', function ($data) {
+                    $productType = $data->product_type ? ucfirst($data->product_type) : 'N/A';
+                    $badgeClass = match (strtolower($productType)) {
+                        'sale' => 'badge bg-success',
+                        'auction' => 'badge bg-primary',
+                        default => 'badge bg-secondary',
+                    };
+                    return '<span class="' . $badgeClass . '">' . $productType . '</span>';
+                })
+                ->addColumn('tax_amount', function ($data) {
+                    return $data->tax_amount ? '$' . number_format($data->tax_amount, 2) : 'N/A';
+                })
+                ->addColumn('shipping_amount', function ($data) {
+                    return $data->shipping_amount ? '$' . number_format($data->shipping_amount, 2) : 'N/A';
+                })
+                ->addColumn('platform_fee', function ($data) {
+                    return $data->platform_fee ? '$' . number_format($data->platform_fee, 2) : 'N/A';
+                })
+                ->addColumn('seller_amount', function ($data) {
+                    return $data->seller_amount ? '$' . number_format($data->seller_amount, 2) : 'N/A';
+                })
+                ->addColumn('payment_info', function ($data) {
+                    return $data->payment
+                        ? ($data->payment->user ? $data->payment->user->name : 'N/A') . ' (' . ucfirst($data->payment->status) . ')'
+                        : 'N/A';
+                })
                 ->addColumn('action', function ($data) {
                     return '<a href="' . route('order.view', $data->id) . '" class="btn btn-sm btn-primary" title="View Order"><i class="fas fa-eye"></i></a>';
                 })
-                ->rawColumns(['status', 'action'])
+                ->rawColumns(['status', 'product_type', 'action', 'payment_info'])
                 ->make(true);
         }
 
@@ -66,14 +106,19 @@ class OrderController extends Controller
     }
 
     /**
-     * Display the specified order.
+     * Display the specified order with payment details.
+     *
      * @param int $id
      * @return \Illuminate\Http\Response
      */
     public function view($id)
     {
-        $order = Order::with(['user', 'cart', 'orderItems.product', 'orderItems.productBid'])->findOrFail($id);
-        return view('backend.layout.order.view', compact('order'));
+        try {
+            $order = Order::with(['user', 'cart', 'orderItems.product', 'orderItems.productBid', 'payment.user'])
+                ->findOrFail($id);
+            return view('backend.layout.order.view', compact('order'));
+        } catch (Exception $e) {
+            return redirect()->route('order.list')->with('error', 'Order not found.');
+        }
     }
-
 }
