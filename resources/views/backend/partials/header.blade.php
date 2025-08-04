@@ -24,8 +24,7 @@
                         <div class="bookmark-input-icon">
                             <i data-feather="search"></i>
                         </div>
-                        <input class="form-control input" type="text" placeholder="Bookmark" tabindex="0"
-                            data-search="search">
+                        <input class="form-control input" type="text" placeholder="Bookmark" tabindex="0" data-search="search">
                         <ul class="search-list search-list-bookmark"></ul>
                     </div>
                 </li>
@@ -45,8 +44,7 @@
                     <div class="search-input-icon">
                         <i data-feather="search"></i>
                     </div>
-                    <input class="form-control input" type="text" placeholder="Explore..." tabindex="-1"
-                        data-search="search">
+                    <input class="form-control input" type="text" placeholder="Explore..." tabindex="-1" data-search="search">
                     <div class="search-input-close">
                         <i data-feather="x"></i>
                     </div>
@@ -74,8 +72,7 @@
                             <div class="media d-flex align-items-start">
                                 <div class="media-left">
                                     <div class="avatar">
-                                        <img src="{{ asset('backend/app-assets/images/portrait/small/avatar-s-15.jpg') }}"
-                                            alt="avatar" width="32" height="32">
+                                        <img src="{{ asset('backend/app-assets/images/portrait/small/avatar-s-15.jpg') }}" alt="avatar" width="32" height="32">
                                     </div>
                                 </div>
                                 <div class="media-body">
@@ -95,8 +92,7 @@
                             <div class="media d-flex align-items-start">
                                 <div class="media-left">
                                     <div class="avatar">
-                                        <img src="{{ asset('backend/app-assets/images/portrait/small/avatar-s-3.jpg') }}"
-                                            alt="avatar" width="32" height="32">
+                                        <img src="{{ asset('backend/app-assets/images/portrait/small/avatar-s-3.jpg') }}" alt="avatar" width="32" height="32">
                                     </div>
                                 </div>
                                 <div class="media-body">
@@ -214,8 +210,7 @@
                 </ul>
             </li>
             <li class="nav-item dropdown dropdown-user">
-                <a class="nav-link dropdown-toggle dropdown-user-link" id="dropdown-user" href="javascript:void(0);"
-                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <a class="nav-link dropdown-toggle dropdown-user-link" id="dropdown-user" href="javascript:void(0);" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                     <div class="user-nav d-sm-flex d-none">
                         <span class="user-name font-weight-bolder">
                             {{ auth()->user()->name }}
@@ -225,9 +220,7 @@
                         </span>
                     </div>
                     <span class="avatar">
-                        <img class="round"
-                            src="{{ isset(auth()->user()->avatar) ? asset(auth()->user()->avatar) : 'backend/app-assets/images/portrait/small/avatar-s-11.jpg' }}"
-                            alt="avatar" height="40" width="40" style="object-fit: cover">
+                        <img class="round" src="{{ isset(auth()->user()->avatar) ? asset(auth()->user()->avatar) : '/backend/app-assets/images/portrait/small/profile-avatar.png' }}" alt="avatar" height="40" width="40" style="bac">
                         <span class="avatar-status-online"></span>
                     </span>
                 </a>
@@ -245,8 +238,7 @@
                         @csrf
                     </form>
 
-                    <a class="dropdown-item" href="#"
-                        onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                    <a class="dropdown-item" href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                         <i class="mr-50" data-feather="power"></i>
                         Logout
                     </a>
@@ -352,8 +344,7 @@
         <a class="d-flex align-items-center justify-content-between py-50 w-100" href="app-user-view.html">
             <div class="d-flex align-items-center">
                 <div class="avatar mr-75">
-                    <img src="{{ asset('backend/app-assets/images/portrait/small/avatar-s-8.jpg') }}" alt="png"
-                        height="32">
+                    <img src="{{ asset('backend/app-assets/images/portrait/small/avatar-s-8.jpg') }}" alt="png" height="32">
                 </div>
                 <div class="search-data">
                     <p class="search-data-title mb-0">
@@ -370,8 +361,7 @@
         <a class="d-flex align-items-center justify-content-between py-50 w-100" href="app-user-view.html">
             <div class="d-flex align-items-center">
                 <div class="avatar mr-75">
-                    <img src="{{ asset('backend/app-assets/images/portrait/small/avatar-s-1.jpg') }}" alt="png"
-                        height="32">
+                    <img src="{{ asset('backend/app-assets/images/portrait/small/avatar-s-1.jpg') }}" alt="png" height="32">
                 </div>
                 <div class="search-data">
                     <p class="search-data-title mb-0">
@@ -388,8 +378,7 @@
         <a class="d-flex align-items-center justify-content-between py-50 w-100" href="app-user-view.html">
             <div class="d-flex align-items-center">
                 <div class="avatar mr-75">
-                    <img src="{{ asset('backend/app-assets/images/portrait/small/avatar-s-14.jpg') }}" alt="png"
-                        height="32">
+                    <img src="{{ asset('backend/app-assets/images/portrait/small/avatar-s-14.jpg') }}" alt="png" height="32">
                 </div>
                 <div class="search-data">
                     <p class="search-data-title mb-0">
@@ -406,8 +395,7 @@
         <a class="d-flex align-items-center justify-content-between py-50 w-100" href="app-user-view.html">
             <div class="d-flex align-items-center">
                 <div class="avatar mr-75">
-                    <img src="{{ asset('backend/app-assets/images/portrait/small/avatar-s-6.jpg') }}" alt="png"
-                        height="32">
+                    <img src="{{ asset('backend/app-assets/images/portrait/small/avatar-s-6.jpg') }}" alt="png" height="32">
                 </div>
                 <div class="search-data">
                     <p class="search-data-title mb-0">

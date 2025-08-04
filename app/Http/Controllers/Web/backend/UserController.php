@@ -36,7 +36,7 @@ class UserController extends Controller
                 })
                 ->addColumn('avatar', function ($data) {
                     $avatar = $data->avatar;
-                    return '<img src="' . asset($avatar ?? 'backend/app-assets/images/elements/homepod.png') . '" class="img-fluid" width="50" height="50">';
+                    return '<img src="' . asset($avatar ?? 'backend/app-assets/images/portrait/small/profile-avatar.png') . '" class="img-fluid" width="50" height="50">';
                 })
                 ->addColumn('action', function ($data) {
                     $viewRoute = route('user.show', ['id' => $data->id]);

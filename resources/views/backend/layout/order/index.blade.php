@@ -33,7 +33,7 @@
                                 <th>User</th>
                                 <th>Total Amount</th>
                                 <th>Shipping Address</th>
-                                <th>Ordered At</th>
+                                <th>Ordered Date & Time</th>
                                 <th>Items Count</th>
                                 <th>Product Type</th>
                                 <th>Tax Amount</th>
