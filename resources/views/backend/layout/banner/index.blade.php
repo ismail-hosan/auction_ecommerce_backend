@@ -34,9 +34,9 @@
                                         <label class="form-check-label" for="select_all"></label>
                                     </div>
                                 </th>
+                                <th>Image</th>
                                 <th>Title</th>
                                 <th>Sub Title</th>
-                                <th>Image</th>
                                 <th>Slug</th>
                                 <th>Button Text</th>
                                 <th>Status</th>
@@ -102,6 +102,12 @@
                             searchable: false
                         },
                         {
+                            data: 'image',
+                            name: 'image',
+                            orderable: false,
+                            searchable: false
+                        },
+                        {
                             data: 'title',
                             name: 'title',
                             orderable: true,
@@ -112,12 +118,6 @@
                             name: 'sub_title',
                             orderable: false,
                             searchable: true
-                        },
-                        {
-                            data: 'image',
-                            name: 'image',
-                            orderable: false,
-                            searchable: false
                         },
                         {
                             data: 'slug',

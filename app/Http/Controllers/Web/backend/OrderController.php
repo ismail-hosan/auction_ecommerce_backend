@@ -36,35 +36,27 @@ class OrderController extends Controller
                     return $data->user ? $data->user->name : 'N/A';
                 })
                 ->addColumn('order_number', function ($data) {
-                    return $data->order_number;
+                    return '<strong><i class="text-primary">' . $data->order_number . '</i></strong>';
                 })
                 ->addColumn('total_amount', function ($data) {
                     return '$' . number_format($data->total_amount, 2);
-                })
-                ->addColumn('status', function ($data) {
-                    $status = ucfirst($data->status ?? 'unknown');
-                    $badgeClass = match (strtolower($status)) {
-                        'pending' => 'badge bg-warning text-dark',
-                        'processing' => 'badge bg-info text-dark',
-                        'shipped' => 'badge bg-primary',
-                        'delivered' => 'badge bg-success',
-                        'confirmed' => 'badge bg-success',
-                        'cancelled' => 'badge bg-danger',
-                        default => 'badge bg-secondary',
-                    };
-                    return '<span class="' . $badgeClass . '">' . $status . '</span>';
                 })
                 ->addColumn('shipping_address', function ($data) {
                     $address = $data->shipping_address;
                     return $address
                         ? ($address['street'] ?? '') . ', ' .
-                          ($address['city'] ?? '') . ', ' .
-                          ($address['country'] ?? '') . ' ' .
-                          ($address['postal_code'] ?? '')
+                        ($address['city'] ?? '') . ', ' .
+                        ($address['country'] ?? '') . ' ' .
+                        ($address['postal_code'] ?? '')
                         : 'N/A';
                 })
                 ->addColumn('ordered_at', function ($data) {
-                    return $data->ordered_at ? $data->ordered_at->format('Y-m-d H:i') : 'N/A';
+                    if ($data->ordered_at) {
+                        $date = $data->ordered_at->setTimezone('America/New_York');
+                        return 'Date: ' . $date->format('d, F, Y (l)') . '<br>' .
+                            'Time: ' . $date->format('h:i A') . ' (America/New_York)';
+                    }
+                    return 'N/A';
                 })
                 ->addColumn('items_count', function ($data) {
                     return $data->orderItems->count();
@@ -90,15 +82,23 @@ class OrderController extends Controller
                 ->addColumn('seller_amount', function ($data) {
                     return $data->seller_amount ? '$' . number_format($data->seller_amount, 2) : 'N/A';
                 })
-                ->addColumn('payment_info', function ($data) {
-                    return $data->payment
-                        ? ($data->payment->user ? $data->payment->user->name : 'N/A') . ' (' . ucfirst($data->payment->status) . ')'
-                        : 'N/A';
+                ->addColumn('status', function ($data) {
+                    $status = ucfirst($data->status ?? 'unknown');
+                    $badgeClass = match (strtolower($status)) {
+                        'pending' => 'badge bg-warning text-dark',
+                        'processing' => 'badge bg-info text-dark',
+                        'shipped' => 'badge bg-primary',
+                        'delivered' => 'badge bg-success',
+                        'confirmed' => 'badge bg-success',
+                        'cancelled' => 'badge bg-danger',
+                        default => 'badge bg-secondary',
+                    };
+                    return '<span class="' . $badgeClass . '">' . $status . '</span>';
                 })
                 ->addColumn('action', function ($data) {
                     return '<a href="' . route('order.view', $data->id) . '" class="btn btn-sm btn-primary" title="View Order"><i class="fas fa-eye"></i></a>';
                 })
-                ->rawColumns(['status', 'product_type', 'action', 'payment_info'])
+                ->rawColumns(['status', 'product_type', 'action', 'order_number', 'ordered_at'])
                 ->make(true);
         }
 

@@ -8,6 +8,7 @@ use Illuminate\Notifications\Notifiable;
 use Namu\WireChat\Traits\Chatable;
 use Spatie\Permission\Traits\HasRoles;
 use Tymon\JWTAuth\Contracts\JWTSubject;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class User extends Authenticatable implements JWTSubject
 {
@@ -15,6 +16,7 @@ class User extends Authenticatable implements JWTSubject
     use Notifiable;
     use HasRoles;
     use HasFactory, Notifiable;
+    use SoftDeletes;
 
     protected $fillable = [
         'name',
@@ -121,15 +123,15 @@ class User extends Authenticatable implements JWTSubject
             ->get();
     }
 
-public function orders(): HasMany
-{
-    return $this->hasMany(Order::class);
-}
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
 
-public function bids(): HasMany
-{
-    return $this->hasMany(ProductBid::class);
-}
+    public function bids(): HasMany
+    {
+        return $this->hasMany(ProductBid::class);
+    }
 
     public function suspiciousActivities()
     {

@@ -30,11 +30,13 @@ class UserController extends Controller
                     return '<div class="form-check form-switch mb-2">
                                 <input class="form-check-input" onclick="showStatusChangeAlert(' . $data->id . ')" type="checkbox" ' . ($status == 'active' ? 'checked' : '') . '>
                             </div>';
-
                 })
                 ->addColumn('bulk_check', function ($data) {
                     return Helper::tableCheckbox($data->id);
-
+                })
+                ->addColumn('avatar', function ($data) {
+                    $avatar = $data->avatar;
+                    return '<img src="' . asset($avatar ?? 'backend/app-assets/images/elements/homepod.png') . '" class="img-fluid" width="50" height="50">';
                 })
                 ->addColumn('action', function ($data) {
                     $viewRoute = route('user.show', ['id' => $data->id]);
@@ -42,12 +44,12 @@ class UserController extends Controller
                          <a class="btn btn-sm btn-primary" href="' . $viewRoute . '">
                              <i class="fa-solid fa-eye"></i>
                          </a>
-                         <button type="button" onclick="statusUpdate(' . $data->id . ')" class="btn btn-sm btn-danger">
-                             <i class="fa-regular fa-circle-xmark"></i>
+                         <button type="button" onclick="showDeleteConfirm(' . $data->id . ')" class="btn btn-sm btn-danger">
+                             <i class="fa-solid fa-trash"></i>
                          </button>
                      </div>';
                 })
-                ->rawColumns(['bulk_check', 'status', 'action'])
+                ->rawColumns(['bulk_check', 'status', 'avatar', 'action'])
                 ->make(true);
         }
 
@@ -88,4 +90,28 @@ class UserController extends Controller
             ]);
         }
     }
+
+    /**
+     * Delete the specified user and their related data.
+     *
+     * @param int $id
+     * @return JsonResponse
+     */
+    public function destroy(int $id): JsonResponse
+    {
+        try {
+            $this->userServiceObj->delete($id);
+            return response()->json([
+                'success' => true,
+                'message' => 'User deleted successfully.',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to delete user: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+
 }

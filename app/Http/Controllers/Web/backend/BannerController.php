@@ -26,16 +26,17 @@ class BannerController extends Controller
             $data = Banner::with('category')->latest();
             return DataTables::of($data)
                 ->addIndexColumn()
+                ->addColumn('image', function ($data) {
+                    $image = $data->image;
+                    return '<img src="' . asset($image ?? 'backend/app-assets/images/elements/homepod.png') . '" class="img-fluid" width="50" height="50">';
+                })
                 ->addColumn('title', function ($data) {
                     return $data->title;
                 })
                 ->addColumn('sub_title', function ($data) {
                     return $data->sub_title;
                 })
-                ->addColumn('image', function ($data) {
-                    $image = $data->image;
-                    return '<img src="' . asset($image ?? 'backend/app-assets/images/elements/homepod.png') . '" class="img-fluid" width="50" height="50">';
-                })
+                
                 ->addColumn('slug', function ($data) {
                     return $data->slug;
                 })
@@ -87,7 +88,7 @@ class BannerController extends Controller
     public function store(Request $request)
     {
 
-        
+
         $request->validate([
             'title' => ['required', 'string', 'max:190', 'unique:banners,title'],
             'sub_title' => ['required', 'string'],
