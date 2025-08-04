@@ -57,12 +57,13 @@ class ProductController extends Controller
                         : '$' . number_format($data->price, 2);
                 })
                 ->addColumn('auction_end', function ($data) {
-                    // Fix: Convert string to Carbon instance if needed
-                    $endDate = $data->auction_end_at;
-                    if ($data->type === 'auction' && $endDate) {
+                    if ($data->type === 'auction' && $data->auction_end_at) {
                         try {
-                            $date = is_string($endDate) ? \Carbon\Carbon::parse($endDate) : $endDate;
-                            return $date->format('Y-m-d H:i');
+                            $date = is_string($data->auction_end_at)
+                                ? \Carbon\Carbon::parse($data->auction_end_at)
+                                : $data->auction_end_at;
+                            $date = $date->setTimezone('America/New_York');
+                            return $date->format('d, F, Y h:i A'); // No <br>, just space
                         } catch (\Exception $e) {
                             return 'Invalid Date';
                         }

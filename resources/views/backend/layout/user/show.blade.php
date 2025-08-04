@@ -8,6 +8,7 @@
             padding: 0.5em 0.75em;
             border-radius: 0.25rem;
         }
+
         .avatar-img {
             object-fit: cover;
             border: 2px solid #ddd;
@@ -41,6 +42,21 @@
                         <h4>User Information</h4>
                         <table class="table table-bordered">
                             <tr>
+                                <th>Avatar</th>
+                                <td>
+                                    @if($user->avatar)
+                                        <img src="{{ isset($user->avatar) ? asset($user->avatar) : 'backend/app-assets/images/portrait/small/profile-avatar.png' }}"
+                                            alt="User Avatar" class="avatar-img"
+                                            style="width: 50px; height: 50px; border-radius: 50%;">
+                                    @else
+                                        <img src=" {{ asset('backend/app-assets/images/portrait/small/profile-avatar.png') }}"
+                                            alt="User Avatar" class="avatar-img"
+                                            style="width: 50px; height: 50px; border-radius: 50%;">
+
+                                    @endif
+                                </td>
+                            </tr>
+                            <tr>
                                 <th>Name</th>
                                 <td>{{ $user->name ?? 'N/A' }}</td>
                             </tr>
@@ -49,34 +65,25 @@
                                 <td>{{ $user->email ?? 'N/A' }}</td>
                             </tr>
                             <tr>
-                                <th>Status</th>
-                                <td>
-                                    <span class="badge {{ $user->status === 'active' ? 'bg-success' : 'bg-warning text-dark' }}">
-                                        {{ ucfirst($user->status ?? 'inactive') }}
-                                    </span>
-                                </td>
-                            </tr>
-                            <tr>
                                 <th>Phone</th>
                                 <td>{{ $user->phone ?? 'N/A' }}</td>
                             </tr>
                             <tr>
                                 <th>Address</th>
                                 <td>
-                                    {{ $user->address ? 
-                                        ($user->address . ', ' . ($user->city ?? '') . ', ' . 
-                                        ($user->state ?? '') . ', ' . ($user->country ?? '') . ' ' . 
-                                        ($user->zip_code ?? '')) : 'N/A' }}
+                                    {{ $user->address ?
+        ($user->address . ', ' . ($user->city ?? '') . ', ' .
+            ($user->state ?? '') . ', ' . ($user->country ?? '') . ' ' .
+            ($user->zip_code ?? '')) : 'N/A' }}
                                 </td>
                             </tr>
                             <tr>
-                                <th>Avatar</th>
+                                <th>Status</th>
                                 <td>
-                                    @if($user->avatar)
-                                        <img src="{{ isset($user->avatar) ? asset($user->avatar) : 'backend/app-assets/images/portrait/small/avatar-s-11.jpg' }}" alt="User Avatar" class="avatar-img" style="width: 50px; height: 50px; border-radius: 50%;">
-                                    @else
-                                        <span>N/A</span>
-                                    @endif
+                                    <span
+                                        class="badge {{ $user->status === 'active' ? 'bg-success' : 'bg-warning text-dark' }}">
+                                        {{ ucfirst($user->status ?? 'inactive') }}
+                                    </span>
                                 </td>
                             </tr>
                         </table>
@@ -129,27 +136,27 @@
                                 </thead>
                                 <tbody>
                                     @foreach($user->orders as $order)
-                                        <tr>
-                                            <td>
-                                                <a href="{{ route('order.view', $order->id) }}">{{ $order->order_number }}</a>
-                                            </td>
-                                            <td>${{ number_format($order->total_amount, 2) }}</td>
-                                            <td>
-                                                <span class="badge {{ (function() use ($order) {
-                                                    return match (strtolower($order->status ?? 'unknown')) {
-                                                        'pending' => 'bg-warning text-dark',
-                                                        'processing' => 'bg-info text-dark',
-                                                        'shipped' => 'bg-primary',
-                                                        'delivered' => 'bg-success',
-                                                        'confirmed' => 'bg-success',
-                                                        'cancelled' => 'bg-danger',
-                                                        default => 'bg-secondary'
-                                                    };
-                                                })() }}">{{ ucfirst($order->status ?? 'unknown') }}</span>
-                                            </td>
-                                            <td>{{ $order->ordered_at ? $order->ordered_at->format('Y-m-d H:i') : 'N/A' }}</td>
-                                            <td>{{ $order->orderItems->count() }}</td>
-                                        </tr>
+                                                            <tr>
+                                                                <td>
+                                                                    <a href="{{ route('order.view', $order->id) }}">{{ $order->order_number }}</a>
+                                                                </td>
+                                                                <td>${{ number_format($order->total_amount, 2) }}</td>
+                                                                <td>
+                                                                    <span class="badge {{ (function () use ($order) {
+                                            return match (strtolower($order->status ?? 'unknown')) {
+                                                'pending' => 'bg-warning text-dark',
+                                                'processing' => 'bg-info text-dark',
+                                                'shipped' => 'bg-primary',
+                                                'delivered' => 'bg-success',
+                                                'confirmed' => 'bg-success',
+                                                'cancelled' => 'bg-danger',
+                                                default => 'bg-secondary'
+                                            };
+                                        })() }}">{{ ucfirst($order->status ?? 'unknown') }}</span>
+                                                                </td>
+                                                                <td>{{ $order->ordered_at ? $order->ordered_at->format('Y-m-d H:i') : 'N/A' }}</td>
+                                                                <td>{{ $order->orderItems->count() }}</td>
+                                                            </tr>
                                     @endforeach
                                 </tbody>
                             </table>
@@ -159,17 +166,17 @@
             </div>
         </div>
     </div>
-@push('script')
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        // Auto-dismiss alerts after 5 seconds
-        setTimeout(() => {
-            const alerts = document.querySelectorAll('.alert');
-            alerts.forEach(alert => {
-                const bsAlert = new bootstrap.Alert(alert);
-                bsAlert.close();
-            });
-        }, 5000);
-    </script>
-@endpush
+    @push('script')
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script>
+            // Auto-dismiss alerts after 5 seconds
+            setTimeout(() => {
+                const alerts = document.querySelectorAll('.alert');
+                alerts.forEach(alert => {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                });
+            }, 5000);
+        </script>
+    @endpush
 @endsection

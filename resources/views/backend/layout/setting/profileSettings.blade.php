@@ -78,7 +78,7 @@
                                     <div class="col-xl-6">
                                         <div class="d-flex align-items-center position-relative">
                                             <div class="profile-img-main">
-                                                <img src="{{ Auth::user()->avatar ? asset(Auth::user()->avatar) : asset('backend/app-assets/images/portrait/small/avatar-s-11.jpg') }}"
+                                                <img src="{{ Auth::user()->avatar ? asset(Auth::user()->avatar) : asset('backend/app-assets/images/portrait/small/profile-avatar.png') }}"
                                                     alt="{{ Auth::user()->name ?? 'User' }}'s Profile Picture"
                                                     class="img-fluid" id="profile-picture">
                                                 <div class="loading-overlay" id="loading-overlay">

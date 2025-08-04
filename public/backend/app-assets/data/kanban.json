@@ -95,8 +95,8 @@
         "due-date": "7 April",
         "attachments": "3",
         "assigned": [
-          "avatar-s-10.jpg",
-          "avatar-s-11.jpg"
+          "profile-avatar",
+          "profile-avatar"
         ],
         "members": ["Lois", "Clark"]
       }

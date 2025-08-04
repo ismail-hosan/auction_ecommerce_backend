@@ -53,8 +53,8 @@ class OrderController extends Controller
                 ->addColumn('ordered_at', function ($data) {
                     if ($data->ordered_at) {
                         $date = $data->ordered_at->setTimezone('America/New_York');
-                        return 'Date: ' . $date->format('d, F, Y (l)') . '<br>' .
-                            'Time: ' . $date->format('h:i A') . ' (America/New_York)';
+                        return '' . $date->format('d, F, Y') . '<br>' .
+                            $date->format('h:i A');
                     }
                     return 'N/A';
                 })

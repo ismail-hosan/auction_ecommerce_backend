@@ -38,7 +38,7 @@
                                 <th>Shipping Cost</th>
                                 <th>Price</th>
                                 <th>Stock</th>
-                                <th>Auction End</th>
+                                <th>Auction End Date & Time</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
