@@ -24,7 +24,9 @@ class Order extends Model
         'tax_amount',
         'shipping_amount',
         'platform_fee',
-        'seller_amount'
+        'seller_amount',
+        'company_name',
+        'tracking_number',
     ];
 
     protected $casts = [
