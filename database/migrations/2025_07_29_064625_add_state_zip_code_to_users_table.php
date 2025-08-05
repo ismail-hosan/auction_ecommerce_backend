@@ -12,7 +12,7 @@ return new class extends Migration {
     {
         Schema::table('users', function (Blueprint $table) {
             // $table->string('state')->nullable()->after('city');
-            $table->string('zip_code')->nullable()->after('state');
+            // $table->string('zip_code')->nullable()->after('state');
         });
     }
 
