@@ -8,38 +8,61 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use App\Traits\apiresponse;
 
 class OrderController extends Controller
 {
-
-    public function allOrders(Request $request)
+    use apiresponse;
+    public function index(Request $request)
     {
         if (!auth()->check()) {
             return response()->json(['error' => 'Unauthorized'], 401);
         }
 
-        // Fetch all orders with their order items and products
-        $orders = Order::with(['orderItems.product', 'user'])
-            ->get();
+        $orders = Order::where('user_id', auth()->id())
+            ->with(['orderItems.product', 'user'])
+            ->paginate(12);
 
-        return response()->json($orders, 200);
+        return $this->success($orders, 'Orders List', 200);
     }
 
-    public function index(Request $request)
+    public function buyingOrders(Request $request)
+    {
+        // Get orders where the authenticated user is the buyer
+        if (!auth()->check()) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
+
+        $orders = Order::where('user_id', auth()->id())
+            ->with(['orderItems.product', 'user'])
+            ->paginate(12);
+
+        return $this->success($orders, 'Buying Order List', 200);
+    }
+
+    public function sellingOrders(Request $request)
     {
         // Get orders where the authenticated user is the creator of the products in the order items
+        if (!auth()->check()) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
+
         $orders = Order::whereHas('orderItems.product', function ($query) {
             $query->where('user_id', auth()->id());
         })
-        ->with(['orderItems.product' => function ($query) {
-            $query->where('user_id', auth()->id());
-        }])
-        ->get();
+            ->with([
+                'orderItems.product' => function ($query) {
+                    $query->where('user_id', auth()->id());
+                },
+                'user'
+            ])
+            ->paginate(12);
 
-        return response()->json($orders, 200);
+        return $this->success($orders, 'Selling Order List', 200);
     }
 
-    
+
+
     public function store(Request $request)
     {
         // Validate request
@@ -99,6 +122,6 @@ class OrderController extends Controller
         // Deactivate cart
         $cart->update(['is_active' => false]);
 
-        return response()->json($order->load('orderItems'), 201);
+        return $this->success($order->load('orderItems'), 201);
     }
 }
