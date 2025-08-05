@@ -16,7 +16,7 @@ class OrderController extends Controller
     public function index(Request $request)
     {
         if (!auth()->check()) {
-            return $this->error([],'Unauthorized', 401);
+            return $this->error([], 'Unauthorized', 401);
         }
 
         $orders = Order::where('user_id', auth()->id())
@@ -30,7 +30,7 @@ class OrderController extends Controller
     {
         // Get orders where the authenticated user is the buyer
         if (!auth()->check()) {
-            return $this->error([],'Unauthorized', 401);
+            return $this->error([], 'Unauthorized', 401);
         }
 
         $orders = Order::where('user_id', auth()->id())
@@ -44,7 +44,7 @@ class OrderController extends Controller
     {
         // Get orders where the authenticated user is the creator of the products in the order items
         if (!auth()->check()) {
-            return $this->error([],'Unauthorized', 401);
+            return $this->error([], 'Unauthorized', 401);
         }
 
         $orders = Order::whereHas('orderItems.product', function ($query) {
@@ -83,13 +83,13 @@ class OrderController extends Controller
 
         // Check if cart has items
         if ($cart->cartItems->isEmpty()) {
-            return $this->error([],'Cart is empty', 422);
+            return $this->error([], 'Cart is empty', 422);
         }
 
         // Validate stock
         foreach ($cart->cartItems as $cartItem) {
             if ($cartItem->product->stock < $cartItem->quantity) {
-                return $this->error([],'Insufficient stock', 403);
+                return $this->error([], 'Insufficient stock', 403);
             }
         }
 
@@ -126,21 +126,21 @@ class OrderController extends Controller
     }
 
 
-    
     public function update(Request $request, Order $order)
     {
+
         if (!auth()->check()) {
-            return response()->json(['error' => 'Unauthorized'], 401);
+            return $this->error([], 'Unauthorized', 401);
         }
 
-        // Check if user is authorized to update this order (either buyer or seller)
         $isBuyer = $order->user_id === auth()->id();
         $isSeller = $order->orderItems()->whereHas('product', function ($query) {
             $query->where('user_id', auth()->id());
         })->exists();
 
+
         if (!$isBuyer && !$isSeller) {
-            return $this->error([],'Unauthorized to update this order', 403);
+            return $this->error([], 'Unauthorized to update this order', 403);
         }
 
         $request->validate([
@@ -149,13 +149,37 @@ class OrderController extends Controller
         ]);
 
         $updateData = $request->only(['company_name', 'tracking_number']);
-        
+        // If no valid fields are provided, return an error
         if (empty($updateData)) {
-            return $this->error([],'No valid fields provided for update', 422);
+            return $this->error([], 'No valid fields provided for update', 422);
+        }
+
+        // If either company_name or tracking_number is provided, set status to 'shipping'
+        if ($request->has('company_name') || $request->has('tracking_number')) {
+            $updateData['status'] = 'shipping';
         }
 
         $order->update($updateData);
-        
-        return $this->success($order->fresh(), 'Order updated successfully', 200);
+
+        return $this->success($order, 'Order updated successfully', 200);
+    }
+
+    public function confirmOrder(Request $request, Order $order)
+    {
+        if (!auth()->check()) {
+            return $this->error([], 'Unauthorized', 401);
+        }
+
+        if ($order->user_id !== auth()->id()) {
+            return $this->error([], 'Unauthorized to confirm this order', 403);
+        }
+
+        if ($order->status !== 'shipping') {
+            return $this->error([], 'Order must be in shipping status to confirm', 422);
+        }
+
+        $order->update(['status' => 'confirmed']);
+
+        return $this->success($order->fresh(), 'Order confirmed successfully', 200);
     }
 }

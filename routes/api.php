@@ -49,9 +49,11 @@ Route::group(['middleware' => ['jwt.verify']], function () {
     Route::apiResource('carts', CartController::class)->only(['index']);
     Route::post('carts/items', [CartController::class, 'addItem']);
     Route::delete('carts/items/{cartItem}', [CartController::class, 'removeItem']);
-    Route::apiResource('orders', OrderController::class)->only(['index', 'show', 'store', 'update']);
+    Route::apiResource('orders', OrderController::class)->only(['index', 'show', 'store']);
     Route::get('auth_buying_orders', [OrderController::class, 'buyingOrders']);
     Route::get('auth_selling_orders', [OrderController::class, 'sellingOrders']);
+    Route::post('orders/{order}', [OrderController::class, 'update']);
+    Route::post('orders/{order}/accept', [OrderController::class, 'confirmOrder']);
     
     Route::post('payments', [PaymentController::class, 'store']);
 });
@@ -121,7 +123,7 @@ Route::controller(HomeController::class)->group(function () {
     // Get System Settings
     Route::get('/settings', 'getSettings');
 
-        // Get States
+    // Get States
     Route::get('/states', 'states');
 
     // Get Fags
