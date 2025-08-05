@@ -11,7 +11,7 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->string('state')->nullable()->after('city');
+            // $table->string('state')->nullable()->after('city');
             $table->string('zip_code')->nullable()->after('state');
         });
     }
