@@ -50,8 +50,8 @@ Route::group(['middleware' => ['jwt.verify']], function () {
     Route::post('carts/items', [CartController::class, 'addItem']);
     Route::delete('carts/items/{cartItem}', [CartController::class, 'removeItem']);
     Route::apiResource('orders', OrderController::class)->only(['index', 'show', 'store']);
-    Route::get('my-products-orders', [OrderController::class, 'index']);
-    Route::get('all-orders', [OrderController::class, 'allOrders']);
+    Route::get('auth_buying_orders', [OrderController::class, 'buyingOrders']);
+    Route::get('auth_selling_orders', [OrderController::class, 'sellingOrders']);
     
     Route::post('payments', [PaymentController::class, 'store']);
 });

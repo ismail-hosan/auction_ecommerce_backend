@@ -10,6 +10,7 @@ use App\Traits\apiresponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
+
 class OrderController extends Controller
 {
     use apiresponse;
@@ -27,9 +28,27 @@ class OrderController extends Controller
         return $this->success($orders, 'Orders retrieved successfully', 200);
     }
 
-    public function index(Request $request)
+    public function buyingOrders(Request $request)
+    {
+        // Get orders where the authenticated user is the buyer
+        if (!auth()->check()) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
+
+        $orders = Order::where('user_id', auth()->id())
+            ->with(['orderItems.product', 'user'])
+            ->paginate(12);
+
+        return $this->success($orders, 'Buying Order List', 200);
+    }
+
+    public function sellingOrders(Request $request)
     {
         // Get orders where the authenticated user is the creator of the products in the order items
+        if (!auth()->check()) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
+
         $orders = Order::whereHas('orderItems.product', function ($query) {
             $query->where('user_id', auth()->id());
         })
