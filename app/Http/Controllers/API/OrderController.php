@@ -6,23 +6,24 @@ use App\Http\Controllers\Controller;
 use App\Models\Cart;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Traits\apiresponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class OrderController extends Controller
 {
-
+    use apiresponse;
     public function allOrders(Request $request)
     {
         if (!auth()->check()) {
-            return response()->json(['error' => 'Unauthorized'], 401);
+            return $this->error([],'Unauthorized', 401);
         }
 
         // Fetch all orders with their order items and products
         $orders = Order::with(['orderItems.product', 'user'])
             ->get();
 
-        return response()->json($orders, 200);
+        return $this->success($orders, 'Orders retrieved successfully', 200);
     }
 
     public function index(Request $request)
@@ -36,7 +37,7 @@ class OrderController extends Controller
         }])
         ->get();
 
-        return response()->json($orders, 200);
+        return $this->success($orders, 'Orders retrieved successfully', 200);
     }
 
     
@@ -98,7 +99,6 @@ class OrderController extends Controller
 
         // Deactivate cart
         $cart->update(['is_active' => false]);
-
-        return response()->json($order->load('orderItems'), 201);
+        return $this->success($order->load('orderItems'), 'Order created successfully', 201);
     }
 }
