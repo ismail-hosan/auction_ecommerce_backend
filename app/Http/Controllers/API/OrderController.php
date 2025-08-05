@@ -16,11 +16,12 @@ class OrderController extends Controller
     public function allOrders(Request $request)
     {
         if (!auth()->check()) {
-            return $this->error([],'Unauthorized', 401);
+            return $this->error([], 'Unauthorized', 401);
         }
 
         // Fetch all orders with their order items and products
         $orders = Order::with(['orderItems.product', 'user'])
+            ->latest()
             ->get();
 
         return $this->success($orders, 'Orders retrieved successfully', 200);
@@ -32,15 +33,15 @@ class OrderController extends Controller
         $orders = Order::whereHas('orderItems.product', function ($query) {
             $query->where('user_id', auth()->id());
         })
-        ->with(['orderItems.product' => function ($query) {
-            $query->where('user_id', auth()->id());
-        }])
-        ->get();
+            ->with(['orderItems.product' => function ($query) {
+                $query->where('user_id', auth()->id());
+            }])
+            ->get();
 
         return $this->success($orders, 'Orders retrieved successfully', 200);
     }
 
-    
+
     public function store(Request $request)
     {
         // Validate request
