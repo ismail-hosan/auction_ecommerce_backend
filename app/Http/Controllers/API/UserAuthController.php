@@ -27,11 +27,11 @@ class UserAuthController extends Controller
     {
         // Validate incoming request
         $validator = Validator::make($request->all(), [
-            'name'     => ['required', 'string', 'max:255', 'unique:users'],
-            'email'    => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'name' => ['required', 'string', 'max:255', 'unique:users'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'terms'    => ['required'],
-            'state'    => ['required','exists:states,slug'],
+            'terms' => ['required'],
+            'state' => ['required', 'exists:states,slug'],
         ]);
 
         if ($validator->fails()) {
@@ -67,7 +67,7 @@ class UserAuthController extends Controller
         $credentials = $request->only('email', 'password');
 
         // Attempt to log the user in
-        if (! $token = JWTAuth::attempt($credentials)) {
+        if (!$token = JWTAuth::attempt($credentials)) {
             return $this->error([], 'Invalid credentials', 401);
         }
 
@@ -93,8 +93,8 @@ class UserAuthController extends Controller
         }
 
         return $this->success([
-            'token'             => $this->respondWithToken($token),
-            'user'              => $user,
+            'token' => $this->respondWithToken($token),
+            'user' => $user,
             'account_connected' => $account_connected,
         ], 'User logged in successfully.', 200);
     }
@@ -108,16 +108,16 @@ class UserAuthController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'email' => 'required|email',
-            'name'  => 'required|string',
+            'name' => 'required|string',
         ]);
         if ($validator->fails()) {
             return $this->error([], $validator->errors()->first(), 422);
         }
         $credentials = $request->only('email');
-        $user        = User::where('email', $credentials['email'])->first();
-        if (! $user) {
+        $user = User::where('email', $credentials['email'])->first();
+        if (!$user) {
             $user = User::create([
-                'name'  => $request->name,
+                'name' => $request->name,
                 'email' => $request->email,
             ]);
         }
@@ -141,7 +141,7 @@ class UserAuthController extends Controller
             return $this->error([], $validator->errors()->first(), 422);
         }
         $user = User::where('email', $request->email)->first();
-        if (! $user) {
+        if (!$user) {
             return $this->error([], 'User not found', 404);
         }
 
@@ -158,8 +158,8 @@ class UserAuthController extends Controller
     public function resetPassword(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'email'        => 'required|email|exists:users,email',
-            'password'     => 'required|string|min:8|confirmed',
+            'email' => 'required|email|exists:users,email',
+            'password' => 'required|string|min:8|confirmed',
             'expire_token' => 'required|string',
         ]);
 
@@ -177,8 +177,8 @@ class UserAuthController extends Controller
             return $this->error([], 'OTP has expired.', 400);
         }
 
-        $user->password       = Hash::make($request->password);
-        $user->otp_token      = null;
+        $user->password = Hash::make($request->password);
+        $user->otp_token = null;
         $user->otp_created_at = null;
         $user->save();
 
@@ -195,7 +195,7 @@ class UserAuthController extends Controller
             return $this->error([], $validator->errors()->first(), 422);
         }
         $user = User::where('email', $request->email)->first();
-        if (! $user) {
+        if (!$user) {
             return $this->error([], 'User not found', 404);
         }
         $this->generateOtp($user);
@@ -211,7 +211,7 @@ class UserAuthController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'email' => 'required|email|exists:users,email',
-            'otp'   => 'required|numeric',
+            'otp' => 'required|numeric',
         ]);
 
         if ($validator->fails()) {
@@ -228,7 +228,7 @@ class UserAuthController extends Controller
                     'message' => 'Email already verified.',
                 ], 400);
             }
-            if (! Hash::check($request->otp, $user->otp)) {
+            if (!Hash::check($request->otp, $user->otp)) {
                 return response()->json([
                     'message' => 'Invalid OTP!',
                 ], 400);
@@ -239,15 +239,15 @@ class UserAuthController extends Controller
                 ], 400);
             }
             $user->email_verified_at = now();
-            $user->otp               = null;
-            $user->otp_created_at    = null;
+            $user->otp = null;
+            $user->otp_created_at = null;
             $user->save();
 
             return response()->json([
                 'message' => 'Email verified successfully. You can login now.',
             ], 200);
         } else {
-            if (! $user->otp || ! Hash::check($request->otp, $user->otp)) {
+            if (!$user->otp || !Hash::check($request->otp, $user->otp)) {
                 return response()->json([
                     'message' => 'Invalid OTP!',
                 ], 400);
@@ -259,13 +259,13 @@ class UserAuthController extends Controller
                 ], 400);
             }
 
-            $user->otp       = null;
+            $user->otp = null;
             $user->otp_token = Hash::make(rand(1000, 9999));
             $user->save();
 
             return response()->json([
-                'message'         => 'OTP verified successfully.',
-                'expire_token'    => $user->otp_token,
+                'message' => 'OTP verified successfully.',
+                'expire_token' => $user->otp_token,
                 'expire_token_at' => Carbon::parse($user->otp_created_at)->addMinutes(15),
             ], 200);
         }
@@ -276,10 +276,25 @@ class UserAuthController extends Controller
      *
      * @return \Illuminate\Http\JsonResponse
      */
+    /**
+     * Log out the user (Invalidate the token).
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function logout()
     {
-        auth()->logout();
-        return response()->json(['message' => 'Successfully logged out']);
+        try {
+            // Invalidate the current JWT token
+            JWTAuth::invalidate(JWTAuth::getToken());
+
+            // Clear the auth session
+            auth()->logout();
+
+            return $this->success([], 'Successfuly logged out', 200);
+        } catch (Exception $e) {
+            DB::rollBack();
+            return $this->error([], "Logout Failed, please try again.", 400);
+        }
     }
 
     /**
@@ -307,8 +322,8 @@ class UserAuthController extends Controller
 
             return $this->success([
                 'access_token' => $newToken,
-                'token_type'   => 'bearer',
-                'expires_in'   => auth('api')->factory()->getTTL() * 60,
+                'token_type' => 'bearer',
+                'expires_in' => auth('api')->factory()->getTTL() * 60,
             ], 'Token refreshed successfully', 200);
         } catch (Exception $e) {
             return $this->error([], $e->getMessage(), 400);
@@ -323,8 +338,8 @@ class UserAuthController extends Controller
     {
         return response()->json([
             'access_token' => $token,
-            'token_type'   => 'bearer',
-            'expires_in'   => auth('api')->factory()->getTTL() * 60,
+            'token_type' => 'bearer',
+            'expires_in' => auth('api')->factory()->getTTL() * 60,
         ]);
     }
 }
