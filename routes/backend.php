@@ -13,7 +13,7 @@ use App\Http\Controllers\Web\backend\DashboardController;
 use App\Http\Controllers\Web\backend\PremissionController;
 use App\Http\Controllers\Web\backend\SubCategoryController;
 use App\Http\Controllers\Web\backend\settings\DynamicPagesController;
-use App\Http\Controllers\Web\Backend\CMS\AboutPage\AboutPageController;
+use App\Http\Controllers\Web\backend\CMS\AboutPage\AboutPageController;
 use App\Http\Controllers\Web\backend\settings\ProfileSettingController;
 use App\Http\Controllers\Web\backend\SuspiciousController;
 use App\Http\Controllers\Web\backend\SuspiciousActivityMonitorController;
