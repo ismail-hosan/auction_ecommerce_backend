@@ -11,6 +11,35 @@ use Illuminate\Support\Str;
 
 class OrderController extends Controller
 {
+
+    public function allOrders(Request $request)
+    {
+        if (!auth()->check()) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
+
+        // Fetch all orders with their order items and products
+        $orders = Order::with(['orderItems.product', 'user'])
+            ->get();
+
+        return response()->json($orders, 200);
+    }
+
+    public function index(Request $request)
+    {
+        // Get orders where the authenticated user is the creator of the products in the order items
+        $orders = Order::whereHas('orderItems.product', function ($query) {
+            $query->where('user_id', auth()->id());
+        })
+        ->with(['orderItems.product' => function ($query) {
+            $query->where('user_id', auth()->id());
+        }])
+        ->get();
+
+        return response()->json($orders, 200);
+    }
+
+    
     public function store(Request $request)
     {
         // Validate request

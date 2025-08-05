@@ -154,9 +154,9 @@
                                             @endif
                                         </td>
                                         <td>{{ $item->product ? $item->product->title : 'N/A' }}</td>
-                                        <td>{{ $item->product ? $item->product->description : 'N/A' }}</td>
-                                        <td>{{ $item->product && $item->product->category ? $item->product->category->name : 'N/A' }}</td>
-                                        <td>{{ $item->product && $item->product->subcategory ? $item->product->subcategory->name : 'N/A' }}</td>
+                                        <td>{!! $item->product ? $item->product->description : 'N/A' !!}</td>
+                                        <td>{{ $item->product && $item->product->category ? $item->product->category->title : 'N/A' }}</td>
+                                        <td>{{ $item->product && $item->product->subcategory ? $item->product->subcategory->title : 'N/A' }}</td>
                                         <td>{{ $item->quantity }}</td>
                                         <td>${{ number_format($item->unit_price, 2) }}</td>
                                         <td>${{ number_format($item->subtotal, 2) }}</td>
