@@ -28,7 +28,7 @@ class OrderController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $data = Order::with(['user', 'cart', 'orderItems.product', 'payment'])->latest();
+            $data = Order::with(['user', 'orderItems.product', 'payment'])->latest();
 
             return DataTables::of($data)
                 ->addIndexColumn()
@@ -114,7 +114,7 @@ class OrderController extends Controller
     public function view($id)
     {
         try {
-            $order = Order::with(['user', 'cart', 'orderItems.product', 'orderItems.productBid', 'payment.user'])
+            $order = Order::with(['user', 'orderItems.product', 'orderItems.productBid', 'payment.user'])
                 ->findOrFail($id);
             return view('backend.layout.order.view', compact('order'));
         } catch (Exception $e) {

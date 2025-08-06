@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
-use App\Models\Cart;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use App\Traits\apiresponse;
@@ -13,6 +13,7 @@ use App\Traits\apiresponse;
 class OrderController extends Controller
 {
     use apiresponse;
+
     public function index(Request $request)
     {
         if (!auth()->check()) {
@@ -28,7 +29,6 @@ class OrderController extends Controller
 
     public function buyingOrders(Request $request)
     {
-        // Get orders where the authenticated user is the buyer
         if (!auth()->check()) {
             return $this->error([], 'Unauthorized', 401);
         }
@@ -42,7 +42,6 @@ class OrderController extends Controller
 
     public function sellingOrders(Request $request)
     {
-        // Get orders where the authenticated user is the creator of the products in the order items
         if (!auth()->check()) {
             return $this->error([], 'Unauthorized', 401);
         }
@@ -61,74 +60,61 @@ class OrderController extends Controller
         return $this->success($orders, 'Selling Order List', 200);
     }
 
-
-
     public function store(Request $request)
     {
         // Validate request
         $request->validate([
-            'cart_id' => 'required|exists:carts,id',
+            'product_id' => 'required|exists:products,id',
             'shipping_address' => 'required|array',
             'shipping_address.street' => 'required|string',
             'shipping_address.city' => 'required|string',
             'shipping_address.country' => 'required|string',
             'shipping_address.postal_code' => 'required|string',
+            'attributes' => 'nullable|array', // Optional attributes for the item
         ]);
 
-        // Fetch cart for the authenticated user
-        $cart = Cart::where('user_id', auth()->id())
-            ->where('id', $request->cart_id)
-            ->with('cartItems.product') // Include product for stock validation
-            ->firstOrFail();
-
-        // Check if cart has items
-        if ($cart->cartItems->isEmpty()) {
-            return $this->error([], 'Cart is empty', 422);
+        // Fetch authenticated user
+        $user = auth()->user();
+        if (!$user) {
+            return $this->error([], 'Unauthorized', 401);
         }
 
-        // Validate stock
-        foreach ($cart->cartItems as $cartItem) {
-            if ($cartItem->product->stock < $cartItem->quantity) {
-                return $this->error([], 'Insufficient stock', 403);
-            }
+        // Fetch product and validate stock
+        $product = Product::find($request->product_id);
+        if (!$product) {
+            return $this->error([], "Product ID {$request->product_id} not found", 404);
         }
+
+        // Calculate total amount
+        $totalAmount = $product->price * $request->quantity;
+        $currency = 'USD'; // Default currency, adjust as needed or fetch from config
 
         // Create order
         $order = Order::create([
-            'user_id' => auth()->id(),
-            'cart_id' => $cart->id,
+            'user_id' => $user->id,
             'order_number' => Str::uuid(),
-            'total_amount' => $cart->total_amount,
-            'currency' => $cart->currency,
+            'total_amount' => $totalAmount,
+            'currency' => $currency,
             'status' => 'pending',
-            'shipping_address' => $request->shipping_address,
+            'shipping_address' => $request->shipping_address, // Store as JSON
             'ordered_at' => now(),
         ]);
 
-        // Create order items and update stock
-        foreach ($cart->cartItems as $cartItem) {
-            OrderItem::create([
-                'order_id' => $order->id,
-                'product_id' => $cartItem->product_id,
-                'quantity' => $cartItem->quantity,
-                'unit_price' => $cartItem->unit_price,
-                'subtotal' => $cartItem->subtotal,
-                'attributes' => $cartItem->attributes,
-            ]);
-            // Update product stock
-            $cartItem->product->decrement('stock', $cartItem->quantity);
-        }
+        // Create order item and update stock
+        OrderItem::create([
+            'order_id' => $order->id,
+            'product_id' => $request->product_id,
+            'quantity' => 1,
+            'unit_price' => $product->price,
+            'subtotal' => $product->price * $request->quantity,
+            'attributes' => $request->attributes,
+        ]);
 
-        // Deactivate cart
-        $cart->update(['is_active' => false]);
-
-        return $this->success($order->load('orderItems'), 201);
+        return $this->success($order->load('orderItems'), 'Order created successfully', 201);
     }
-
 
     public function update(Request $request, Order $order)
     {
-
         if (!auth()->check()) {
             return $this->error([], 'Unauthorized', 401);
         }
@@ -137,7 +123,6 @@ class OrderController extends Controller
         $isSeller = $order->orderItems()->whereHas('product', function ($query) {
             $query->where('user_id', auth()->id());
         })->exists();
-
 
         if (!$isBuyer && !$isSeller) {
             return $this->error([], 'Unauthorized to update this order', 403);
@@ -149,12 +134,10 @@ class OrderController extends Controller
         ]);
 
         $updateData = $request->only(['company_name', 'tracking_number']);
-        // If no valid fields are provided, return an error
         if (empty($updateData)) {
             return $this->error([], 'No valid fields provided for update', 422);
         }
 
-        // If either company_name or tracking_number is provided, set status to 'shipping'
         if ($request->has('company_name') || $request->has('tracking_number')) {
             $updateData['status'] = 'shipping';
         }

@@ -12,7 +12,6 @@ class Order extends Model
     protected $fillable = [
         'user_id',
         'payment_id',
-        'cart_id',
         'order_number',
         'total_amount',
         'currency',
@@ -49,10 +48,6 @@ class Order extends Model
         return $this->belongsTo(Payment::class);
     }
 
-    public function cart()
-    {
-        return $this->belongsTo(Cart::class);
-    }
 
     public function orderItems()
     {
