@@ -164,6 +164,10 @@ class OrderController extends Controller
             return $this->error([], 'Order must be in shipping status to confirm', 422);
         }
 
+        if ($order->status === 'complited') {
+            return $this->error([], 'Order already confirmed', 422);
+        }
+
         try {
             \Stripe\Stripe::setApiKey(config('services.stripe.secret'));
 
@@ -179,7 +183,7 @@ class OrderController extends Controller
             return $this->error([], [$th->getMessage()], 500);
         }
 
-        $order->update(['status' => 'confirmed']);
+        $order->update(['status' => 'complited']);
 
         return $this->success($order->fresh(), 'Order confirmed successfully', 200);
     }
