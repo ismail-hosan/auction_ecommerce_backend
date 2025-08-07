@@ -18,7 +18,7 @@ return new class extends Migration
             $table->float('amount', 8, 2);
             $table->string('payment_method')->nullable();
             $table->string('transaction_id')->nullable();
-            $table->enum('status', ['pending', 'completed', 'failed'])->default('pending');
+            $table->enum('status', ['pending', 'completed', 'failed','captured'])->default('pending');
             $table->timestamps();
         });
     }
