@@ -7,10 +7,10 @@ use App\Models\Product;
 use App\Models\ProductBid;
 use App\Models\State;
 use App\Traits\apiresponse;
+use Illuminate\Container\Attributes\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Stripe\TaxRate;
-use Exception;
 
 class CheckoutController extends Controller
 {
@@ -22,6 +22,7 @@ class CheckoutController extends Controller
 
     public function store(Request $request)
     {
+
         $validator = Validator::make($request->all(), [
             'bid_id'         => 'required|exists:product_bids,id',
             'payment_method' => 'required|string|in:stripe',
@@ -71,13 +72,15 @@ class CheckoutController extends Controller
 
         try {
             // Tax Management
-            $state = auth()->user()->state;
-            $taxRate = $this->getOrCreateTaxRate($state);
+            $state   = auth()->user()->state;
+            $taxRate = State::where('slug', $state)->first();
             if (! $taxRate || ! $taxRate->stripe_tax_rate_id) {
-                return $this->error([], "Unable to determine tax rate for state: {$state}", 400);
+                $taxRate = $this->createTaxRateInStripe($taxRate->slug);
             }
 
             $tax_rate_id = $taxRate->stripe_tax_rate_id;
+
+            // It will be dynamic based on product(Future work)
             $shipping_rate = $product->shipping_cost;
 
             // Create the payment record first
@@ -89,10 +92,10 @@ class CheckoutController extends Controller
                 'status'         => 'pending',
             ]);
 
-            // Create the Stripe Checkout session
+            //  Create the Stripe Checkout session
             $session = \Stripe\Checkout\Session::create([
-                'payment_method_types' => ['card'],
-                'line_items'          => [[
+                'payment_method_types'        => ['card'],
+                'line_items'                  => [[
                     'price_data' => [
                         'currency'     => 'usd',
                         'product_data' => [
@@ -103,17 +106,17 @@ class CheckoutController extends Controller
                     'quantity'   => 1,
                     'tax_rates'  => [$tax_rate_id],
                 ]],
-                'mode'                => 'payment',
-                'payment_intent_data' => [
+                'mode'                        => 'payment',
+                'payment_intent_data'         => [
                     'application_fee_amount' => intval($bid->amount * 100 * 0.10), // 10% platform fee
                     'transfer_data'          => [
                         'destination' => $seller->stripe_account_id,
                     ],
                 ],
-                'customer_email'      => auth()->user()->email,
-                'success_url'         => route('onboading.payment.success') . '?session_id={CHECKOUT_SESSION_ID}',
-                'cancel_url'          => route('onboading.payment.error'),
-                'metadata'            => [
+                'customer_email'              => auth()->user()->email,
+                'success_url'                 => route('onboading.payment.success') . '?session_id={CHECKOUT_SESSION_ID}',
+                'cancel_url'                  => route('onboading.payment.error'),
+                'metadata'                    => [
                     'type'           => 'auction',
                     'payment_id'     => $payment->id,
                     'product_bid_id' => $bid->id,
@@ -124,12 +127,12 @@ class CheckoutController extends Controller
                 'shipping_address_collection' => [
                     'allowed_countries' => ['US'],
                 ],
-                'shipping_options' => [
+                'shipping_options'            => [
                     [
                         'shipping_rate_data' => [
                             'type'         => 'fixed_amount',
                             'fixed_amount' => [
-                                'amount'   => intval($shipping_rate * 100),
+                                'amount'   => intval($shipping_rate * 100), // Shipping in cents
                                 'currency' => 'usd',
                             ],
                             'display_name' => 'Standard Shipping',
@@ -144,142 +147,9 @@ class CheckoutController extends Controller
         }
     }
 
-public function checkout(Request $request)
-{
-    $validator = Validator::make($request->all(), [
-        'payment_method'     => 'required|string|in:stripe',
-        'items'              => 'required|array|min:1',
-        'items.*.product_id' => 'required|exists:products,id',
-        'items.*.quantity'   => 'required|integer|min:1',
-    ]);
-
-    if ($validator->fails()) {
-        return $this->error([], [$validator->errors()->first()], 422);
-    }
-
-    $lineItems   = [];
-    $totalAmount = 0;
-    $seller      = null;
-    $totalShipping = 0;
-    $totalTax    = 0;
-
-    // Tax Management
-    $state = auth()->user()->state;
-    $taxRate = State::where('slug', $state)->first();
-
-    if (!$taxRate) {
-        return $this->error([], "Tax rate not found for state: {$state}", 400);
-    }
-
-    if (!$taxRate->stripe_tax_rate_id) {
-        $taxRate = $this->createTaxRateInStripe($state);
-        if (!$taxRate) {
-            return $this->error([], "Failed to create tax rate for state: {$state}", 400);
-        }
-    }
-
-    $tax_rate_id = $taxRate->stripe_tax_rate_id;
-    $taxPercentage = $taxRate->percentage;
-
-    foreach ($request->items as $item) {
-        $product = Product::find($item['product_id']);
-        $quantity = $item['quantity'];
-        $unitAmount = $product->price;
-        $shipping_rate = $product->shipping_cost;
-
-        if (!$product->user || !$product->user->stripe_account_id) {
-            return $this->error([], "Seller for product {$product->id} is not connected to Stripe.", 400);
-        }
-
-        if (!$seller) {
-            $seller = $product->user;
-        } elseif ($seller->id !== $product->user->id) {
-            return $this->error([], "All products must belong to the same seller for a single checkout.", 400);
-        }
-
-        // Calculate subtotal for this item (before tax)
-        $subtotal = $unitAmount * $quantity;
-        // Calculate tax for this item
-        $itemTax = $subtotal * ($taxPercentage / 100);
-        $totalTax += $itemTax;
-
-        $lineItems[] = [
-            'price_data' => [
-                'currency'     => 'usd',
-                'unit_amount'  => intval($unitAmount * 100), // Price in cents, excluding tax
-                'product_data' => [
-                    'name' => $product->title ?: 'Unnamed Product',
-                ],
-            ],
-            'quantity'   => $quantity,
-            'tax_rates'  => [$tax_rate_id], // Stripe applies tax automatically
-        ];
-
-        $totalAmount += $subtotal;
-        $totalShipping += $shipping_rate * $quantity;
-    }
-
-    // Total amount including tax for payment record
-    $totalAmountWithTax = $totalAmount + $totalTax;
-
-    try {
-        // Save payment record with total including tax
-        $payment = Payment::create([
-            'user_id'        => auth()->id(),
-            'amount'         => $totalAmountWithTax,
-            'payment_method' => 'stripe',
-            'status'         => 'pending',
-        ]);
-
-        $session = \Stripe\Checkout\Session::create([
-            'payment_method_types' => ['card'],
-            'line_items'           => $lineItems,
-            'mode'                 => 'payment',
-            'payment_intent_data'  => [
-                'application_fee_amount' => intval($totalAmount * 100 * 0.10), // 10% platform fee on subtotal (excluding tax)
-                'transfer_data'          => [
-                    'destination' => $seller->stripe_account_id,
-                ],
-            ],
-            'customer_email'       => auth()->user()->email,
-            'success_url'          => route('onboading.payment.success') . '?session_id={CHECKOUT_SESSION_ID}',
-            'cancel_url'           => route('onboading.payment.error'),
-            'metadata'             => [
-                'type'           => 'checkout',
-                'payment_id'     => $payment->id,
-                'user_id'        => auth()->id(),
-                'items'          => json_encode($request->items),
-                'tax'            => $totalTax,
-                'tax_percentage' => $taxPercentage,
-                'total_shipping' => $totalShipping,
-                'subtotal'       => $totalAmount,
-                'total_with_tax' => $totalAmountWithTax,
-            ],
-            'shipping_address_collection' => [
-                'allowed_countries' => ['US'],
-            ],
-            'shipping_options' => [
-                [
-                    'shipping_rate_data' => [
-                        'type'         => 'fixed_amount',
-                        'fixed_amount' => [
-                            'amount'   => intval($totalShipping * 100),
-                            'currency' => 'usd',
-                        ],
-                        'display_name' => 'Standard Shipping',
-                    ],
-                ],
-            ],
-        ]);
-
-        return $this->success(['checkout_url' => $session->url], "Stripe Checkout Session created.");
-    } catch (Exception $e) {
-        return $this->error([], "Stripe Error: " . $e->getMessage(), 500);
-    }
-}
-
     private function checkauction($productId)
     {
+        // Example logic (customize this)
         $product = Product::find($productId);
 
         if (! $product) {
@@ -303,43 +173,151 @@ public function checkout(Request $request)
         return redirect()->away('http://localhost:5173/error');
     }
 
-    // Function to get or create a tax rate in Stripe
-    private function getOrCreateTaxRate($stateSlug)
+    public function checkout(Request $request)
     {
-        // Check if the state exists in the database
-        $state = State::where('slug', $stateSlug)->first();
-        if (! $state) {
-            return null; // State not found
+        $validator = Validator::make($request->all(), [
+            'payment_method'     => 'required|string|in:stripe',
+            'items'              => 'required|array|min:1',
+            'items.*.product_id' => 'required|exists:products,id',
+            'items.*.quantity'   => 'required|integer|min:1',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->error([], [$validator->errors()->first()], 422);
         }
 
-        // If the state already has a Stripe tax rate ID, return it
-        if ($state->stripe_tax_rate_id) {
-            return $state;
+        $lineItems   = [];
+        $totalAmount = 0;
+        $seller      = null;
+
+        $totalShipping = 0;
+
+        // Tax Management
+        $state   = auth()->user()->state;
+        $taxRate = State::where('slug', $state)->first();
+        if (! $taxRate || ! $taxRate->stripe_tax_rate_id) {
+            $taxRate = $this->createTaxRateInStripe($taxRate->slug);
         }
 
-        // Get the tax percentage
-        $taxPercentage = $state->percentage;
-        if ($taxPercentage === null || $taxPercentage <= 0) {
-            return $state; // No tax applies (e.g., states with 0% tax)
+        $tax_rate_id = $taxRate->stripe_tax_rate_id;
+
+        foreach ($request->items as $item) {
+            $product    = Product::find($item['product_id']);
+            $quantity   = $item['quantity'];
+            $unitAmount = $product->price;
+
+            // It will be dynamic based on product(Future work)
+            $shipping_rate = $product->shipping_cost;
+
+            if (! $product->user || ! $product->user->stripe_account_id) {
+                return $this->error([], "Seller for product {$product->id} is not connected to Stripe.", 400);
+            }
+
+            if (! $seller) {
+                $seller = $product->user; // Assume same seller for all items
+            } elseif ($seller->id !== $product->user->id) {
+                return $this->error([], "All products must belong to the same seller for a single checkout.", 400);
+            }
+
+            $lineItems[] = [
+                'price_data' => [
+                    'currency'     => 'usd',
+                    'unit_amount'  => intval($unitAmount * 100),
+                    'product_data' => [
+                        'name' => $product->title ?: 'Unnamed Product',
+                    ],
+                ],
+                'quantity'   => $quantity,
+                'tax_rates'  => [$tax_rate_id],
+            ];
+
+            $totalAmount += $unitAmount * $quantity;
+            $totalShipping += $shipping_rate * $quantity;
         }
 
         try {
-            // Create a new tax rate in Stripe
-            $taxRate = TaxRate::create([
-                'display_name' => $state->title . ' Sales Tax',
-                'description'  => 'Sales Tax for ' . $state->title,
-                'jurisdiction' => 'US',
-                'percentage'   => $taxPercentage,
-                'inclusive'    => false,
+
+            // Save payment record
+            $payment = Payment::create([
+                'user_id'        => auth()->id(),
+                'amount'         => $totalAmount,
+                'payment_method' => 'stripe',
+                'status'         => 'pending',
             ]);
 
-            // Update the state with the new Stripe tax rate ID
-            $state->update(['stripe_tax_rate_id' => $taxRate->id]);
+            $session = \Stripe\Checkout\Session::create([
+                'payment_method_types' => ['card'],
+                'line_items'           => $lineItems,
+                'mode'                 => 'payment',
+                'payment_intent_data'  => [
+                    'application_fee_amount' => intval($totalAmount * 100 * 0.10), // 10% platform fee
+                    'transfer_data'          => [
+                        'destination' => $seller->stripe_account_id,
+                    ],
+                ],
+                'customer_email'       => auth()->user()->email,
+                'success_url'          => route('onboading.payment.success') . '?session_id={CHECKOUT_SESSION_ID}',
+                'cancel_url'           => route('onboading.payment.error'),
+                'metadata'             => [
+                    'type'           => 'checkout',
+                    'payment_id'     => $payment->id,
+                    'user_id'        => auth()->id(),
+                    'items'          => json_encode($request->items),
+                    'tax'            => $taxRate->percentage,
+                    'total_shipping' => $totalShipping,
+                ],
+                 'shipping_address_collection' => [
+                    'allowed_countries' => ['US'],
+                ],
+                'shipping_options'            => [
+                    [
+                        'shipping_rate_data' => [
+                            'type'         => 'fixed_amount',
+                            'fixed_amount' => [
+                                'amount'   => intval($totalShipping * 100),
+                                'currency' => 'usd',
+                            ],
+                            'display_name' => 'Standard Shipping',
+                        ],
+                    ],
+                ],
+            ]);
 
-            return $state;
-        } catch (Exception $e) {
-            \Log::error("Failed to create tax rate for state {$state->title}: " . $e->getMessage());
+            return $this->success(['checkout_url' => $session->url], "Stripe Checkout Session created.");
+        } catch (\Exception $e) {
+            return $this->error([], "Stripe Error: " . $e->getMessage(), 500);
+        }
+    }
+
+    // Function to create a tax rate in Stripe if it doesn't exist in the database
+    private function createTaxRateInStripe($state)
+    {
+        // Define the tax rate percentage for each state (you can make this dynamic or store it in the database)
+        $tax_percentage = $this->getTaxPercentageByState($state);
+
+        if ($tax_percentage === null) {
             return null;
         }
+        // Create the tax rate in Stripe
+        $tax_rate = TaxRate::create([
+            'display_name' => $state . ' Sales Tax',
+            'description'  => 'Sales Tax for ' . $state,
+            'jurisdiction' => 'US',
+            'percentage'   => $tax_percentage,
+            'inclusive'    => false,
+        ]);
+
+        // Save the Stripe tax rate ID in your database
+        State::where('slug', $state)->update(['stripe_tax_rate_id' => $tax_rate->id]);
+
+        return $tax_rate;
+    }
+
+    // Function to get the tax percentage for a specific state
+    private function getTaxPercentageByState($state)
+    {
+        // Retrieve the tax percentage from your database based on the state
+        $tax_rate = State::where('slug', $state)->first();
+        return $tax_rate ? $tax_rate->percentage : null;
     }
 }

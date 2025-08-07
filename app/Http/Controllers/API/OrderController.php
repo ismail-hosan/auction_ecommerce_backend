@@ -22,6 +22,7 @@ class OrderController extends Controller
 
         $orders = Order::where('user_id', auth()->id())
             ->with(['orderItems.product', 'user'])
+            ->orderBy('created_at','desc')
             ->paginate(12);
 
         return $this->success($orders, 'Orders List', 200);
@@ -35,6 +36,7 @@ class OrderController extends Controller
 
         $orders = Order::where('user_id', auth()->id())
             ->with(['orderItems.product', 'user'])
+            ->orderBy('created_at','desc')
             ->paginate(12);
 
         return $this->success($orders, 'Buying Order List', 200);
@@ -55,6 +57,7 @@ class OrderController extends Controller
                 },
                 'user'
             ])
+            ->orderBy('created_at','desc')
             ->paginate(12);
 
         return $this->success($orders, 'Selling Order List', 200);

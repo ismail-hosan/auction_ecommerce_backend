@@ -208,8 +208,20 @@ Route::controller(ProductController::class)->prefix('products/')->name('products
     Route::get('/subcategories/{subCategory}', 'subCategoryWiseProducts');
 });
 
+// Stripe Webhook
+Route::post('/stripe/webhook', [\App\Http\Controllers\API\StripeWebhookController::class, 'handleWebhook'])->name('stripe.webhook');
+
+
+Route::middleware('auth:api')->group(function () {
+    Route::get('/notifications', [\App\Http\Controllers\API\NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/{id}/read', [\App\Http\Controllers\API\NotificationController::class, 'markAsRead'])->name('notifications.read');
+});
+
+// Newsletter
 Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe']);
 
+
+// CMS
 Route::prefix('cms/about')->group(function () {
     Route::get('/section-one', [CmsController::class, 'getAboutSectionOne']);
     Route::post('/section-one', [CmsController::class, 'storeAboutSectionOne']);
@@ -224,6 +236,8 @@ Route::prefix('cms/about')->group(function () {
     Route::post('/section-four', [CmsController::class, 'storeAboutSectionFour']);
 });
 
+
+// Suspicious
 Route::prefix('suspicious')->name('suspicious.')->group(function () {
     // Get all suspicious items
     Route::get('/', [Suspicious::class, 'index'])->name('index');
