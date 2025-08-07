@@ -176,6 +176,7 @@ class OrderController extends Controller
             $payment->save();
         } catch (\Throwable $th) {
             Log::error($th->getMessage());
+            return $this->error([], [$th->getMessage()], 500);
         }
 
         $order->update(['status' => 'confirmed']);
