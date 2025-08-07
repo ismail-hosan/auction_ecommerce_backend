@@ -5,10 +5,13 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Payment;
 use App\Traits\apiresponse;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Stripe\PaymentIntent;
 
 
 class OrderController extends Controller
@@ -20,7 +23,7 @@ class OrderController extends Controller
     {
         if (!auth()->check()) {
             return $this->error([], 'Unauthorized', 401);
-        }  
+        }
 
         // Fetch all orders with their order items and products
         $orders = Order::with(['orderItems.product', 'user'])
@@ -112,7 +115,7 @@ class OrderController extends Controller
         // Deactivate cart
         return $this->success($order->load('orderItems'), 'Order created successfully', 201);
     }
-    
+
     public function update(Request $request, Order $order)
     {
         if (!auth()->check()) {
@@ -161,9 +164,22 @@ class OrderController extends Controller
             return $this->error([], 'Order must be in shipping status to confirm', 422);
         }
 
+        try {
+            \Stripe\Stripe::setApiKey(config('services.stripe.secret'));
+
+            $payment = Payment::find($order->payment->id);
+
+            $paymentIntent = \Stripe\PaymentIntent::retrieve($payment->transaction_id);
+            $paymentIntent->capture();
+
+            $payment->status = 'captured';
+            $payment->save();
+        } catch (\Throwable $th) {
+            Log::error($th->getMessage());
+        }
+
         $order->update(['status' => 'confirmed']);
 
         return $this->success($order->fresh(), 'Order confirmed successfully', 200);
     }
 }
-
