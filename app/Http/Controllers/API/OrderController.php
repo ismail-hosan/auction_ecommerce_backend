@@ -41,6 +41,7 @@ class OrderController extends Controller
 
         $orders = Order::where('user_id', auth()->id())
             ->with(['orderItems.product', 'user'])
+            ->orderBy('created_at','desc')
             ->paginate(12);
 
         return $this->success($orders, 'Buying Order List', 200);

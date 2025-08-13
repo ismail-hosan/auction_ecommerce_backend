@@ -169,7 +169,7 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            @foreach ($recentData['products'] as $product)
+                                            @forelse ($recentData['products'] as $product)
                                                 <tr>
                                                     <td>
                                                         <div class="d-flex align-items-center">
@@ -218,7 +218,9 @@
                                                         </span>
                                                     </td>
                                                 </tr>
-                                            @endforeach
+                                            @empty
+                                                <p>Not Found!</p>
+                                            @endforelse
                                         </tbody>
                                     </table>
                                 </div>
@@ -234,7 +236,7 @@
                             </div>
                             <div class="card-body">
                                 <ul class="timeline">
-                                    @foreach ($recentData['bids'] as $bid)
+                                    @forelse ($recentData['bids'] as $bid)
                                         <li class="timeline-item">
                                             <span class="timeline-point"></span>
                                             <div class="timeline-event">
@@ -245,14 +247,17 @@
                                                 </div>
                                                 <p class="mb-0">
                                                     Bid ${{ number_format($bid->amount, 2) }} on
-                                                    <a href="#">{{ Str::limit($bid->product->title, 20) }}</a>
+                                                    <a
+                                                        href="#">{{ Str::limit(optional($bid->product)->title, 20) ?? '' }}</a>
                                                 </p>
                                                 <span class="badge badge-{{ $bid->is_winner ? 'success' : 'primary' }}">
                                                     {{ $bid->is_winner ? 'Winning' : 'Active' }}
                                                 </span>
                                             </div>
                                         </li>
-                                    @endforeach
+                                    @empty
+                                        <p>Bid Not Found</p>
+                                    @endforelse
                                 </ul>
                             </div>
                         </div>
@@ -279,7 +284,7 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            @foreach ($topAuctions as $auction)
+                                            @forelse ($topAuctions as $auction)
                                                 <tr>
                                                     <td>
                                                         <div class="d-flex align-items-center">
@@ -310,7 +315,9 @@
                                                         @endif
                                                     </td>
                                                 </tr>
-                                            @endforeach
+                                            @empty
+                                                <p>Not Found!</p>
+                                            @endforelse
                                         </tbody>
                                     </table>
                                 </div>
@@ -458,7 +465,8 @@
                 try {
                     // Filter out sold and expired statuses
                     const filteredAuctionStatus = Object.fromEntries(
-                        Object.entries(@json($auctionStatus)).filter(([key]) => !['sold', 'expired'].includes(key))
+                        Object.entries(@json($auctionStatus)).filter(([key]) => !['sold', 'expired']
+                            .includes(key))
                     );
 
                     const statusOptions = {
