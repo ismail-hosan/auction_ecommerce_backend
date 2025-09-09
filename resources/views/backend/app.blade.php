@@ -12,7 +12,7 @@
     <meta name="author" content="PIXINVENT">
     <title>@yield('title')</title>
     @include('backend.partials.style')
-    @vite(['resources/js/echo.js'])
+    @vite(['resources/js/app.js'])
 </head>
 <!-- END: Head-->
 

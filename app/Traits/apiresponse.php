@@ -35,7 +35,7 @@ trait apiresponse
             $user->otp_created_at = now();
             $user->notify(new OtpNotification($otp));
             $user->save();
-            return response()->json(['message' => 'One time password sent successfully']);
+            return $otp;
         } catch (\Exception $e) {
             return response()->json(['message' => 'Something went wrong'], 500);
 

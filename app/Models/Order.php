@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 
 class Order extends Model
 {
@@ -54,5 +55,15 @@ class Order extends Model
         return $this->hasMany(OrderItem::class);
     }
 
-
+    public function product()
+    {
+        return $this->hasOneThrough(
+            Product::class,
+            OrderItem::class,
+            'order_id',
+            'id',
+            'id',
+            'product_id'
+        );
+    }
 }
