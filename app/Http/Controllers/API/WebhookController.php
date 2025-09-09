@@ -51,10 +51,16 @@ class WebhookController extends Controller
             case 'checkout.session.completed':
                 $session = $event->data->object;
 
-                $type = $session->metadata->type ?? null;
-                $paymentId = $session->metadata->payment_id ?? null;
-                $userId = $session->metadata->user_id ?? null;
-                $items = isset($session->metadata->items) ? json_decode($session->metadata->items, true) : [];
+                // Extract metadata
+                $type            = $session->metadata->type ?? null;
+                $paymentId       = $session->metadata->payment_id ?? null;
+                $seller_id       = $session->metadata->seller_id ?? null;
+                $userId          = $session->metadata->user_id ?? null;
+                $bidAmount       = isset($session->metadata->bid_amount) ? floatval($session->metadata->bid_amount) : 0;
+                $shipping        = isset($session->metadata->shipping) ? floatval($session->metadata->shipping) : 0;
+                $taxAmount       = isset($session->metadata->tax_amount) ? floatval($session->metadata->tax_amount) : 0;
+                $platformFee     = isset($session->metadata->platform_fee) ? floatval($session->metadata->platform_fee) : 0;
+                $sellerAmount    = isset($session->metadata->seller_amount) ? floatval($session->metadata->seller_amount) : 0;
 
                 if (!$type || !$paymentId) {
                     Log::warning('Missing type or payment_id in metadata.');
@@ -63,28 +69,22 @@ class WebhookController extends Controller
 
                 try {
                     $payment = Payment::find($paymentId);
+
                     if (!$payment || $payment->status === 'completed') {
                         Log::info("Payment already handled or not found.");
                         return response()->json(['status' => 'already_processed'], 200);
                     }
 
-                    // 🔐 Set Stripe secret key
-                    \Stripe\Stripe::setApiKey(config('services.stripe.secret'));
-
-                    // ✅ Fetch the full PaymentIntent object
-                    $paymentIntent = \Stripe\PaymentIntent::retrieve($session->payment_intent);
-
-                    $platformFee = $paymentIntent->application_fee_amount / 100 ?? 0;
-                    $shipping = isset($session->metadata->shipping) ? $session->metadata->shipping / 100 : 0;
-                    $tax = isset($session->metadata->tax) ? $session->metadata->tax / 100 : 0;
-                    $sellerAmount = $payment->amount - $platformFee;
-
+                    // Update payment
                     $payment->update([
                         'transaction_id' => $session->payment_intent,
                         'status'         => 'completed',
                     ]);
 
+                    // Handle Sale Type
                     if ($type === 'checkout') {
+                        $items = isset($session->metadata->items) ? json_decode($session->metadata->items, true) : [];
+
                         $order = Order::create([
                             'user_id'         => $userId,
                             'payment_id'      => $payment->id,
@@ -94,12 +94,14 @@ class WebhookController extends Controller
                             'status'          => 'confirmed',
                             'ordered_at'      => now(),
                             'product_type'    => 'sale',
-                            'tax_amount'      => $tax,
+                            'tax_amount'      => $taxAmount,
                             'shipping_amount' => $shipping,
                             'platform_fee'    => $platformFee,
                             'seller_amount'   => $sellerAmount,
                             'notes'           => 'Standard sale order',
                         ]);
+
+                        $buyer = \App\Models\User::find($userId); // Get buyer only once
 
                         foreach ($items as $item) {
                             $product = Product::find($item['product_id']);
@@ -112,13 +114,24 @@ class WebhookController extends Controller
                                 'unit_price' => $product->price,
                                 'subtotal'   => $product->price * $item['quantity'],
                             ]);
+
+                            $product->update(['status' => 'inactive']);
+                            $seller = $product->user;
+
+                            if ($seller && $buyer) {
+                                $seller->notify(new \App\Notifications\SoldNotification($product, $buyer));
+                            }
                         }
 
                         Log::info("✅ Sale order created. ID: {$order->id}");
-                    } elseif ($type === 'auction') {
+                    }
+
+
+                    // Handle Auction Type
+                    elseif ($type === 'auction') {
                         $productBidId = $session->metadata->product_bid_id ?? null;
-                        $productBid = ProductBid::find($productBidId);
-                        $product = $productBid?->product;
+                        $productBid   = ProductBid::find($productBidId);
+                        $product      = $productBid?->product;
 
                         $order = Order::create([
                             'user_id'         => $userId,
@@ -129,7 +142,7 @@ class WebhookController extends Controller
                             'status'          => 'confirmed',
                             'ordered_at'      => now(),
                             'product_type'    => 'auction',
-                            'tax_amount'      => $tax,
+                            'tax_amount'      => $taxAmount,
                             'shipping_amount' => $shipping,
                             'platform_fee'    => $platformFee,
                             'seller_amount'   => $sellerAmount,
@@ -141,9 +154,20 @@ class WebhookController extends Controller
                                 'order_id'   => $order->id,
                                 'product_id' => $product->id,
                                 'quantity'   => 1,
-                                'unit_price' => $productBid->amount,
-                                'subtotal'   => $productBid->amount,
+                                'unit_price' => $bidAmount,
+                                'subtotal'   => $bidAmount,
                             ]);
+
+                            $product->update(['status' => 'inactive']);
+
+                            // ✅ Define buyer and seller before notifying
+                            $buyer  = \App\Models\User::find($userId);
+                            $seller = $product->user;
+
+                            // ✅ Send notification to seller
+                            if ($seller && $buyer) {
+                                $seller->notify(new \App\Notifications\SoldNotification($product, $buyer));
+                            }
                         }
 
                         Log::info("✅ Auction order created. ID: {$order->id}");

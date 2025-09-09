@@ -15,6 +15,7 @@ use App\Models\SystemSetting;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use App\Models\Order;
 use Illuminate\Support\Facades\Validator;
 
 class HomeController extends Controller
@@ -96,7 +97,6 @@ class HomeController extends Controller
         });
 
         return $this->success($products, "Products fetched successfully", 200);
-
     }
 
     public function filterProductsForAuction(Request $request)
@@ -304,7 +304,6 @@ class HomeController extends Controller
             ->withCount('bids')
             ->take(4)
             ->get();
-
         $popularAuctions->transform(function ($product) {
             $product->bookmark = BookMark::where('product_id', $product->id)
                 ->exists();
@@ -733,12 +732,12 @@ class HomeController extends Controller
      */
     public function userWonBidsToday()
     {
-        $won = ProductBid::where('is_winner', true)
-            ->whereDate('created_at', today())
-            ->with(['user', 'product'])
+        $won = Order::where('user_id', auth()->id())
+            ->whereBetween('created_at', [now()->subDays(30), now()])
+            ->with(['user', 'orderItems:id,order_id,product_id.product'])
             ->paginate(12);
 
-        return $this->success($won, 'Won Bids Today', 200);
+        return $this->success($won, 'Latest Won Bids', 200);
     }
 
     /**

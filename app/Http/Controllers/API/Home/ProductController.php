@@ -69,8 +69,7 @@ class ProductController extends Controller
     public function details($slug)
     {
         try {
-            $product = Product::where('status', 'active')
-                ->where('slug', $slug)
+            $product = Product::where('slug', $slug)
                 ->with(['bids', 'properties'])
                 ->select([
                     'id',

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Route;
 // });
 
 Route::get("/", function () {
-    return redirect()->route("dashboard");
+    return redirect()->route("login");
 });
 // stripe.refresh
 // stripe.success
