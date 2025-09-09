@@ -14,6 +14,7 @@ use App\Http\Requests\ProductRequest;
 use App\Http\Requests\ProductUpdateRequest;
 
 use Exception;
+use Illuminate\Support\Facades\File;
 
 class ProductController extends Controller
 {
@@ -31,8 +32,9 @@ class ProductController extends Controller
      */
     public function index()
     {
-        $product = $this->productService->getProducts();
-        return $this->success($product, 'Products fetched successfully');
+        $auth = auth()->user();
+        $products = Product::where('user_id', $auth->id)->with('category:id,title', 'subcategory:id,title')->where('status', 'active')->latest()->get();
+        return $this->success($products, 'Products fetched successfully');
     }
 
     /**
@@ -40,26 +42,26 @@ class ProductController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-public function store(ProductRequest $request)
-{
-    try {
-        $product = $this->productService->createProduct($request);
+    public function store(ProductRequest $request)
+    {
+        try {
+            $product = $this->productService->createProduct($request);
 
-        // Check if the response is an error response
-        if (is_array($product) && isset($product['success']) && !$product['success']) {
-            return response()->json($product, $product['code']);
+            // Check if the response is an error response
+            if (is_array($product) && isset($product['success']) && !$product['success']) {
+                return response()->json($product, $product['code']);
+            }
+
+            // Check if product creation failed or has errors
+            if (!$product || (isset($product->errors) && $product->errors)) {
+                return $this->error([], 'Product creation failed', 500);
+            }
+
+            return $this->success($product, 'Product created successfully');
+        } catch (Exception $e) {
+            return $this->error([], 'Product not created: ' . $e->getMessage(), 500);
         }
-
-        // Check if product creation failed or has errors
-        if (!$product || (isset($product->errors) && $product->errors)) {
-            return $this->error([], 'Product creation failed', 500);
-        }
-
-        return $this->success($product, 'Product created successfully');
-    } catch (Exception $e) {
-        return $this->error([], 'Product not created: ' . $e->getMessage(), 500);
     }
-}
 
     public function update(ProductUpdateRequest $request, $id)
     {
@@ -249,4 +251,27 @@ public function store(ProductRequest $request)
     }
 
 
+    public function destroy($id)
+    {
+        $product = Product::find($id);
+
+        if (!$product) {
+            return $this->error('Product not found', 404);
+        }
+
+        // Check if images field is an array and delete each file
+        if (is_array($product->images)) {
+            foreach ($product->images as $imagePath) {
+                $fullPath = public_path($imagePath);
+                if (File::exists($fullPath)) {
+                    File::delete($fullPath);
+                }
+            }
+        }
+
+        // Delete the product
+        $product->delete();
+
+        return $this->success([], 'Product and all associated images deleted successfully', 200);
+    }
 }

@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\API;
 
 use Exception;
@@ -11,10 +12,10 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-
+use Illuminate\Validation\Rule;
 class UserController extends Controller
 {
-use apiresponse;
+    use apiresponse;
 
     /**
      * Complete Profile
@@ -59,12 +60,10 @@ use apiresponse;
             return $this->success([
                 'user' => $user,
             ], 'User updated successfully', 200);
-
         } catch (Exception $e) {
             DB::rollBack();
             return $this->error([], $e->getMessage(), 400);
         }
-
     }
 
     /**
@@ -75,7 +74,12 @@ use apiresponse;
     public function updateUserInfo(Request $request)
     {
         $validation = Validator::make($request->all(), [
-            'name' => ['nullable', 'string', 'max:255', 'unique:users'],
+            'name' => [
+                'nullable',
+                'string',
+                'max:255',
+                Rule::unique('users')->ignore(Auth::id()),
+            ],
             'country' => ['nullable', 'string', 'max:100'],
             'city' => ['nullable', 'string', 'max:100'],
             'state' => ['nullable', 'string', 'max:100'],
@@ -113,7 +117,6 @@ use apiresponse;
             return $this->success([
                 'user' => $user,
             ], 'User updated successfully', 200);
-
         } catch (Exception $e) {
             DB::rollBack();
             return $this->error([], $e->getMessage(), 400);
@@ -176,6 +179,5 @@ use apiresponse;
         } else {
             return $this->error("User not found", 404);
         }
-
     }
 }

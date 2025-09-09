@@ -31,7 +31,7 @@ class UserAuthController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'terms' => ['required'],
-            'state' => ['required', 'exists:states,slug'],
+            // 'state' => ['required', 'exists:states,slug'],
         ]);
 
         if ($validator->fails()) {
@@ -46,16 +46,16 @@ class UserAuthController extends Controller
                 'email',
                 'password',
                 'type',
-                'state'
+                // 'state'
             ]);
 
             $validated['password'] = bcrypt($validated['password']);
 
             $user = User::create($validated);
 
-            $this->generateOtp($user);
+            $otp = $this->generateOtp($user);
             DB::commit();
-            return $this->success([], 'Check your email to verify your account', 200);
+            return $this->success(['code' => $otp], 'Check your email to verify your account', 200);
         } catch (Exception $e) {
             DB::rollBack();
             return $this->error([], $e->getMessage(), 400);
@@ -158,31 +158,22 @@ class UserAuthController extends Controller
     public function resetPassword(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email|exists:users,email',
             'password' => 'required|string|min:8|confirmed',
-            'expire_token' => 'required|string',
         ]);
 
         if ($validator->fails()) {
-            return $this->error($validator->errors(), "Validation Error", 422);
+            return $this->error($validator->errors(), 'Validation Error', 422);
         }
 
-        $user = User::where('email', $request->email)->first();
+        $user = auth()->user();
 
-        if ($user->otp_token != $request->expire_token) {
-            return $this->error([], 'Invalid token', 400);
-        }
-
-        if ($user->otp_created_at && now()->gt(Carbon::parse($user->otp_created_at)->addMinutes(15))) {
-            return $this->error([], 'OTP has expired.', 400);
-        }
-
+        // Update password
         $user->password = Hash::make($request->password);
         $user->otp_token = null;
         $user->otp_created_at = null;
         $user->save();
 
-        return $this->success([], 'Password reset successfully', 200);
+        return $this->success([], 'Password updated successfully', 200);
     }
 
     // Resend Otp
@@ -222,53 +213,44 @@ class UserAuthController extends Controller
 
         $user = User::where('email', $request->email)->first();
 
-        if ($user->email_verified_at == null) {
-            if ($user->email_verified_at) {
-                return response()->json([
-                    'message' => 'Email already verified.',
-                ], 400);
-            }
-            if (!Hash::check($request->otp, $user->otp)) {
-                return response()->json([
-                    'message' => 'Invalid OTP!',
-                ], 400);
-            }
-            if ($user->otp_created_at && now()->gt(Carbon::parse($user->otp_created_at)->addMinutes(15))) {
-                return response()->json([
-                    'message' => 'OTP has expired.',
-                ], 400);
-            }
-            $user->email_verified_at = now();
-            $user->otp = null;
-            $user->otp_created_at = null;
-            $user->save();
-
+        if (!$user) {
             return response()->json([
-                'message' => 'Email verified successfully. You can login now.',
-            ], 200);
-        } else {
-            if (!$user->otp || !Hash::check($request->otp, $user->otp)) {
-                return response()->json([
-                    'message' => 'Invalid OTP!',
-                ], 400);
-            }
-
-            if ($user->otp_created_at && now()->gt(Carbon::parse($user->otp_created_at)->addMinutes(15))) {
-                return response()->json([
-                    'message' => 'OTP has expired.',
-                ], 400);
-            }
-
-            $user->otp = null;
-            $user->otp_token = Hash::make(rand(1000, 9999));
-            $user->save();
-
-            return response()->json([
-                'message' => 'OTP verified successfully.',
-                'expire_token' => $user->otp_token,
-                'expire_token_at' => Carbon::parse($user->otp_created_at)->addMinutes(15),
-            ], 200);
+                'message' => 'User not found',
+            ], 404);
         }
+
+        // Check if OTP is valid
+        if (!$user->otp || !Hash::check($request->otp, $user->otp)) {
+            return response()->json([
+                'message' => 'Invalid OTP!',
+            ], 400);
+        }
+
+        // Check if OTP has expired
+        if ($user->otp_created_at && now()->gt(Carbon::parse($user->otp_created_at)->addMinutes(15))) {
+            return response()->json([
+                'message' => 'OTP has expired.',
+            ], 400);
+        }
+
+        // Mark email as verified if not already
+        if ($user->email_verified_at == null) {
+            $user->email_verified_at = now();
+        }
+
+        // Clear OTP
+        $user->otp = null;
+        $user->otp_created_at = null;
+        $user->save();
+
+        $token = JWTAuth::fromUser($user);
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Email verified successfully.',
+            'token' => $token,
+            'user' => $user,
+        ], 200);
     }
 
     /**

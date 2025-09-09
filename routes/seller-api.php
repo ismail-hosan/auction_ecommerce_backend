@@ -10,6 +10,7 @@ Route::controller(ProductController::class)->prefix('product/')->name('product.'
     Route::post('/{id}', 'update');
     Route::get('/all/propertys', 'propertys');
     Route::get('/propertys/{title}', 'titlePropertys');
+    Route::get('/delete/{id}', 'destroy');
 });
 
 

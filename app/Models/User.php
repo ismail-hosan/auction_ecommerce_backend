@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -146,5 +147,10 @@ class User extends Authenticatable implements JWTSubject
     public function isBanned()
     {
         return $this->is_banned;
+    }
+
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class, 'user_id');
     }
 }
