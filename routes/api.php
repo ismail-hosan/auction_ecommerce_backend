@@ -34,7 +34,7 @@ Route::controller(UserAuthController::class)->group(function () {
     // Forget Password
     Route::post('forget-password', 'forgetPassword');
     Route::post('verify-otp-password', 'varifyOtpWithOutAuth');
-    Route::post('reset-password', 'resetPassword');
+    
 
     // Google Login
     Route::post('google/login', 'googleLogin');
@@ -46,6 +46,7 @@ Route::get('onboading/payment/error', [CheckoutController::class, 'error1'])->na
 Route::post('stripewebhooks', [WebhookController::class, 'handle']);
 
 Route::group(['middleware' => ['jwt.verify']], function () {
+    Route::post('reset-password',[UserAuthController::class, 'resetPassword']);
     Route::apiResource('orders', OrderController::class)->only(['index', 'show', 'store']);
     Route::get('auth_buying_orders', [OrderController::class, 'buyingOrders']);
     Route::get('auth_selling_orders', [OrderController::class, 'sellingOrders']);
@@ -167,7 +168,7 @@ Route::controller(HomeController::class)->group(function () {
     Route::get('/bids/user/{userId}/won', [HomeController::class, 'userWonBids']);
     Route::get('/bids/recent/won', [HomeController::class, 'recentWonBids']);
     Route::get('/bids/recent/won/with-category', [HomeController::class, 'recentWonBidsWithCategory'])->middleware('auth:api');
-    Route::get('/bids/leatest/won/today', [HomeController::class, 'userWonBidsToday']);
+    Route::get('/bids/leatest/won/today', [HomeController::class, 'userWonBidsToday'])->middleware('jwt.verify');
     Route::get('/bids/leatest/won/yesterday', [HomeController::class, 'userWonBidsYesterday']);
 });
 
@@ -208,20 +209,8 @@ Route::controller(ProductController::class)->prefix('products/')->name('products
     Route::get('/subcategories/{subCategory}', 'subCategoryWiseProducts');
 });
 
-// Stripe Webhook
-Route::post('/stripe/webhook', [\App\Http\Controllers\API\StripeWebhookController::class, 'handleWebhook'])->name('stripe.webhook');
-
-
-Route::middleware('auth:api')->group(function () {
-    Route::get('/notifications', [\App\Http\Controllers\API\NotificationController::class, 'index'])->name('notifications.index');
-    Route::post('/notifications/{id}/read', [\App\Http\Controllers\API\NotificationController::class, 'markAsRead'])->name('notifications.read');
-});
-
-// Newsletter
 Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe']);
 
-
-// CMS
 Route::prefix('cms/about')->group(function () {
     Route::get('/section-one', [CmsController::class, 'getAboutSectionOne']);
     Route::post('/section-one', [CmsController::class, 'storeAboutSectionOne']);
@@ -236,8 +225,6 @@ Route::prefix('cms/about')->group(function () {
     Route::post('/section-four', [CmsController::class, 'storeAboutSectionFour']);
 });
 
-
-// Suspicious
 Route::prefix('suspicious')->name('suspicious.')->group(function () {
     // Get all suspicious items
     Route::get('/', [Suspicious::class, 'index'])->name('index');
@@ -254,3 +241,5 @@ Route::prefix('suspicious')->name('suspicious.')->group(function () {
     // Delete suspicious item
     Route::delete('/{id}', [Suspicious::class, 'destroy'])->name('destroy');
 });
+
+

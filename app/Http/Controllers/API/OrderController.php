@@ -5,19 +5,22 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\Payment;
-use App\Traits\apiresponse;
 use App\Models\Product;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use App\Traits\apiresponse;
+use Illuminate\Support\Facades\Log;
 use Stripe\PaymentIntent;
-
+use Exception;
 
 class OrderController extends Controller
 {
     use apiresponse;
 
+    public function __construct()
+    {
+        \Stripe\Stripe::setApiKey(config('services.stripe.secret'));
+    }
 
     public function index(Request $request)
     {
@@ -25,12 +28,12 @@ class OrderController extends Controller
             return $this->error([], 'Unauthorized', 401);
         }
 
-        // Fetch all orders with their order items and products
-        $orders = Order::with(['orderItems.product', 'user'])
-            ->latest()
-            ->get();
+        $orders = Order::where('user_id', auth()->id())
+            ->with(['orderItems.product', 'user'])
+            ->orderBy('created_at', 'desc')
+            ->paginate(12);
 
-        return $this->success($orders, 'Orders retrieved successfully', 200);
+        return $this->success($orders, 'Orders List', 200);
     }
 
     public function buyingOrders(Request $request)
@@ -41,7 +44,7 @@ class OrderController extends Controller
 
         $orders = Order::where('user_id', auth()->id())
             ->with(['orderItems.product', 'user'])
-            ->orderBy('created_at','desc')
+            ->orderBy('created_at', 'desc')
             ->paginate(12);
 
         return $this->success($orders, 'Buying Order List', 200);
@@ -56,12 +59,16 @@ class OrderController extends Controller
         $orders = Order::whereHas('orderItems.product', function ($query) {
             $query->where('user_id', auth()->id());
         })
-            ->with(['orderItems.product' => function ($query) {
-                $query->where('user_id', auth()->id());
-            }])
-            ->get();
+            ->with([
+                'orderItems.product' => function ($query) {
+                    $query->where('user_id', auth()->id());
+                },
+                'user'
+            ])
+            ->orderBy('created_at', 'desc')
+            ->paginate(12);
 
-        return $this->success($orders, 'Orders retrieved successfully', 200);
+        return $this->success($orders, 'Selling Order List', 200);
     }
 
     public function store(Request $request)
@@ -113,7 +120,7 @@ class OrderController extends Controller
             'subtotal' => $product->price * $request->quantity,
             'attributes' => $request->attributes,
         ]);
-        // Deactivate cart
+
         return $this->success($order->load('orderItems'), 'Order created successfully', 201);
     }
 
@@ -165,27 +172,21 @@ class OrderController extends Controller
             return $this->error([], 'Order must be in shipping status to confirm', 422);
         }
 
-        if ($order->status === 'complited') {
-            return $this->error([], 'Order already confirmed', 422);
-        }
-
         try {
-            \Stripe\Stripe::setApiKey(config('services.stripe.secret'));
-
-            $payment = Payment::find($order->payment->id);
-
-            $paymentIntent = \Stripe\PaymentIntent::retrieve($payment->transaction_id);
-            $paymentIntent->capture();
-
-            $payment->status = 'captured';
-            $payment->save();
-        } catch (\Throwable $th) {
-            Log::error($th->getMessage());
-            return $this->error([], [$th->getMessage()], 500);
+            //payment success
+            $capturedPayment = PaymentIntent::retrieve($order->payment->transaction_id);
+            if ($capturedPayment->status === 'requires_capture') {
+                $capturedPayment->capture();
+                $order->update(['status' => 'completed']);
+                Log::info('Payment captured. Current status: ' . $capturedPayment->status);
+            } else {
+                Log::info('Payment was already processed. Current status: ' . $capturedPayment->status);
+            }
+            flash()->success('Payment received successfully');
+            return $this->success($order->fresh(), 'Order confirmed successfully', 200);
+        } catch (Exception $e) {
+            Log::info('Payment was already processed. Current status: ' . $e->getMessage());
+            return $this->error([], [$e->getMessage()], 500);
         }
-
-        $order->update(['status' => 'complited']);
-
-        return $this->success($order->fresh(), 'Order confirmed successfully', 200);
     }
 }

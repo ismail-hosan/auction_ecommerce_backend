@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\API\Message;
 
 use App\Events\MessageCustomEvent;
@@ -26,32 +27,36 @@ class MessageController extends Controller
      * Get Conversations
      * @return \Illuminate\Http\Response
      */
-    public function getConversations()
+    public function getConversations(Request $request)
     {
         // Get the authenticated user
         $user = auth()->user();
 
-        // Fetch all conversations of the authenticated user with participants and last messages
-        $conversations = $user->conversations()->with([
-            'participants' => function ($query) {
-                $query->where('participantable_id', '!=', auth()->id())->select('participantable_type', 'participantable_id', 'conversation_id') // Exclude the authenticated user
-                    ->with('participantable:id,name,avatar');
-            },
-            'lastMessage',
-        ])->select('wire_conversations.id')->get();
+        $conversations = $user->conversations()
+            ->with([
+                'participants' => function ($query) {
+                    $query->where('participantable_id', '!=', auth()->id())
+                        ->select('participantable_type', 'participantable_id', 'conversation_id')
+                        ->with('participantable:id,name,avatar');
+                },
+                'lastMessage'
+            ])
+            ->select('wire_conversations.id')
+            ->get();
 
+        // Transform the conversations
         $conversations->transform(function ($conversation) {
-            $isReadByAuth           = $conversation->readBy($conversation->authParticipant ?? auth()->user()) || $conversation->id == request()->input('selectedConversationId');
+            $isReadByAuth = $conversation->readBy($conversation->authParticipant ?? auth()->user()) || $conversation->id == request()->input('selectedConversationId');
             $conversation->readable = $isReadByAuth ? true : false;
             unset($conversation->authParticipant);
             unset($conversation->pivot);
             return $conversation;
         });
 
-        // Return the conversations with the readable status
+        // Return response
         return $this->success([
             'conversations' => $conversations,
-        ], "Conversations fetched successfully", 200);
+        ], "Private conversations fetched successfully", 200);
     }
 
     /**
@@ -112,6 +117,12 @@ class MessageController extends Controller
                     $query->where('participantable_id', $toUser->id);
                 })
                 ->first();
+            // Reset conversation_read_at for all other participants
+            $conversation->participants()
+                ->where('participantable_id', '!=', $formUser->id)
+                ->where('participantable_type', get_class($formUser))
+                ->whereNull('exited_at')
+                ->update(['conversation_read_at' => null]);
 
             if (! $conversation) {
                 $conversation = $formUser->createConversationWith($toUser);
@@ -166,6 +177,9 @@ class MessageController extends Controller
             return $this->error([], $e->getMessage(), 500);
         }
     }
+
+    
+
 
     /**
      * Get users Conversation

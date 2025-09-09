@@ -2,8 +2,10 @@
 namespace App\Http\Controllers\API\Seller;
 
 use App\Http\Controllers\Controller;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductBid;
+use App\Models\OrderItem;
 use Illuminate\Support\Facades\DB;
 
 class DasboardController extends Controller
@@ -24,11 +26,20 @@ class DasboardController extends Controller
             ->where('type', 'auction')
             ->count();
 
-        // Total Earning
-        $totalEarning = 0;
+        // Step 1: Get the seller's product IDs
+        $productIds = Product::where('user_id', auth()->id())->pluck('id');
 
+        // Step 2: Get order IDs that have at least one item of the seller's product
+        $orderIds = OrderItem::whereIn('product_id', $productIds)->pluck('order_id');
+
+        // Step 3: Sum the seller_amount from those orders
+        $totalEarning = Order::whereIn('id', $orderIds)->where('status', 'completed')->sum('seller_amount');
         // Sold Items
-        $soldItems = 0;
+        $soldItems = OrderItem::whereIn('product_id', $productIds)
+            ->whereHas('order', function ($query) {
+                $query->where('status', 'completed'); 
+            })
+            ->count();
 
         // top auction overview
 
@@ -64,11 +75,11 @@ class DasboardController extends Controller
             ->limit(5)
             ->get();
 
-        
+
         // Earning Performance
         $startMonthOfThisYear = now()->startOfMonth();
         $thisMonth = now()->format('m');
-        
+
         $earning = [
             'Jan' => 0,
             'Feb' => 0,

@@ -7,12 +7,9 @@ use Stripe\Exception\CardException;
 use Stripe\Exception\InvalidRequestException;
 use App\Models\Payment;
 use App\Models\ProductBid;
-use App\Models\Order;
 use Illuminate\Http\Request;
 use Stripe\Charge;
 use Stripe\Stripe;
-use Illuminate\Support\Facades\Notification;
-use App\Notifications\NotifyProductUser;
 
 class PaymentController extends Controller
 {
@@ -53,24 +50,11 @@ class PaymentController extends Controller
                 $bid = ProductBid::findOrFail($request->product_bid_id);
                 $bid->update(['status' => 'accepted']);
                 $bid->product->update(['winner_id' => auth()->id()]);
-
-                // Send notification for auction product
-                Notification::send(
-                    auth()->user(),
-                    new NotifyProductUser($payment, 'auction', $bid->product)
-                );
             }
 
             if ($request->order_id) {
                 $order = Order::findOrFail($request->order_id);
                 $order->update(['payment_id' => $payment->id, 'status' => 'processing']);
-
-                // Send notification for sale product
-                $product = $order->product;
-                Notification::send(
-                    auth()->user(),
-                    new NotifyProductUser($payment, 'sale', $product)
-                );
             }
 
             return response()->json($payment, 201);

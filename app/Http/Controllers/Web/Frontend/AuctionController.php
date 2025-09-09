@@ -46,7 +46,7 @@ class AuctionController extends Controller
         }
 
         // Check Balance
-        $balanceCk = $this->balanceCheck($request->amount, $product);
+        // $balanceCk = $this->balanceCheck($request->amount, $product);
         // if (! $balanceCk || ($balanceCk && $balanceCk['success'] == false)) {
         //     return response()->json(['message' => $balanceCk ? $balanceCk->message : 'Insufficient balance'], 400);
         // }
